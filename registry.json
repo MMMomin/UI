@@ -1,0 +1,295 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "mmmomin",
+  "homepage": "https://github.com/MMMomin/ui",
+  "items": [
+    {
+      "name": "feel",
+      "type": "registry:lib",
+      "title": "Feel",
+      "description": "Shared spring engine with the bouncy, soft and crisp presets, and the provider that sets one for the whole app.",
+      "files": [
+        {
+          "path": "registry/feel.ts",
+          "type": "registry:lib",
+          "target": "@lib/feel.ts"
+        },
+        {
+          "path": "registry/feel-provider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "status-icon",
+      "type": "registry:ui",
+      "title": "Status icon",
+      "description": "Spinner, check, cross, warning and info marks that pop in.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/status-icon.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Button that squashes on press and springs back.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Toggle whose thumb stretches as it travels.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs with a pill that stretches toward its target, then catches up.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal that grows out of the button that opened it.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Notifications that stack on springs and can be flicked away.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/toaster.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/toast-store.ts",
+          "type": "registry:lib",
+          "target": "@lib/toast.ts"
+        }
+      ]
+    },
+    {
+      "name": "popup",
+      "type": "registry:lib",
+      "title": "Popup",
+      "description": "Places a popup beside its trigger and springs it open.",
+      "registryDependencies": [
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/popup.ts",
+          "type": "registry:lib",
+          "target": "@lib/popup.ts"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:lib",
+      "title": "Field context",
+      "description": "Connects a control to its label, hint and error.",
+      "files": [
+        {
+          "path": "registry/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/field.ts"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Text fields with a springy focus ring, and a Field for label, hint and error.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Fills from the center and draws its check mark.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "One or two thumbs that stretch, with a value bubble that sways.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short hint that springs out of its trigger.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Sections that open and close on a spring.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu whose highlight stretches from item to item.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month view for one day or a range, with a marker that travels.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A field that opens a calendar, for one day or a range.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/calendar"
+      ],
+      "files": [
+        {
+          "path": "registry/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}
