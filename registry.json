@@ -61,7 +61,8 @@
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
-        "MMMomin/ui/status-icon"
+        "MMMomin/ui/status-icon",
+        "MMMomin/ui/field"
       ],
       "files": [
         {
@@ -93,7 +94,8 @@
       "description": "Modal that grows out of the button that opened it.",
       "registryDependencies": [
         "utils",
-        "MMMomin/ui/feel"
+        "MMMomin/ui/feel",
+        "MMMomin/ui/slot"
       ],
       "files": [
         {
@@ -213,7 +215,8 @@
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
-        "MMMomin/ui/popup"
+        "MMMomin/ui/popup",
+        "MMMomin/ui/slot"
       ],
       "files": [
         {
@@ -247,7 +250,8 @@
         "utils",
         "MMMomin/ui/feel",
         "MMMomin/ui/popup",
-        "MMMomin/ui/status-icon"
+        "MMMomin/ui/status-icon",
+        "MMMomin/ui/slot"
       ],
       "files": [
         {
@@ -287,6 +291,517 @@
       "files": [
         {
           "path": "registry/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slot",
+      "type": "registry:lib",
+      "title": "Slot",
+      "description": "Lets triggers and tooltips wrap one another.",
+      "files": [
+        {
+          "path": "registry/slot.ts",
+          "type": "registry:lib",
+          "target": "@lib/slot.ts"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Pick one of a few. The dot springs in.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A list of options with a highlight that stretches between them.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "Number input",
+      "description": "Plus and minus buttons around a number that rolls as it changes.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/number-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle group",
+      "description": "Buttons that stay pressed, alone or in a set.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed block. Clickable cards lift toward you.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A picture of a person, with initials when there is none.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label that pops when its number changes.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Shows where a page sits. Long paths fold up and slide open.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page numbers with a highlight that stretches to the page you pick.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message that opens and closes on a spring.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "A bar or ring that springs to each new value.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Grey shapes that hold a place, then let the content spring in.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small panel that springs out of a button.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/slot"
+      ],
+      "files": [
+        {
+          "path": "registry/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "listbox",
+      "type": "registry:lib",
+      "title": "Listbox",
+      "description": "The active option and moving highlight of searchable lists.",
+      "registryDependencies": [
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/listbox.ts",
+          "type": "registry:lib",
+          "target": "@lib/listbox.ts"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows glide to their new places when the order changes.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Search for anything and run it from the keyboard.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/listbox",
+        "MMMomin/ui/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A select you can type in, for one choice or several.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/listbox",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "A right-click menu that springs out from the pointer.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Drag it, flick it, and it springs to the nearest slide.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/carousel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows where you are in a process.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File upload",
+      "description": "A drop area that swells to catch files, with progress for each.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/progress",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/file-upload.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "Boxes for a one-time code.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/input-otp.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A sheet from the bottom that can be dragged away.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "A preview that springs out of a link.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/slot"
+      ],
+      "files": [
+        {
+          "path": "registry/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "One part of the page that springs open and shut.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/slot"
+      ],
+      "files": [
+        {
+          "path": "registry/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button group",
+      "description": "Buttons joined into one.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/button"
+      ],
+      "files": [
+        {
+          "path": "registry/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "What to show when there is nothing yet.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/empty.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Shows a shortcut. The keys sink with the real ones.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A ring or three bouncing dots.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A thin line, with or without a word in it.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/separator.tsx",
           "type": "registry:ui"
         }
       ]

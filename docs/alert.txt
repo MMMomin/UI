@@ -1,0 +1,169 @@
+# Alert
+
+A message that stays on the page. It opens and closes on a spring, pushing the page gently.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/alert
+```
+
+## When to use
+
+- Something people should know before they go on: a failed payment, a trial ending.
+- The result of a whole form.
+- Notices that belong to one section of a page.
+
+## When not to use
+
+- Feedback for an action that just happened. Use a toast.
+- An error on one field. Field shows that next to the input.
+- Decisions that must be made now. Use Dialog.
+
+## Usage
+
+```tsx
+import { Alert } from "@/components/ui/alert"
+
+export function PaymentNotice({ failed }: { failed: boolean }) {
+  return (
+    <Alert variant="danger" title="Payment failed" open={failed}>
+      Update your card to keep your projects.
+    </Alert>
+  )
+}
+```
+
+## Examples
+
+### Variants
+
+Five kinds. Each has its own icon, so color is never the only signal.
+
+```tsx
+import { Alert } from "@/components/ui/alert"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <Alert title="Heads up">This workspace is read-only for guests.</Alert>
+      <Alert variant="info" title="Scheduled maintenance">Sunday from 2:00 to 2:30 in the morning.</Alert>
+      <Alert variant="success" title="Domain connected">Your site is live at acme.example.</Alert>
+      <Alert variant="warning" title="Storage almost full">You have used 9.4 of 10 GB.</Alert>
+      <Alert variant="danger" title="Payment failed">The card ending in 4417 was declined.</Alert>
+    </div>
+  )
+}
+```
+
+### With actions
+
+Buttons sit under the text.
+
+```tsx
+import { Alert } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <Alert
+      variant="warning"
+      title="Your trial ends in 3 days"
+      className="max-w-md"
+      action={
+        <>
+          <Button size="sm">Choose a plan</Button>
+          <Button size="sm" variant="ghost">Remind me later</Button>
+        </>
+      }
+    >
+      After that, projects become read-only until you pick a plan.
+    </Alert>
+  )
+}
+```
+
+### Short forms
+
+A title alone, text alone, or no icon.
+
+```tsx
+import { Alert } from "@/components/ui/alert"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <Alert variant="success" title="Changes saved" />
+      <Alert variant="info">Only you can see this draft.</Alert>
+      <Alert icon={null} title="No icon">Pass null to leave the icon out.</Alert>
+    </div>
+  )
+}
+```
+
+### Shown by a condition
+
+Pass open and the alert makes room for itself, then gives it back.
+
+```tsx
+import { useState } from "react"
+import { Alert } from "@/components/ui/alert"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [offline, setOffline] = useState(false)
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <Switch size="sm" checked={offline} onCheckedChange={setOffline} />
+        Pretend to be offline
+      </label>
+      <Alert variant="danger" title="You are offline" open={offline}>
+        Changes are kept on this device and sent when you are back.
+      </Alert>
+      <p className="text-sm text-muted-foreground">The page below moves down to make room, and back up again.</p>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Alert
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "neutral" \| "info" \| "success" \| "warning" \| "danger" | "neutral" | The color and icon. |
+| title | ReactNode |  | The bold first line. |
+| children | ReactNode |  | The text under the title. |
+| action | ReactNode |  | Buttons or links under the text. |
+| icon | ReactNode \| null | by variant | Replaces the icon. null removes it. |
+| dismissible | boolean | false | Adds a close button. |
+| open | boolean |  | Shown or hidden, when you control it. |
+| defaultOpen | boolean | true | Whether it starts shown. |
+| onOpenChange | (open: boolean) => void |  | Runs when it is closed. |
+| closeLabel | string | "Dismiss" | Name of the close button for screen readers. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Reaches the buttons inside and the close button.
+- Enter or Space: Presses the focused button.
+
+## Accessibility
+
+- Warnings and errors are announced at once. The other kinds wait for a pause.
+- A closed alert is hidden from screen readers and can't be reached with Tab.
+- It never takes focus.
+
+## Motion
+
+- It opens by growing in height, so the content below slides down instead of jumping.
+- It closes faster than it opens.
+
+## Notes for AI
+
+- Use open for alerts that depend on state, so they animate instead of popping in.
+- Use toast for short confirmations after an action.

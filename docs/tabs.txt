@@ -1,0 +1,259 @@
+# Tabs
+
+The highlight stretches toward the tab you picked, then catches up.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/tabs
+```
+
+## When to use
+
+- Views of the same thing, such as overview, people and billing.
+- Two to six short labels that people switch between often.
+- A compact filter, such as list or board.
+
+## When not to use
+
+- Steps that must happen in order. Use a stepper.
+- Content people need to compare side by side.
+- Moving between pages of a site. Use navigation links.
+
+## Usage
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+export function ProjectTabs() {
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList aria-label="Project">
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="people">People</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">12,480 visits this week.</TabsContent>
+      <TabsContent value="people">8 members.</TabsContent>
+    </Tabs>
+  )
+}
+```
+
+## Examples
+
+### Variants
+
+Pill stands on its own. Underline sits on top of content.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const names = ["Overview", "People", "Billing"]
+
+export default function Example() {
+  return (["pill", "underline"] as const).map((variant) => (
+    <figure key={variant} className="grid justify-items-center gap-2">
+      <Tabs defaultValue={names[0]}>
+        <TabsList variant={variant} aria-label={`${variant} tabs`}>
+          {names.map((name) => <TabsTrigger key={name} value={name}>{name}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
+      <figcaption className="text-xs text-muted-foreground capitalize">{variant}</figcaption>
+    </figure>
+  ))
+}
+```
+
+### Sizes
+
+Small suits toolbars.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const names = ["List", "Board"]
+
+export default function Example() {
+  return (["sm", "md"] as const).map((size) => (
+    <figure key={size} className="grid justify-items-center gap-2">
+      <Tabs defaultValue={names[0]}>
+        <TabsList size={size} aria-label={`${size} tabs`}>
+          {names.map((name) => <TabsTrigger key={name} value={name}>{name}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
+      <figcaption className="text-xs text-muted-foreground">{size}</figcaption>
+    </figure>
+  ))
+}
+```
+
+### Shape
+
+The track and the highlight change together.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const names = ["List", "Board"]
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <figure key={shape} className="grid justify-items-center gap-2">
+      <Tabs defaultValue={names[0]}>
+        <TabsList shape={shape} aria-label={`${shape} tabs`}>
+          {names.map((name) => <TabsTrigger key={name} value={name}>{name}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
+      <figcaption className="text-xs text-muted-foreground capitalize">{shape}</figcaption>
+    </figure>
+  ))
+}
+```
+
+### Count, loading and disabled
+
+Put anything inside a tab. Arrow keys skip disabled ones.
+
+```tsx
+import { StatusIcon } from "@/components/ui/status-icon"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="inbox">
+      <TabsList aria-label="Mail">
+        <TabsTrigger value="inbox">
+          Inbox
+          <span className="rounded-md bg-primary px-1.5 text-xs text-primary-foreground tabular-nums">12</span>
+        </TabsTrigger>
+        <TabsTrigger value="sent">Sent</TabsTrigger>
+        <TabsTrigger value="sync" aria-busy><StatusIcon status="loading" />Syncing</TabsTrigger>
+        <TabsTrigger value="archive" disabled>Archive</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  )
+}
+```
+
+### Full width
+
+Tabs share the space when the list fills its column.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="monthly" className="w-full max-w-sm">
+      <TabsList className="w-full" aria-label="Billing period">
+        <TabsTrigger value="monthly">Monthly</TabsTrigger>
+        <TabsTrigger value="yearly">Yearly</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  )
+}
+```
+
+### Vertical
+
+The highlight moves up and down, and so do the arrow keys.
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const pages = {
+  Profile: "Your name and photo.",
+  Security: "Password and two-step sign-in.",
+  Notifications: "What we email you about.",
+}
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="Profile" className="w-full max-w-xs flex-row gap-5">
+      <TabsList orientation="vertical" aria-label="Settings">
+        {Object.keys(pages).map((name) => <TabsTrigger key={name} value={name}>{name}</TabsTrigger>)}
+      </TabsList>
+      {Object.entries(pages).map(([name, text]) => (
+        <TabsContent key={name} value={name} className="min-w-0 flex-1 pt-2 text-sm">{text}</TabsContent>
+      ))}
+    </Tabs>
+  )
+}
+```
+
+### Many tabs
+
+The list scrolls and keeps the chosen tab in view.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const months = ["January", "February", "March", "April", "May", "June", "July", "August"]
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="January" className="w-full max-w-xs">
+      <TabsList aria-label="Month">
+        {months.map((month) => <TabsTrigger key={month} value={month}>{month}</TabsTrigger>)}
+      </TabsList>
+    </Tabs>
+  )
+}
+```
+
+## API reference
+
+### Tabs
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string |  | Controls the chosen tab from outside. |
+| defaultValue | string | "" | The tab that starts open. |
+| onValueChange | (value: string) => void |  | Runs when another tab is chosen. |
+
+### TabsList
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "pill" \| "underline" | "pill" | Look of the highlight. |
+| size | "sm" \| "md" | "md" | Size of the tabs. |
+| orientation | "horizontal" \| "vertical" | "horizontal" | Direction of the list and its arrow keys. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### TabsTrigger
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | Matches a TabsContent. |
+| disabled | boolean | false | Can't be chosen, and is skipped by arrow keys. |
+
+### TabsContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | Shows when this tab is chosen. |
+
+## Keyboard
+
+- Right or Down: Chooses the next tab. Down is for vertical lists.
+- Left or Up: Chooses the previous tab. Up is for vertical lists.
+- Home: Chooses the first tab.
+- End: Chooses the last tab.
+- Tab: Leaves the list.
+
+## Accessibility
+
+- Uses the tab, tablist and tabpanel roles, linked to each other.
+- Only the chosen tab is in the Tab order.
+- Give each TabsList an aria-label.
+
+## Motion
+
+- The front edge of the highlight leaves first and the back edge follows.
+- At the ends it squeezes against the wall and never leaves the track.
+- New content slides in from the side you moved toward.
+
+## Notes for AI
+
+- Every TabsTrigger value needs a matching TabsContent, unless the tabs only filter.
+- Don't animate the highlight with layout animations. It has its own springs.

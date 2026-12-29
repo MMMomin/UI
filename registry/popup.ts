@@ -10,8 +10,8 @@ const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" } 
 const EDGE = 8
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 
-/** The element a popup belongs to. Its trigger carries data-anchor={id}. */
-export const findAnchor = (id: string) => document.querySelector<HTMLElement>(`[data-anchor="${id}"]`)
+/** The element a popup belongs to. Its trigger lists the id in data-anchor. */
+export const findAnchor = (id: string) => document.querySelector<HTMLElement>(`[data-anchor~="${id}"]`)
 
 /** Puts the box next to its anchor, flips it when there's no room, and keeps it on screen. */
 function place(box: HTMLElement, anchor: HTMLElement, side: Side, align: Align, gap: number) {
@@ -91,6 +91,8 @@ export function usePopup({ id, open, popupRef, side = "bottom", align = "start",
     window.addEventListener("resize", update)
     const size = new ResizeObserver(update)
     size.observe(box)
+    const owner = findAnchor(id)
+    if (owner) size.observe(owner)
     return () => {
       window.removeEventListener("scroll", update, true)
       window.removeEventListener("resize", update)

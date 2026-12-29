@@ -1,0 +1,77 @@
+# Separator
+
+A thin line between two things, with or without a word in it.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/separator
+```
+
+## When to use
+
+- Between groups that sit close together.
+- “Or” between two ways to sign in.
+
+## When not to use
+
+- Between every item. Space usually does the job.
+- Inside menus. They have their own.
+
+## Usage
+
+```tsx
+import { Separator } from "@/components/ui/separator"
+
+export function Divider() {
+  return <Separator className="my-6" />
+}
+```
+
+## Examples
+
+### With a word
+
+Text inside sits in the middle of the line.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      <Button className="w-full">Continue with email</Button>
+      <Separator>or</Separator>
+      <Button variant="outline" className="w-full">Use a passkey</Button>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Separator
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| orientation | "horizontal" \| "vertical" | "horizontal" | A vertical one takes the height of its row. |
+| children | ReactNode |  | A word or two in the middle. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- Announced as a separator. One with words in it is read as plain text.
+
+## Motion
+
+- None. Not everything has to move.
+
+## Notes for AI
+
+- A vertical Separator needs a parent with display flex.

@@ -1,0 +1,252 @@
+# Date picker
+
+A calendar where the chosen day slides to the next one you pick.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/date-picker
+```
+
+## When to use
+
+- A date near today: due dates, bookings, deliveries.
+- A stay or a period, with a start and an end.
+- Dates with limits, such as weekdays only.
+
+## When not to use
+
+- Birthdays and other dates far back. Three short inputs are quicker.
+- A rough time such as this month. Offer a few choices.
+- Times of day. This picks dates only.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { DatePicker } from "@/components/ui/date-picker"
+
+export function DueDate() {
+  const [date, setDate] = useState<Date | null>(null)
+  return <DatePicker aria-label="Due date" value={date} onValueChange={setDate} />
+}
+```
+
+## Examples
+
+### Range
+
+Pick a start, then an end. The days between fill in as you move.
+
+```tsx
+import { DateRangePicker } from "@/components/ui/date-picker"
+
+export default function Example() {
+  return (
+    <div className="w-72">
+      <DateRangePicker
+        aria-label="Trip"
+        placeholder="Pick your dates"
+        defaultValue={{ from: new Date(2027, 0, 12), to: new Date(2027, 0, 16) }}
+      />
+    </div>
+  )
+}
+```
+
+### States
+
+Empty, filled, invalid and disabled.
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+
+const date = new Date(2027, 0, 12)
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xl gap-3 sm:grid-cols-2">
+      <DatePicker aria-label="Empty" />
+      <DatePicker aria-label="Filled" defaultValue={date} />
+      <DatePicker aria-label="Invalid" defaultValue={date} aria-invalid />
+      <DatePicker aria-label="Disabled" defaultValue={date} disabled />
+    </div>
+  )
+}
+```
+
+### Limits
+
+Weekdays between January and March 2027.
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+
+const weekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6
+
+export default function Example() {
+  return (
+    <div className="w-64">
+      <DatePicker
+        aria-label="Delivery day"
+        placeholder="Weekdays in early 2027"
+        min={new Date(2027, 0, 4)}
+        max={new Date(2027, 2, 31)}
+        isDisabled={weekend}
+      />
+    </div>
+  )
+}
+```
+
+### In a form
+
+Save without a date to see the error.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
+import { Field } from "@/components/ui/input"
+
+export default function Example() {
+  const [error, setError] = useState("")
+  const [sent, setSent] = useState("")
+  return (
+    <form
+      className="grid w-64 gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const start = new FormData(e.currentTarget).get("start")
+        setError(start ? "" : "Pick a start date.")
+        setSent(start ? `Sent start=${start}` : "")
+      }}
+    >
+      <Field label="Start date" error={error} required>
+        <DatePicker name="start" onValueChange={() => setError("")} />
+      </Field>
+      <Button type="submit" size="sm">Save</Button>
+      <output className="h-5 text-sm text-muted-foreground">{sent}</output>
+    </form>
+  )
+}
+```
+
+### Languages
+
+Names and formats follow the locale, and weeks can start on Monday.
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+
+export default function Example() {
+  return (
+    <div className="grid w-64 gap-3">
+      <DatePicker aria-label="Datum" placeholder="Datum wählen" clearLabel="Löschen" locale="de-DE" weekStartsOn={1} />
+      <DatePicker aria-label="日期" placeholder="选择日期" clearLabel="清除" locale="zh-CN" weekStartsOn={1} />
+    </div>
+  )
+}
+```
+
+### Always open
+
+Use Calendar on its own. Pick a few days and watch the marker travel. A value set from outside brings its month into view.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+
+export default function Example() {
+  const [date, setDate] = useState(new Date(2027, 0, 12))
+  return (
+    <div className="grid justify-items-center gap-3">
+      <Calendar value={date} onValueChange={setDate} />
+      <Button size="sm" variant="outline" onClick={() => setDate(new Date(2027, 5, 15))}>Jump to June 15</Button>
+    </div>
+  )
+}
+```
+
+### Sizes
+
+The same heights as Input and Button.
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+
+export default function Example() {
+  return (
+    <div className="grid w-64 gap-3">
+      <DatePicker size="sm" aria-label="Small" placeholder="Small" />
+      <DatePicker size="md" aria-label="Medium" placeholder="Medium" />
+      <DatePicker size="lg" aria-label="Large" placeholder="Large" />
+    </div>
+  )
+}
+```
+
+## API reference
+
+### DatePicker
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | Date \| null |  | Controls it from outside. |
+| defaultValue | Date \| null | null | Where it starts if you don't control it. |
+| onValueChange | (value: Date \| null) => void |  | Runs when a day is picked or cleared. |
+| placeholder | string | "Pick a date" | Text while it's empty. |
+| format | Intl.DateTimeFormatOptions | { dateStyle: "medium" } | How the date is written. |
+| name | string |  | Sends it with a form as YYYY-MM-DD. |
+| size | "sm" \| "md" \| "lg" | "md" | Height and text size. |
+| disabled | boolean | false | Stops it from opening. |
+| clearLabel | string | "Clear" | Text of the clear button. |
+
+### DateRangePicker
+
+Takes the same props. Its value has two dates.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | { from: Date \| null; to: Date \| null } |  | Controls it from outside. |
+
+### Calendar
+
+The month view on its own. The pickers take these props too, except mode.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| mode | "single" \| "range" | "single" | One day, or a start and an end. |
+| min, max | Date |  | First and last day that can be picked. |
+| isDisabled | (date: Date) => boolean |  | Return true to block a day. |
+| locale | string | "en-US" | Language of the names. |
+| weekStartsOn | 0 to 6 | 0 | 0 is Sunday, 1 is Monday. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Enter or Down: Opens the calendar on the chosen day.
+- Arrow keys: Move by a day or a week.
+- Page Up, Page Down: Move by a month. With Shift, by a year.
+- Home, End: Go to the start or end of the week.
+- Enter or Space: Picks the day.
+- Escape: Closes it.
+
+## Accessibility
+
+- Every day is read out in full, such as Tuesday, January 12, 2027.
+- Focus goes to the chosen day on opening, and back to the field on closing.
+- Blocked days can be reached with the keyboard and are announced as unavailable.
+- With server rendering, today is marked once the page is running in the browser.
+
+## Motion
+
+- The marker travels from the old day to the new one, and stretches on the way.
+- Months slide in from the side you moved toward.
+- The calendar grows out of its field.
+
+## Notes for AI
+
+- Months in new Date(2027, 0, 12) start at 0, so 0 is January.
+- Don't add a date library just for this. It takes and returns plain Date objects at local midnight.

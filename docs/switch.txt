@@ -1,0 +1,276 @@
+# Switch
+
+A toggle whose thumb leans, stretches and snaps into place.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/switch
+```
+
+## When to use
+
+- A setting that takes effect right away.
+- A choice with two clear states, on and off.
+- Settings saved to a server. It can wait, and go back if saving fails.
+
+## When not to use
+
+- Agreeing to terms, or picking several items from a list. Use checkboxes.
+- Choices that only count after pressing Save, unless the form makes that clear.
+- Picking between two named options. Use Tabs or radio buttons.
+
+## Usage
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+export function SummarySetting() {
+  return (
+    <div className="flex items-center justify-between">
+      <label htmlFor="summary">Weekly summary</label>
+      <Switch id="summary" defaultChecked onCheckedChange={(on) => console.log(on)} />
+    </div>
+  )
+}
+```
+
+## Examples
+
+### States
+
+Default, loading, invalid and disabled, each off and on.
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-[auto_auto_auto] items-center gap-x-8 gap-y-4 text-sm">
+      <span />
+      <span className="text-muted-foreground">Off</span>
+      <span className="text-muted-foreground">On</span>
+
+      <span>Default</span>
+      <Switch aria-label="Default, off" />
+      <Switch aria-label="Default, on" defaultChecked />
+
+      <span>Loading</span>
+      <Switch aria-label="Loading, off" loading />
+      <Switch aria-label="Loading, on" loading defaultChecked />
+
+      <span>Invalid</span>
+      <Switch aria-label="Invalid, off" aria-invalid />
+      <Switch aria-label="Invalid, on" aria-invalid defaultChecked />
+
+      <span>Disabled</span>
+      <Switch aria-label="Disabled, off" disabled />
+      <Switch aria-label="Disabled, on" disabled defaultChecked />
+    </div>
+  )
+}
+```
+
+### Sizes
+
+Small suits tables and dense settings.
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  return (
+    <>
+      <label className="flex cursor-pointer items-center gap-2 text-sm"><Switch size="sm" defaultChecked />Small</label>
+      <label className="flex cursor-pointer items-center gap-2 text-sm"><Switch size="md" defaultChecked />Medium</label>
+    </>
+  )
+}
+```
+
+### Shape
+
+Set it once for the whole app, or override a single switch.
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <label key={shape} className="flex cursor-pointer items-center gap-2 text-sm capitalize">
+      <Switch shape={shape} defaultChecked />
+      {shape}
+    </label>
+  ))
+}
+```
+
+### Label and hint
+
+Connect both with htmlFor and aria-describedby.
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  return (
+    <div className="flex w-full max-w-sm items-start justify-between gap-6">
+      <div>
+        <label htmlFor="summary" className="text-sm font-semibold">Weekly summary</label>
+        <p id="summary-hint" className="text-sm text-muted-foreground">One email every Monday morning.</p>
+      </div>
+      <Switch id="summary" aria-describedby="summary-hint" defaultChecked />
+    </div>
+  )
+}
+```
+
+### Saving
+
+It moves at once, then waits for the server.
+
+```tsx
+import { useState } from "react"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [on, setOn] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  const change = (next: boolean) => {
+    setOn(next)
+    setSaving(true)
+    setTimeout(() => setSaving(false), 1200)
+  }
+
+  return <Switch checked={on} loading={saving} onCheckedChange={change} aria-label="Public page" />
+}
+```
+
+### Failed save
+
+It springs back and says why.
+
+```tsx
+import { useState } from "react"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [on, setOn] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  // The save fails, so the switch goes back to where it was.
+  const change = (next: boolean) => {
+    setOn(next)
+    setSaving(true)
+    setFailed(false)
+    setTimeout(() => {
+      setOn(!next)
+      setSaving(false)
+      setFailed(true)
+    }, 1200)
+  }
+
+  return (
+    <div className="grid justify-items-center gap-3">
+      <Switch checked={on} loading={saving} aria-invalid={failed} onCheckedChange={change} aria-label="Two-step sign-in" />
+      <p role="status" className="h-5 text-sm text-muted-foreground">
+        {failed && "Couldn't save. Check your connection and try again."}
+      </p>
+    </div>
+  )
+}
+```
+
+### In a field
+
+Field connects the label, hint and error. Turn it on to clear the error.
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [on, setOn] = useState(false)
+  return (
+    <Field
+      className="max-w-xs"
+      label="Two-step sign-in"
+      hint="We text you a code when you sign in."
+      error={on ? undefined : "Your team requires this to be on."}
+    >
+      <Switch checked={on} onCheckedChange={setOn} />
+    </Field>
+  )
+}
+```
+
+### In a form
+
+Give it a name and it's sent like a checkbox.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [sent, setSent] = useState("")
+  return (
+    <form
+      className="flex flex-wrap items-center justify-center gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        setSent(new FormData(e.currentTarget).get("updates") ? "updates=on" : "nothing sent for updates")
+      }}
+    >
+      <label htmlFor="updates" className="text-sm">Product updates</label>
+      <Switch id="updates" name="updates" defaultChecked />
+      <Button type="submit" size="sm" variant="outline">Submit</Button>
+      <output className="w-full text-center text-sm text-muted-foreground">{sent || "Submit to see the form data"}</output>
+    </form>
+  )
+}
+```
+
+## API reference
+
+### Switch
+
+Also takes native button props, including disabled and aria-invalid.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| checked | boolean |  | Controls it from outside. Use with onCheckedChange. |
+| defaultChecked | boolean | false | Where it starts if you don't control it. |
+| onCheckedChange | (checked: boolean) => void |  | Runs with the new value. |
+| size | "sm" \| "md" | "md" | Size of the track and thumb. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+| loading | boolean | false | Shows a spinner in the thumb and ignores clicks. |
+| name, value | string | value: "on" | Includes it in form data when it's on. |
+
+## Keyboard
+
+- Space: Turns it on or off.
+- Enter: Turns it on or off.
+- Tab: Moves to the next control.
+
+## Accessibility
+
+- Has the switch role and reports on or off.
+- Needs a label: a label element with htmlFor, or an aria-label.
+- Loading sets aria-busy without taking focus away.
+- Inside a Field, it takes the label, hint and error from it.
+
+## Motion
+
+- Hold: the thumb leans toward the other side.
+- Flip: the faster it travels, the longer it stretches.
+- Flip back halfway and it turns around without a jump.
+
+## Notes for AI
+
+- Don't wrap it in a second button or a label that toggles it again.
+- For server saves, set checked right away, set loading while waiting, and set checked back if it fails.

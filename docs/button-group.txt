@@ -1,0 +1,106 @@
+# Button group
+
+Buttons that belong together, joined into one.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/button-group
+```
+
+## When to use
+
+- A main action with a menu of other ways to do it.
+- Close relatives: back, today and next.
+
+## When not to use
+
+- Choosing one of several. Use Toggle group.
+- Unrelated actions. Leave space between them.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+
+export function Pager({ back, next }: { back: () => void; next: () => void }) {
+  return (
+    <ButtonGroup aria-label="Pages">
+      <Button variant="outline" onClick={back}>Back</Button>
+      <Button variant="outline" onClick={next}>Next</Button>
+    </ButtonGroup>
+  )
+}
+```
+
+## Examples
+
+### Variants
+
+Outlined buttons share a line. Filled ones get a thin gap.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+
+export default function Example() {
+  return (["outline", "secondary", "primary"] as const).map((variant) => (
+    <figure key={variant} className="grid justify-items-center gap-2">
+      <ButtonGroup aria-label={`Move, ${variant}`}>
+        <Button variant={variant}>Back</Button>
+        <Button variant={variant}>Today</Button>
+        <Button variant={variant}>Next</Button>
+      </ButtonGroup>
+      <figcaption className="text-xs text-muted-foreground capitalize">{variant}</figcaption>
+    </figure>
+  ))
+}
+```
+
+### Vertical
+
+For a column of icon buttons.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+
+const icon = (path: string) => <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><path d={path} /></svg>
+
+export default function Example() {
+  return (
+    <ButtonGroup orientation="vertical" aria-label="Zoom">
+      <Button size="icon" variant="outline" aria-label="Zoom in">{icon("M8 4v8M4 8h8")}</Button>
+      <Button size="icon" variant="outline" aria-label="Zoom out">{icon("M4 8h8")}</Button>
+    </ButtonGroup>
+  )
+}
+```
+
+## API reference
+
+### ButtonGroup
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| orientation | "horizontal" \| "vertical" | "horizontal" | Side by side or stacked. |
+
+## Keyboard
+
+- Tab: Moves through the buttons.
+
+## Accessibility
+
+- Announced as a group. Name it with aria-label.
+
+## Motion
+
+- Each button still squashes on its own.
+
+## Notes for AI
+
+- Use the same variant and size for every button inside.
+- Menu and popover triggers can sit straight in the group.

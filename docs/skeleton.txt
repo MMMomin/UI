@@ -1,0 +1,127 @@
+# Skeleton
+
+Grey shapes that hold a place, then let the real content spring in.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/skeleton
+```
+
+## When to use
+
+- Content that takes more than a moment to load.
+- Keeping the layout still while data arrives.
+- Lists, cards and profile headers.
+
+## When not to use
+
+- Actions in progress. Use a button's loading state or Progress.
+- Waits you can't see. Under about 300 milliseconds, show nothing.
+- Whole pages of grey. Show the real headings and skeleton only the data.
+
+## Usage
+
+```tsx
+import { Skeleton } from "@/components/ui/skeleton"
+
+export function UserName({ name }: { name?: string }) {
+  return (
+    <Skeleton loading={!name} className="w-fit">
+      <p>{name ?? "Loading name"}</p>
+    </Skeleton>
+  )
+}
+```
+
+## Examples
+
+### Plain shapes
+
+Without children, size it with classes.
+
+```tsx
+import { Skeleton } from "@/components/ui/skeleton"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <Skeleton className="h-32 w-full" />
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-10 rounded-full" />
+        <div className="grid flex-1 gap-2">
+          <Skeleton className="h-3.5 w-2/5" />
+          <Skeleton className="h-3.5 w-4/5" />
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+### Around content
+
+With children, it takes their size. Flip the switch to load and unload.
+
+```tsx
+import { useState } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [loading, setLoading] = useState(true)
+  return (
+    <div className="grid w-full max-w-sm gap-5">
+      <dl className="grid grid-cols-3 gap-4 text-sm">
+        {[["Visitors", "12,480"], ["Sign-ups", "342"], ["Revenue", "$8,120"]].map(([name, number]) => (
+          <div key={name} className="grid gap-1">
+            <dt className="text-muted-foreground">{name}</dt>
+            <dd>
+              <Skeleton loading={loading} className="w-fit">
+                <span className="text-xl font-semibold tabular-nums">{number}</span>
+              </Skeleton>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <Switch size="sm" checked={loading} onCheckedChange={setLoading} />
+        Loading
+      </label>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Skeleton
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| loading | boolean | true | With children: grey while true, then they spring in. |
+| children | ReactNode |  | The real content, or a stand-in of the same size. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- Plain shapes are hidden from screen readers.
+- While loading, wrapped content can't be reached or read, and the wrapper is marked as busy.
+- Announce the loaded content yourself if it matters, for example with a live region.
+
+## Motion
+
+- The grey pulses slowly.
+- When loading ends, the content fades in and grows the last few percent.
+- The pulse stops for people who ask for less motion.
+
+## Notes for AI
+
+- Wrap the real element and pass loading. Give it stand-in text of a similar length while there is no data.
+- Add w-fit for text, so the grey is as wide as the words.

@@ -1,0 +1,161 @@
+# Progress
+
+A bar or ring that springs to each new value.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/progress
+```
+
+## When to use
+
+- Uploads, imports and anything with a known amount left.
+- Showing how much of a limit is used.
+- Waiting without a known end. Leave the value out.
+
+## When not to use
+
+- Waits under a second. Show nothing, or a button's loading state.
+- Whole pages that are loading. Use Skeleton.
+- Steps in a form.
+
+## Usage
+
+```tsx
+import { Progress } from "@/components/ui/progress"
+
+export function Upload({ percent }: { percent: number }) {
+  return <Progress value={percent} aria-label="Uploading" />
+}
+```
+
+## Examples
+
+### Sizes
+
+Three heights.
+
+```tsx
+import { Progress } from "@/components/ui/progress"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-sm gap-4 text-sm">
+      {(["sm", "md", "lg"] as const).map((size, i) => (
+        <div key={size} className="grid gap-1.5">
+          <span id={`progress-size-${size}`}>{["Small", "Medium", "Large"][i]}</span>
+          <Progress size={size} value={[30, 55, 80][i]} aria-labelledby={`progress-size-${size}`} />
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+### Ring
+
+ProgressCircle takes any size, and shows what you put inside it.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { ProgressCircle } from "@/components/ui/progress"
+
+export default function Example() {
+  const [value, setValue] = useState(40)
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div className="flex items-center gap-6">
+        <ProgressCircle value={value} size={32} thickness={4} aria-label="Storage used" />
+        <ProgressCircle value={value} aria-label="Storage used">{value}</ProgressCircle>
+        <ProgressCircle value={value} size={72} thickness={7} aria-label="Storage used" className="text-base">{value}%</ProgressCircle>
+      </div>
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setValue(Math.max(0, value - 20))}>Less</Button>
+        <Button size="sm" variant="outline" onClick={() => setValue(Math.min(100, value + 20))}>More</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### Unknown amount
+
+Leave the value out when you can't tell how long it will take.
+
+```tsx
+import { Progress, ProgressCircle } from "@/components/ui/progress"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-sm justify-items-center gap-5">
+      <Progress aria-label="Checking for updates" />
+      <ProgressCircle size={32} thickness={4} aria-label="Loading" />
+    </div>
+  )
+}
+```
+
+### Shape
+
+Follows the shape of the app.
+
+```tsx
+import { Progress } from "@/components/ui/progress"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-sm gap-4 text-sm">
+      {(["sharp", "rounded", "full"] as const).map((shape) => (
+        <div key={shape} className="grid gap-1.5">
+          <span id={`progress-shape-${shape}`} className="capitalize">{shape}</span>
+          <Progress shape={shape} size="lg" value={60} aria-labelledby={`progress-shape-${shape}`} />
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Progress
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number \| null |  | How far along. Leave it out when unknown. |
+| max | number | 100 | The value that means done. |
+| size | "sm" \| "md" \| "lg" | "md" | Height of the bar. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### ProgressCircle
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number \| null |  | How far along. Leave it out when unknown. |
+| max | number | 100 | The value that means done. |
+| size | number | 48 | Width and height in pixels. |
+| thickness | number | 5 | Width of the ring in pixels. |
+| children | ReactNode |  | Shown in the middle. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- Announced as a progress bar with its value.
+- Name it with aria-label, or aria-labelledby pointing at the text beside it.
+- Without a value, screen readers say it is busy.
+
+## Motion
+
+- The bar springs to each new value, so jumps in the data look smooth.
+- With no value, a short piece keeps crossing the bar.
+- People who ask for less motion get a still, dimmed bar instead.
+
+## Notes for AI
+
+- Pass no value for an unknown wait. Don't fake a number.
+- Always give it a name.

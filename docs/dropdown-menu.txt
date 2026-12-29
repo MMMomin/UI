@@ -1,0 +1,264 @@
+# Dropdown menu
+
+One highlight stretches from item to item as you move.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/dropdown-menu
+```
+
+## When to use
+
+- Actions for one thing, such as rename, duplicate and delete.
+- View options with check marks.
+- Choosing how to sort or group a list.
+
+## When not to use
+
+- The main action on a page. Use a Button.
+- Moving between the main pages of a site.
+- Picking a value in a form that people type to find. Use a searchable select.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+export function ProjectMenu({ rename, remove }: { rename: () => void; remove: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger><Button variant="outline">Options</Button></DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onSelect={rename}>Rename</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem destructive onSelect={remove}>Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+## Examples
+
+### Every kind of item
+
+Default, shortcut, stays open, disabled, loading and destructive.
+
+```tsx
+import { StatusIcon } from "@/components/ui/status-icon"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+export default function Example() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger><Button variant="outline">Every kind of item</Button></DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuGroup label="With a label">
+          <DropdownMenuItem>Default</DropdownMenuItem>
+          <DropdownMenuItem shortcut="⌘S">With a shortcut</DropdownMenuItem>
+          <DropdownMenuItem keepOpen>Keeps the menu open</DropdownMenuItem>
+          <DropdownMenuItem disabled>Disabled</DropdownMenuItem>
+          <DropdownMenuItem disabled icon={<StatusIcon status="loading" className="size-4" />}>Loading</DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem destructive>Destructive</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+### Check marks
+
+The menu stays open, so several can change at once.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+const columns = ["Status", "Owner", "Due date"]
+
+export default function Example() {
+  const [shown, setShown] = useState(["Status", "Owner"])
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger><Button variant="outline">Columns, {shown.length}</Button></DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuGroup label="Show columns">
+          {columns.map((name) => (
+            <DropdownMenuCheckboxItem
+              key={name}
+              checked={shown.includes(name)}
+              onCheckedChange={(on) => setShown(on ? [...shown, name] : shown.filter((n) => n !== name))}
+            >
+              {name}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+### One of several
+
+Choosing one closes the menu.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+export default function Example() {
+  const [sort, setSort] = useState("Newest")
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger><Button variant="outline">Sort: {sort}</Button></DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup label="Sort by" value={sort} onValueChange={setSort}>
+          <DropdownMenuRadioItem value="Newest">Newest</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="Oldest">Oldest</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="Name">Name</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+### Long list
+
+It scrolls. Type the first letters to jump.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+const countries = ["Argentina", "Australia", "Brazil", "Canada", "Denmark", "Egypt", "France", "Germany", "India", "Indonesia", "Japan", "Kenya", "Malaysia", "Mexico", "Singapore", "Spain", "Thailand", "Vietnam"]
+
+export default function Example() {
+  const [country, setCountry] = useState("Country")
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger><Button variant="outline">{country}</Button></DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-60">
+        {countries.map((name) => <DropdownMenuItem key={name} onSelect={() => setCountry(name)}>{name}</DropdownMenuItem>)}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+### Alignment
+
+Line it up with the start, center or end of its button.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+export default function Example() {
+  return (["start", "center", "end"] as const).map((align) => (
+    <DropdownMenu key={align}>
+      <DropdownMenuTrigger><Button variant="outline" className="capitalize">{align}</Button></DropdownMenuTrigger>
+      <DropdownMenuContent align={align}>
+        <DropdownMenuItem>Rename</DropdownMenuItem>
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+        <DropdownMenuItem>Share</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ))
+}
+```
+
+## API reference
+
+### DropdownMenu
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| open | boolean |  | Controls it from outside. |
+| onOpenChange | (open: boolean) => void |  | Runs when it opens or closes. |
+
+### DropdownMenuContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| side | "top" \| "bottom" \| "left" \| "right" | "bottom" | Where it opens. It flips when there's no room. |
+| align | "start" \| "center" \| "end" | "start" | Which edge lines up with the button. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### DropdownMenuItem
+
+Checkbox and radio items take shortcut, keepOpen and disabled too.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onSelect | () => void |  | Runs when it's chosen. |
+| icon | ReactNode |  | Goes before the text. |
+| shortcut | string |  | A key hint. It doesn't set up the key. |
+| destructive | boolean | false | Red, for deleting. |
+| keepOpen | boolean | false | Leaves the menu open. |
+| disabled | boolean | false | Can't be chosen, and is skipped by the keyboard. |
+
+### DropdownMenuCheckboxItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| checked | boolean | required | Whether it's on. |
+| onCheckedChange | (checked: boolean) => void | required | Runs with the new value. |
+
+### DropdownMenuRadioGroup
+
+Holds DropdownMenuRadioItem parts, each with a value.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | The chosen item. |
+| onValueChange | (value: string) => void | required | Runs with the new choice. |
+| label | string |  | A small title above the group. |
+
+## Keyboard
+
+- Enter, Space or Down: Opens it on the first item. Up opens it on the last.
+- Up, Down: Moves through the items.
+- Home, End: Goes to the first or last item.
+- A letter: Jumps to the next item that starts with it.
+- Enter or Space: Chooses the item.
+- Escape or Tab: Closes the menu.
+
+## Accessibility
+
+- Uses the menu roles, and says which items are checked.
+- Focus returns to the button when it closes.
+- Give an icon-only trigger an aria-label.
+
+## Motion
+
+- The menu grows out of its button.
+- The highlight's front edge leaves first and the back edge catches up.
+- Check marks pop in.
+
+## Notes for AI
+
+- Use onSelect on items, not onClick.
+- Submenus aren't supported. Use groups with labels.
+- To open a dialog from an item, set the dialog's open state in onSelect.

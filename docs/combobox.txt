@@ -1,0 +1,192 @@
+# Combobox
+
+A select you can type in. Choices can stack up as tags that pop in.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/combobox
+```
+
+## When to use
+
+- Long lists: countries, people, products.
+- Choosing several things, with multiple.
+- Options that come from a server.
+
+## When not to use
+
+- Fewer than about ten options. Use Select.
+- Free text. Use Input.
+- Running actions. Use Command.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { Combobox } from "@/components/ui/combobox"
+
+const people = [
+  { value: "u1", label: "Aisha Rahman" },
+  { value: "u2", label: "Ben Carter" },
+]
+
+export function Assignee() {
+  const [person, setPerson] = useState<string | null>(null)
+  return <Combobox aria-label="Assignee" options={people} value={person} onValueChange={setPerson} />
+}
+```
+
+## Examples
+
+### Several
+
+Each choice becomes a tag. Backspace removes the last one.
+
+```tsx
+import { useState } from "react"
+import { Combobox } from "@/components/ui/combobox"
+
+const skills = ["Accounting", "Copywriting", "Data analysis", "Design", "Photography", "Project management", "Sales", "Video editing"]
+  .map((label) => ({ value: label.toLowerCase(), label }))
+
+export default function Example() {
+  const [picked, setPicked] = useState(["design", "sales"])
+  return (
+    <div className="w-full max-w-sm">
+      <Combobox multiple aria-label="Skills" options={skills} value={picked} onValueChange={setPicked} placeholder="Add a skill" />
+    </div>
+  )
+}
+```
+
+### Sizes
+
+The same three heights as Input.
+
+```tsx
+import { Combobox } from "@/components/ui/combobox"
+
+const units = [{ value: "cm", label: "Centimeters" }, { value: "m", label: "Meters" }, { value: "in", label: "Inches" }]
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Combobox key={size} size={size} options={units} defaultValue="cm" aria-label={`Unit, ${size}`} />
+      ))}
+    </div>
+  )
+}
+```
+
+### States
+
+Empty, loading, invalid and disabled. One option has a hint and can't be picked.
+
+```tsx
+import { Combobox } from "@/components/ui/combobox"
+
+const roles = [{ value: "viewer", label: "Viewer" }, { value: "editor", label: "Editor" }, { value: "owner", label: "Owner", hint: "one per team", disabled: true }]
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-sm">
+      <span>Empty</span>
+      <Combobox aria-label="Empty" options={roles} placeholder="Find a role" />
+      <span>Loading</span>
+      <Combobox aria-label="Loading" options={roles} placeholder="Find a role" loading />
+      <span>Invalid</span>
+      <Combobox aria-label="Invalid" options={roles} placeholder="Find a role" aria-invalid />
+      <span>Disabled</span>
+      <Combobox aria-label="Disabled" options={roles} defaultValue="editor" disabled />
+    </div>
+  )
+}
+```
+
+### In a form
+
+Give it a name. With multiple, each choice is sent on its own.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Combobox } from "@/components/ui/combobox"
+import { Field } from "@/components/ui/input"
+
+const people = ["Aisha Rahman", "Ben Carter", "Chen Wei", "Dara Okafor"].map((label, i) => ({ value: `u${i + 1}`, label }))
+
+export default function Example() {
+  const [sent, setSent] = useState("")
+  const [missing, setMissing] = useState(false)
+  return (
+    <form
+      noValidate
+      className="grid w-full max-w-xs gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const who = new FormData(e.currentTarget).getAll("reviewers")
+        setMissing(!who.length)
+        setSent(who.length ? `Sent reviewers=${who.join(",")}` : "")
+      }}
+      onReset={() => { setSent(""); setMissing(false) }}
+    >
+      <Field label="Reviewers" error={missing ? "Add at least one person." : undefined}>
+        <Combobox multiple name="reviewers" options={people} placeholder="Find someone" onValueChange={() => setMissing(false)} />
+      </Field>
+      <div className="flex items-center gap-2">
+        <Button type="submit" size="sm">Ask</Button>
+        <Button type="reset" size="sm" variant="ghost">Reset</Button>
+        <span aria-live="polite" className="text-sm text-muted-foreground">{sent}</span>
+      </div>
+    </form>
+  )
+}
+```
+
+## API reference
+
+### Combobox
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| options | { value, label, hint?, disabled? }[] | required | What can be picked. |
+| value | string \| null, or string[] |  | The choice, when you control it. A list with multiple. |
+| defaultValue | string \| null, or string[] |  | The choice to start with. |
+| onValueChange | (value) => void |  | Runs when the choice changes. |
+| multiple | boolean | false | Several choices, shown as tags. |
+| placeholder | string | "Search" | Shown while nothing is chosen. |
+| emptyText | string | "Nothing found" | Shown when nothing matches. |
+| onSearch | (query: string) => void |  | Turns off its own filter, so you can search on a server. |
+| loading | boolean | false | Shows a spinner. |
+| name | string |  | Sent with a form under this name. |
+| size | "sm" \| "md" \| "lg" | "md" | Height of the box. |
+| disabled | boolean | false | Turns it off. |
+| labels | { clear, remove } | English | Names of the small buttons for screen readers. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Type: Filters the list.
+- Up and Down: Open the list and move the highlight.
+- Enter: Picks the highlighted option.
+- Backspace: With multiple and an empty box, removes the last tag.
+- Escape: Closes the list and brings back the old text.
+
+## Accessibility
+
+- The cursor stays in the box, and the highlighted option is announced.
+- Inside a Field, the label, hint and error are connected for you.
+- Leaving the box without picking keeps the old choice.
+
+## Motion
+
+- Tags pop in.
+- The highlight stretches from one option to the next.
+- The list grows out of the box and follows it when tags wrap onto a new line.
+
+## Notes for AI
+
+- The value is the option's value, not its label.
+- With onSearch, pass only the matching options. Chosen labels are remembered.

@@ -1,0 +1,152 @@
+# Stepper
+
+Shows where you are in a process. The line fills and the next circle swells.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/stepper
+```
+
+## When to use
+
+- Checkout, sign-up and setup in three to six steps.
+- Where a delivery or an application is now.
+
+## When not to use
+
+- Two steps. A heading like “Step 1 of 2” is enough.
+- Switching between equal views. Use Tabs.
+- Progress without named steps. Use Progress.
+
+## Usage
+
+```tsx
+import { Step, Stepper } from "@/components/ui/stepper"
+
+export function CheckoutSteps({ step, goTo }: { step: number; goTo: (step: number) => void }) {
+  return (
+    <Stepper value={step} onValueChange={goTo} aria-label="Checkout">
+      <Step title="Cart" />
+      <Step title="Address" />
+      <Step title="Payment" />
+    </Stepper>
+  )
+}
+```
+
+## Examples
+
+### Vertical
+
+For a history, or when descriptions are long.
+
+```tsx
+import { Step, Stepper } from "@/components/ui/stepper"
+
+export default function Example() {
+  return (
+    <Stepper value={2} orientation="vertical" aria-label="Delivery" className="w-fit">
+      <Step title="Ordered" description="March 3, 9:12" />
+      <Step title="Packed" description="March 3, 16:40" />
+      <Step title="On its way" description="Arrives today before 18:00" />
+      <Step title="Delivered" />
+    </Stepper>
+  )
+}
+```
+
+### Loading and error
+
+The current step can be busy, or need fixing.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Step, Stepper } from "@/components/ui/stepper"
+
+export default function Example() {
+  const [state, setState] = useState<"idle" | "loading" | "error" | "done">("error")
+  const pay = () => {
+    setState("loading")
+    setTimeout(() => setState("done"), 1400)
+  }
+  return (
+    <div className="grid w-full max-w-md gap-6">
+      <Stepper value={state === "done" ? 2 : 1} aria-label="Booking">
+        <Step title="Details" />
+        <Step title={state === "error" ? "Card declined" : "Payment"} status={state === "loading" || state === "error" ? state : undefined} />
+        <Step title="Ticket" />
+      </Stepper>
+      <div className="flex justify-center gap-2">
+        <Button size="sm" onClick={pay} disabled={state === "loading" || state === "done"}>Try another card</Button>
+        <Button size="sm" variant="ghost" onClick={() => setState("error")}>Decline it</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### Sizes
+
+Small fits in a dialog.
+
+```tsx
+import { Step, Stepper } from "@/components/ui/stepper"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md gap-8">
+      {(["sm", "md"] as const).map((size) => (
+        <Stepper key={size} size={size} value={1} aria-label={size === "sm" ? "Small" : "Medium"}>
+          <Step title={size === "sm" ? "Small" : "Medium"} />
+          <Step title="Second" />
+          <Step title="Third" />
+        </Stepper>
+      ))}
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Stepper
+
+Also takes the props of a list.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number | required | The current step, starting at 0. The number of steps means all are done. |
+| onValueChange | (value: number) => void |  | With it, finished steps can be pressed to go back. |
+| orientation | "horizontal" \| "vertical" | "horizontal" | Side by side or stacked. |
+| size | "sm" \| "md" | "md" | Size of the circles and text. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### Step
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| title | ReactNode | required | One or two words. |
+| description | ReactNode |  | A smaller second line. |
+| status | "loading" \| "error" |  | For the current step. |
+
+## Keyboard
+
+- Tab: Moves through the finished steps, when they can be pressed.
+- Enter or Space: Goes back to the focused step.
+
+## Accessibility
+
+- A numbered list. The current step is announced as current and finished ones as done.
+- Name it with aria-label.
+
+## Motion
+
+- The line fills toward the next circle, which swells as the line arrives.
+- The check mark pops in. An error shakes once.
+
+## Notes for AI
+
+- Steps count from 0. Set value to the number of steps when everything is finished.
+- Render the content of each step yourself, under the Stepper.

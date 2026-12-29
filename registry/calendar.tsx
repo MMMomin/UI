@@ -28,6 +28,7 @@ export type CalendarProps = CalendarOptions & {
   )
 
 const CELL = 36
+const noChange = () => () => {}
 const noon = (y: number, m: number, d: number) => new Date(y, m, d)
 const day = (d: Date) => noon(d.getFullYear(), d.getMonth(), d.getDate())
 const addDays = (d: Date, n: number) => noon(d.getFullYear(), d.getMonth(), d.getDate() + n)
@@ -54,17 +55,32 @@ export function Calendar(props: CalendarProps) {
   const from = range ? ((value as DateRange | null)?.from ?? null) : (value as Date | null)
   const to = range ? ((value as DateRange | null)?.to ?? null) : null
 
-  const [today] = React.useState(() => day(new Date()))
-  const [cursor, setCursor] = React.useState(() => {
-    const start = day(from ?? today)
-    return min && start < day(min) ? day(min) : max && start > day(max) ? day(max) : start
-  })
+  // Empty on the server, so the page it sends matches what the browser draws first.
+  const today = React.useSyncExternalStore(noChange, () => stamp(new Date()), () => "")
+  const inside = (d: Date) => (min && d < day(min) ? day(min) : max && d > day(max) ? day(max) : d)
+  const [cursor, setCursor] = React.useState(() => inside(day(from ?? new Date())))
   const [direction, setDirection] = React.useState(0)
   const [months, setMonths] = React.useState(false)
   const [hover, setHover] = React.useState<Date | null>(null)
 
+  // When the value is changed from outside, show its month.
+  const chosen = from ? stamp(from) : ""
+  const [seen, setSeen] = React.useState(chosen)
+  if (chosen !== seen) {
+    setSeen(chosen)
+    if (from && !sameDay(from, cursor)) {
+      setDirection(Math.sign(monthIndex(from) - monthIndex(cursor)))
+      setCursor(day(from))
+    }
+  }
+
   const off = (d: Date) => (!!min && d < day(min)) || (!!max && d > day(max)) || !!isDisabled?.(d)
+  // One step is a month in the day view and a year in the month view.
   const canGo = (n: number) => {
+    if (months) {
+      const year = cursor.getFullYear() + n
+      return n < 0 ? !min || year >= min.getFullYear() : !max || year <= max.getFullYear()
+    }
     const target = monthIndex(cursor) + n
     return (!min || target >= monthIndex(min) || n > 0) && (!max || target <= monthIndex(max) || n < 0)
   }
@@ -109,10 +125,10 @@ export function Calendar(props: CalendarProps) {
     }[e.key]
     if (!next) return
     e.preventDefault()
-    const inside = min && next < day(min) ? day(min) : max && next > day(max) ? day(max) : next
-    if (sameDay(inside, cursor)) return
+    const target = inside(next)
+    if (sameDay(target, cursor)) return
     follow.current = true
-    go(inside)
+    go(target)
   }
 
   const year = cursor.getFullYear()
@@ -139,7 +155,7 @@ export function Calendar(props: CalendarProps) {
   return (
     <div ref={root} className={cn("w-[252px] text-sm select-none", className)}>
       <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label={months ? "Previous year" : "Previous month"} disabled={!canGo(-1)} onClick={() => go(addMonths(cursor, -jump))} className={arrow}>
+        <button type="button" aria-label={months ? "Previous year" : "Previous month"} disabled={!canGo(-1)} onClick={() => go(inside(addMonths(cursor, -jump)))} className={arrow}>
           <Chevron back />
         </button>
         <button
@@ -150,7 +166,7 @@ export function Calendar(props: CalendarProps) {
         >
           <span aria-live="polite">{months ? text({ year: "numeric" }, cursor) : text({ month: "long", year: "numeric" }, cursor)}</span>
         </button>
-        <button type="button" aria-label={months ? "Next year" : "Next month"} disabled={!canGo(1)} onClick={() => go(addMonths(cursor, jump))} className={arrow}>
+        <button type="button" aria-label={months ? "Next year" : "Next month"} disabled={!canGo(1)} onClick={() => go(inside(addMonths(cursor, jump)))} className={arrow}>
           <Chevron />
         </button>
       </div>
@@ -210,7 +226,7 @@ export function Calendar(props: CalendarProps) {
                           data-day={stamp(d)}
                           tabIndex={sameDay(d, cursor) ? 0 : -1}
                           aria-label={text({ dateStyle: "full" }, d)}
-                          aria-current={sameDay(d, today) ? "date" : undefined}
+                          aria-current={stamp(d) === today ? "date" : undefined}
                           aria-disabled={off(d) || undefined}
                           onClick={() => pick(d)}
                           onPointerEnter={() => range && from && !to && setHover(d)}
@@ -220,7 +236,7 @@ export function Calendar(props: CalendarProps) {
                             round.small,
                             solid ? "font-semibold text-primary-foreground" : off(d) ? "cursor-not-allowed text-muted-foreground line-through opacity-50" : "hover:bg-foreground/8",
                             solid && range && "bg-primary",
-                            sameDay(d, today) && "after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-current"
+                            stamp(d) === today && "after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-current"
                           )}
                         >
                           {d.getDate()}

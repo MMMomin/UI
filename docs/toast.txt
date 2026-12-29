@@ -1,0 +1,231 @@
+# Toast
+
+Notifications you can stack, undo and flick away.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/toast
+```
+
+## When to use
+
+- Saying that something worked: saved, sent, copied.
+- Offering a quick way back, such as Undo.
+- Following work that carries on in the background.
+
+## When not to use
+
+- Errors in a form. Show them next to the field.
+- Anything that needs a decision. Use Dialog.
+- Details people will need again later. A notification goes away.
+
+## Usage
+
+```tsx
+// Once, near the root of your app
+import { Toaster } from "@/components/ui/toaster"
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}<Toaster /></>
+}
+
+// Anywhere else
+import { toast } from "@/lib/toast"
+
+toast.success("Invite sent")
+```
+
+## Examples
+
+### Types
+
+Six kinds, each with its own icon.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast"
+
+export default function Example() {
+  return (
+    <>
+      <Button variant="outline" onClick={() => toast("Draft saved")}>Default</Button>
+      <Button variant="outline" onClick={() => toast.success("Invite sent")}>Success</Button>
+      <Button variant="outline" onClick={() => toast.error("Payment failed")}>Error</Button>
+      <Button variant="outline" onClick={() => toast.warning("Storage is 90% full")}>Warning</Button>
+      <Button variant="outline" onClick={() => toast.info("Version 2 is available")}>Info</Button>
+      <Button variant="outline" onClick={() => toast.loading("Connecting", { duration: 4000 })}>Loading</Button>
+    </>
+  )
+}
+```
+
+### Description
+
+Use the second line to say what to do next.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast"
+
+export default function Example() {
+  return (
+    <Button
+      variant="outline"
+      onClick={() => toast.error("Payment failed", { description: "Check the card number and try again." })}
+    >
+      Pay
+    </Button>
+  )
+}
+```
+
+### Undo
+
+One button per notification. Pressing it closes the notification.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast"
+
+export default function Example() {
+  const archive = () =>
+    toast("Project archived", {
+      action: { label: "Undo", onClick: () => toast.success("Project restored") },
+    })
+  return <Button variant="outline" onClick={archive}>Archive</Button>
+}
+```
+
+### Following a promise
+
+One notification goes from loading to success or error.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast"
+
+const work = (ok: boolean) =>
+  new Promise<number>((resolve, reject) => setTimeout(() => (ok ? resolve(128) : reject(new Error("offline"))), 1800))
+
+const run = (ok: boolean) =>
+  toast.promise(work(ok), {
+    loading: "Exporting",
+    success: (rows) => `Export ready, ${rows} rows`,
+    error: "Export failed",
+  }).catch(() => {})
+
+export default function Example() {
+  return (
+    <>
+      <Button variant="outline" onClick={() => run(true)}>Export that works</Button>
+      <Button variant="outline" onClick={() => run(false)}>Export that fails</Button>
+    </>
+  )
+}
+```
+
+### Stays until it changes
+
+Keep it with an endless duration, then update it in place.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast"
+
+export default function Example() {
+  const [id, setId] = useState<number | null>(null)
+
+  const toggle = () => {
+    if (id === null) return setId(toast.warning("You're offline", { duration: Infinity }))
+    toast.update(id, "Back online", { type: "success" })
+    setId(null)
+  }
+
+  return <Button variant="outline" onClick={toggle}>{id === null ? "Go offline" : "Reconnect"}</Button>
+}
+```
+
+### Position
+
+Choose a corner or the center, at the top or bottom.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Toaster } from "@/components/ui/toaster"
+import { toast } from "@/lib/toast"
+
+const positions = ["bottom-right", "bottom-center", "top-right", "top-center"] as const
+
+export default function Example() {
+  const [position, setPosition] = useState<(typeof positions)[number]>("bottom-right")
+  return (
+    <>
+      {positions.map((p) => (
+        <Button
+          key={p}
+          size="sm"
+          variant={p === position ? "primary" : "outline"}
+          aria-pressed={p === position}
+          onClick={() => { setPosition(p); toast("Notifications show here") }}
+        >
+          {p}
+        </Button>
+      ))}
+      {/* This is your one Toaster. If your layout already has it, set position there instead. */}
+      <Toaster position={position} />
+    </>
+  )
+}
+```
+
+## API reference
+
+### toast(message, options)
+
+Also toast.success, toast.error, toast.warning, toast.info and toast.loading. Each returns an id.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| description | string |  | A second line. |
+| action | { label: string; onClick: () => void } |  | One button. |
+| duration | number | 5000 | Milliseconds on screen. Errors get 8000, and loading stays. |
+
+### More on toast
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| toast.promise | (promise, { loading, success, error }) |  | Follows a promise and returns it, so handle its errors as usual. |
+| toast.update | (id, message, options) |  | Changes one that is showing. |
+| toast.dismiss | (id) |  | Closes one. |
+
+### Toaster
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| position | "bottom-right" \| "bottom-center" \| "top-right" \| "top-center" | "bottom-right" | Where they stack. |
+| closeLabel | string | "Dismiss" | Name of the close button for screen readers. |
+
+## Keyboard
+
+- Tab: Reaches the buttons on a notification, which also pauses its timer.
+- Enter: Presses the focused button.
+
+## Accessibility
+
+- New messages are announced politely, without taking focus.
+- The timer pauses while a notification is hovered or focused.
+- Every one has a close button, so dragging is never required.
+
+## Motion
+
+- Arrives with a small stretch while the others spring out of the way.
+- Drag it sideways. Flick to dismiss it, or let go early and it springs back.
+- An error shakes once. A change of type pops the new icon in.
+
+## Notes for AI
+
+- Add one Toaster for the whole app, never one per page.
+- Prefer toast.promise to separate loading and success calls.

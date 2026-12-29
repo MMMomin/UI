@@ -1,0 +1,85 @@
+# Hover card
+
+A preview that springs out of a link, before you follow it.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/hover-card
+```
+
+## When to use
+
+- Who a person is, behind their name.
+- What a linked page or project is about.
+
+## When not to use
+
+- Anything people need. Touch screens never show it.
+- Naming an icon. Use Tooltip.
+- Forms or settings. Use Popover.
+
+## Usage
+
+```tsx
+import { HoverCard } from "@/components/ui/hover-card"
+
+export function Mention({ name, about, href }: { name: string; about: string; href: string }) {
+  return (
+    <HoverCard content={<p>{about}</p>}>
+      <a href={href}>{name}</a>
+    </HoverCard>
+  )
+}
+```
+
+## Examples
+
+### Sides
+
+It flips when there's no room.
+
+```tsx
+import { HoverCard } from "@/components/ui/hover-card"
+
+export default function Example() {
+  return (["top", "right", "bottom", "left"] as const).map((side) => (
+    <HoverCard key={side} side={side} delay={200} className="w-52" content={`Shows on the ${side}, and flips when there is no room.`}>
+      <a href="#hover-card" className="rounded-sm text-sm font-medium capitalize underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">{side}</a>
+    </HoverCard>
+  ))
+}
+```
+
+## API reference
+
+### HoverCard
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| content | ReactNode | required | What the card holds. Links are fine. |
+| side | "top" \| "right" \| "bottom" \| "left" | "bottom" | Where it shows. |
+| align | "start" \| "center" \| "end" | "center" | Which edge lines up. |
+| delay | number | 500 | Milliseconds of hovering before it shows. |
+| className | string |  | Goes on the card. |
+| children | ReactElement | required | One link or button. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Shows it at once when the link gets focus, then moves into the card.
+- Escape: Hides it.
+
+## Accessibility
+
+- Treat it as a bonus. The same information should be on the page the link leads to.
+
+## Motion
+
+- It grows out of the side that touches the link.
+- It leaves quickly and without a bounce.
+
+## Notes for AI
+
+- Wrap exactly one focusable element.
+- Don't put anything in it that exists nowhere else.

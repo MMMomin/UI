@@ -1,0 +1,192 @@
+# Accordion
+
+Sections that open on a spring and push the rest down.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/accordion
+```
+
+## When to use
+
+- Questions and answers.
+- Extra settings that most people skip.
+- Long pages where people look for one part.
+
+## When not to use
+
+- Content everyone needs to read. Just show it.
+- Two or three views of the same thing. Use Tabs.
+- Steps that must happen in order.
+
+## Usage
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+export function Questions() {
+  return (
+    <Accordion defaultValue={["refunds"]}>
+      <AccordionItem value="refunds">
+        <AccordionTrigger>Do you offer refunds?</AccordionTrigger>
+        <AccordionContent>Within 14 days of paying.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )
+}
+```
+
+## Examples
+
+### Cards
+
+Each item gets its own box.
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const questions = [
+  { q: "Can I change plans later?", a: "Yes. The new price starts with your next bill." },
+  { q: "Do you offer refunds?", a: "Within 14 days of paying, no questions asked. The money goes back to the same card, usually within a week." },
+  { q: "Can I bring my team?", a: "Every plan includes 5 people. You can add more at any time." },
+]
+
+export default function Example() {
+  return (
+    <Accordion variant="cards" className="max-w-md">
+      {questions.map(({ q, a }) => (
+        <AccordionItem key={q} value={q}>
+          <AccordionTrigger>{q}</AccordionTrigger>
+          <AccordionContent>{a}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  )
+}
+```
+
+### Several open
+
+Items open and close on their own.
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const questions = [
+  { q: "Can I change plans later?", a: "Yes. The new price starts with your next bill." },
+  { q: "Do you offer refunds?", a: "Within 14 days of paying, no questions asked. The money goes back to the same card, usually within a week." },
+  { q: "Can I bring my team?", a: "Every plan includes 5 people. You can add more at any time." },
+]
+
+export default function Example() {
+  return (
+    <Accordion multiple defaultValue={[questions[0].q, questions[2].q]} className="max-w-md">
+      {questions.map(({ q, a }) => (
+        <AccordionItem key={q} value={q}>
+          <AccordionTrigger>{q}</AccordionTrigger>
+          <AccordionContent>{a}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  )
+}
+```
+
+### Always one open
+
+The last open item can't be closed.
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const questions = [
+  { q: "Can I change plans later?", a: "Yes. The new price starts with your next bill." },
+  { q: "Do you offer refunds?", a: "Within 14 days of paying, no questions asked. The money goes back to the same card, usually within a week." },
+  { q: "Can I bring my team?", a: "Every plan includes 5 people. You can add more at any time." },
+]
+
+export default function Example() {
+  return (
+    <Accordion keepOne defaultValue={[questions[0].q]} className="max-w-md">
+      {questions.map(({ q, a }) => (
+        <AccordionItem key={q} value={q}>
+          <AccordionTrigger>{q}</AccordionTrigger>
+          <AccordionContent>{a}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  )
+}
+```
+
+### Disabled item
+
+Can't be opened, and arrow keys skip it.
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const questions = [
+  { q: "Can I change plans later?", a: "Yes. The new price starts with your next bill." },
+  { q: "Do you offer refunds?", a: "Within 14 days of paying, no questions asked. The money goes back to the same card, usually within a week." },
+  { q: "Can I bring my team?", a: "Every plan includes 5 people. You can add more at any time." },
+]
+
+export default function Example() {
+  return (
+    <Accordion className="max-w-md">
+      {questions.map(({ q, a }) => (
+        <AccordionItem key={q} value={q} disabled={q === questions[1].q}>
+          <AccordionTrigger>{q}</AccordionTrigger>
+          <AccordionContent>{a}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  )
+}
+```
+
+## API reference
+
+### Accordion
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string[] |  | Controls the open items from outside. |
+| defaultValue | string[] | [] | Items that start open. |
+| onValueChange | (value: string[]) => void |  | Runs when an item opens or closes. |
+| multiple | boolean | false | Lets several stay open. |
+| keepOne | boolean | false | Keeps the last open item open. |
+| variant | "lines" \| "cards" | "lines" | Lines between items, or a box for each. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### AccordionItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | Identifies the item. |
+| disabled | boolean | false | Can't be opened or closed. |
+
+## Keyboard
+
+- Enter or Space: Opens or closes the item.
+- Down, Up: Moves to the next or previous title.
+- Home, End: Moves to the first or last title.
+
+## Accessibility
+
+- Each title is a button inside a heading, and says whether it's open.
+- Closed content can't be reached with Tab.
+- Titles are level 3 headings. Fit them under a level 2 heading.
+
+## Motion
+
+- Open: the height springs a little past the content, then settles.
+- Close: quicker, with less bounce.
+- The arrow turns on the same spring.
+
+## Notes for AI
+
+- value and defaultValue are arrays, also when only one item can be open.
+- Don't put buttons or links inside AccordionTrigger.

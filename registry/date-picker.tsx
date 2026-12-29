@@ -37,6 +37,7 @@ function Shell({
   disabled,
   name,
   dates,
+  clearable,
   clearLabel = "Clear",
   className,
   id,
@@ -48,6 +49,7 @@ function Shell({
 }: Pick<SharedProps, "placeholder" | "size" | "shape" | "align" | "disabled" | "name" | "clearLabel" | "className" | "id" | "aria-label" | "aria-invalid"> & {
   text: string
   dates: Date[]
+  clearable: boolean
   open: boolean
   setOpen: (open: boolean) => void
   onClear: () => void
@@ -96,6 +98,7 @@ function Shell({
         aria-label={props["aria-label"] && `${props["aria-label"]}, ${text || placeholder}`}
         aria-labelledby={!props["aria-label"] && field.labelId ? `${field.labelId} ${anchor}-text` : undefined}
         aria-describedby={field.describedBy}
+        aria-invalid={invalid || undefined}
         onClick={() => setOpen(!open)}
         onKeyDown={(e) => {
           if (e.key !== "ArrowDown") return
@@ -136,10 +139,10 @@ function Shell({
           const next = e.relatedTarget as Node | null
           if (open && next && !e.currentTarget.contains(next) && !button.current?.contains(next)) setOpen(false)
         }}
-        className={cn("inset-auto m-0 border border-border bg-background p-3 text-foreground shadow-lg outline-none", round.panel)}
+        className={cn("inset-auto m-0 [&:not(:popover-open)]:hidden border border-border bg-background p-3 text-foreground shadow-lg outline-none", round.panel)}
       >
         {shown && children}
-        {dates.length > 0 && (
+        {clearable && (
           <div className="mt-2 flex justify-end border-t border-border pt-2">
             <button
               type="button"
@@ -153,6 +156,25 @@ function Shell({
       </div>
     </>
   )
+}
+
+/** Open state that can also close a moment later. Opening or closing by hand cancels that. */
+function useOpen() {
+  const [open, setOpen] = React.useState(false)
+  const [wait, setWait] = React.useState(0)
+  React.useEffect(() => {
+    if (!wait) return
+    const timer = setTimeout(() => {
+      setOpen(false)
+      setWait(0)
+    }, wait)
+    return () => clearTimeout(timer)
+  }, [wait])
+  const change = (next: boolean) => {
+    setWait(0)
+    setOpen(next)
+  }
+  return [open, change, setWait] as const
 }
 
 export function DatePicker({
@@ -172,7 +194,7 @@ export function DatePicker({
   defaultValue?: Date | null
   onValueChange?: (value: Date | null) => void
 }) {
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen, closeIn] = useOpen()
   const [inner, setInner] = React.useState(defaultValue)
   const current = value === undefined ? inner : value
   const set = (next: Date | null) => {
@@ -185,6 +207,7 @@ export function DatePicker({
       placeholder={placeholder}
       text={current ? new Intl.DateTimeFormat(locale, format).format(current) : ""}
       dates={current ? [current] : []}
+      clearable={!!current}
       open={open}
       setOpen={setOpen}
       onClear={() => set(null)}
@@ -195,7 +218,7 @@ export function DatePicker({
         value={current}
         onValueChange={(next) => {
           set(next)
-          setTimeout(() => setOpen(false), 180) // long enough to see where it landed
+          closeIn(180) // long enough to see where it landed
         }}
       />
     </Shell>
@@ -221,7 +244,7 @@ export function DateRangePicker({
   defaultValue?: DateRange
   onValueChange?: (value: DateRange) => void
 }) {
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen, closeIn] = useOpen()
   const [inner, setInner] = React.useState(defaultValue)
   const current = value ?? inner
   const set = (next: DateRange) => {
@@ -236,6 +259,7 @@ export function DateRangePicker({
       placeholder={placeholder}
       text={from ? (to ? write.formatRange(from, to) : `${write.format(from)} –`) : ""}
       dates={from && to ? [from, to] : []}
+      clearable={!!from}
       open={open}
       setOpen={setOpen}
       onClear={() => set(empty)}
@@ -247,7 +271,7 @@ export function DateRangePicker({
         value={current}
         onValueChange={(next) => {
           set(next)
-          if (next.to) setTimeout(() => setOpen(false), 260)
+          if (next.to) closeIn(260)
         }}
       />
     </Shell>

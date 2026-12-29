@@ -1,0 +1,132 @@
+# Drawer
+
+A sheet from the bottom of the screen. Drag it down to put it away.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/drawer
+```
+
+## When to use
+
+- Short tasks on a phone: a filter, one setting, a few choices.
+- Things people open and close often.
+
+## When not to use
+
+- Long forms. Use a page.
+- Must-answer questions on a computer. Use Dialog in the center.
+- Sheets from the side. Use Dialog with placement.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
+
+export function Filters() {
+  return (
+    <Drawer>
+      <DrawerTrigger><Button>Filters</Button></DrawerTrigger>
+      <DrawerContent>
+        <DrawerTitle>Filters</DrawerTitle>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+```
+
+## Examples
+
+### Long content
+
+Put it in DrawerBody. It scrolls, and the rest of the sheet still drags.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Drawer, DrawerBody, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
+
+export default function Example() {
+  return (
+    <Drawer>
+      <DrawerTrigger><Button variant="outline">Choose a time</Button></DrawerTrigger>
+      <DrawerContent>
+        <DrawerTitle>Choose a time</DrawerTitle>
+        <DrawerBody>
+          <ul className="divide-y divide-border">
+            {Array.from({ length: 20 }, (_, i) => <li key={i} className="py-3">{9 + Math.floor(i / 2)}:{i % 2 ? "30" : "00"}</li>)}
+          </ul>
+        </DrawerBody>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+```
+
+### Must be answered
+
+With dismissible set to false, dragging springs back.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
+
+export default function Example() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger><Button variant="outline">Terms</Button></DrawerTrigger>
+      <DrawerContent dismissible={false}>
+        <DrawerTitle>New terms</DrawerTitle>
+        <DrawerDescription>Dragging springs back here. Pick an answer to go on.</DrawerDescription>
+        <DrawerFooter><Button variant="outline" onClick={() => setOpen(false)}>Decline</Button><Button onClick={() => setOpen(false)}>Accept</Button></DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+```
+
+## API reference
+
+### DrawerContent
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| size | "sm" \| "md" \| "lg" | "md" | Widest it gets. |
+| dismissible | boolean | true | Lets a drag, Escape or a press outside close it. |
+| showClose | boolean | false | Adds a close button. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### Drawer, DrawerTrigger, DrawerClose, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter
+
+The same as the parts of Dialog, with the same props.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+## Keyboard
+
+- Tab: Stays inside the open sheet.
+- Escape: Closes it.
+
+## Accessibility
+
+- A dialog for screen readers, named by its title.
+- Give people a button to close it as well, because not everyone can drag.
+- Focus returns to the button that opened it.
+
+## Motion
+
+- It follows your finger, and keeps its speed when you let go.
+- Pulled upward it stretches a little instead of lifting off.
+- The page behind brightens as you drag it away.
+
+## Notes for AI
+
+- Always include DrawerTitle and one button that closes it.
+- Long content goes in DrawerBody, not straight in DrawerContent.

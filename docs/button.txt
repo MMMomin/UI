@@ -1,0 +1,244 @@
+# Button
+
+Squashes when you press it, and shows how the work is going.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/button
+```
+
+## When to use
+
+- Anything that happens when pressed: save, send, create, delete.
+- Work that takes a moment. The same button can load, succeed or fail without changing place.
+- Labels that change after a press. The width springs to fit the new words.
+
+## When not to use
+
+- Going to another page. Use a real link, so people can open it in a new tab.
+- Turning a setting on or off. Use Switch.
+- Swapping between views of the same thing. Use Tabs.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export function SaveBar({ saving, save }: { saving: boolean; save: () => void }) {
+  return (
+    <Button status={saving ? "loading" : "idle"} onClick={save}>
+      Save changes
+    </Button>
+  )
+}
+```
+
+## Examples
+
+### Variants
+
+Keep one primary button per view. Hover, hold or Tab to any of them to see those states.
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <>
+      <Button>Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="link">Link</Button>
+      <Button variant="destructive">Destructive</Button>
+    </>
+  )
+}
+```
+
+### Sizes
+
+Medium fits most places. Small suits toolbars and large suits a page's main action.
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <>
+      <Button size="sm">Small</Button>
+      <Button size="md">Medium</Button>
+      <Button size="lg">Large</Button>
+    </>
+  )
+}
+```
+
+### Shape
+
+Set it once for the whole app, or override a single button.
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <>
+      <Button shape="sharp">Sharp</Button>
+      <Button shape="rounded">Rounded</Button>
+      <Button shape="full">Full</Button>
+    </>
+  )
+}
+```
+
+### Status
+
+Every status, side by side.
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <>
+      <Button status="idle">Idle</Button>
+      <Button status="loading">Loading</Button>
+      <Button status="success">Success</Button>
+      <Button status="error">Error</Button>
+      <Button disabled>Disabled</Button>
+    </>
+  )
+}
+```
+
+### Error, then retry
+
+A failed button shakes once, then offers another go.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
+
+  // Fails the first time, works on the second try.
+  const send = () => {
+    const next = status === "error" ? "success" : "error"
+    setStatus("loading")
+    setTimeout(() => setStatus(next), 1200)
+    if (next === "success") setTimeout(() => setStatus("idle"), 3000)
+  }
+
+  return (
+    <Button status={status} onClick={send}>
+      {status === "error" ? "Try again" : status === "success" ? "Sent" : "Send invoice"}
+    </Button>
+  )
+}
+```
+
+### Changing label
+
+The button stretches to fit its new label.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  const [following, setFollowing] = useState(false)
+  return (
+    <Button
+      variant={following ? "outline" : "primary"}
+      aria-pressed={following}
+      onClick={() => setFollowing(!following)}
+    >
+      {following ? "Following this project" : "Follow"}
+    </Button>
+  )
+}
+```
+
+### Icons
+
+Put an icon before the label, or use an icon size on its own with an aria-label.
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+const Plus = () => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+)
+
+export default function Example() {
+  return (
+    <>
+      <Button><Plus />New project</Button>
+      <Button size="icon" aria-label="New project"><Plus /></Button>
+      <Button size="icon-sm" variant="outline" aria-label="New project"><Plus /></Button>
+      <Button size="icon" variant="secondary" status="loading" aria-label="New project"><Plus /></Button>
+    </>
+  )
+}
+```
+
+### Full width
+
+Pass w-full when the button should fill its column.
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xs gap-2.5">
+      <Button className="w-full">Create account</Button>
+      <Button className="w-full" variant="outline">Sign in instead</Button>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Button
+
+Also takes every native button prop, including disabled, type and ref.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "primary" \| "secondary" \| "outline" \| "ghost" \| "link" \| "destructive" | "primary" | How much attention it asks for. |
+| size | "sm" \| "md" \| "lg" \| "icon" \| "icon-sm" | "md" | Height and padding. The icon sizes are square. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+| status | "idle" \| "loading" \| "success" \| "error" | "idle" | Adds a spinner, check or cross. Loading ignores clicks. |
+| className | string |  | Styles the visible face of the button. |
+
+## Keyboard
+
+- Enter: Presses the button.
+- Space: Presses the button.
+- Tab: Moves to the next control.
+
+## Accessibility
+
+- Renders a native button, so it works in forms and with assistive technology.
+- Loading sets aria-busy and keeps focus where it was.
+- Each status is also announced in words, so color is never the only sign.
+- Icon buttons need an aria-label.
+
+## Motion
+
+- Press: gets wider and flatter, then springs back past its resting shape.
+- Hover: swells slightly, for a mouse only.
+- Status: the icon pops in while the button makes room for it. An error adds one sideways shake.
+
+## Notes for AI
+
+- Use status for async work. Don't add your own spinner inside the label.
+- Don't add CSS transitions on transform. The spring already drives it.
+- Use one primary variant per view.

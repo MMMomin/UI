@@ -1,0 +1,92 @@
+# Spinner
+
+A ring or three bouncing dots, for short waits.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/spinner
+```
+
+## When to use
+
+- A short wait with no known end.
+- Dots for someone typing.
+
+## When not to use
+
+- Inside our Button. It has its own loading status.
+- When you know how far along it is. Use Progress.
+- Whole pages. Use Skeleton.
+
+## Usage
+
+```tsx
+import { Spinner } from "@/components/ui/spinner"
+
+export function Checking() {
+  return <p className="flex items-center gap-2"><Spinner size="sm" /> Checking your card</p>
+}
+```
+
+## Examples
+
+### Sizes
+
+Any text size class works too.
+
+```tsx
+import { Spinner } from "@/components/ui/spinner"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-3 place-items-center gap-x-10 gap-y-4">
+      {(["sm", "md", "lg"] as const).map((size) => <Spinner key={size} size={size} />)}
+      {(["sm", "md", "lg"] as const).map((size) => <Spinner key={size} size={size} variant="dots" />)}
+    </div>
+  )
+}
+```
+
+### With words
+
+It takes the color of the text around it.
+
+```tsx
+import { Spinner } from "@/components/ui/spinner"
+
+export default function Example() {
+  return (
+    <div className="grid gap-4 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2"><Spinner size="sm" />Checking your card</p>
+      <p className="w-fit rounded-2xl bg-muted px-4 py-2"><Spinner size="md" variant="dots" label="Mina is typing" /></p>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Spinner
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "ring" \| "dots" | "ring" | How it looks. |
+| size | "sm" \| "md" \| "lg" | "md" | 16, 24 or 36 pixels. |
+| label | string | "Loading" | Read out by screen readers. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- Its label is announced when it appears.
+
+## Motion
+
+- People who ask for less motion get a slow fade instead.
+
+## Notes for AI
+
+- Change label to say what is loading.

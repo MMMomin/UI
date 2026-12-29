@@ -1,0 +1,270 @@
+# Table
+
+Rows and columns. Sort it, and the rows glide to their new places.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/table
+```
+
+## When to use
+
+- Things with the same few details: orders, files, people.
+- Numbers people compare down a column.
+- Lists people sort or act on in bulk.
+
+## When not to use
+
+- Page layout. Use a grid.
+- Items with pictures or long text. Use cards.
+- Two columns of label and value. A description list is simpler.
+
+## Usage
+
+```tsx
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+export function Orders({ orders }: { orders: { id: string; total: string }[] }) {
+  return (
+    <Table aria-label="Orders">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order</TableHead>
+          <TableHead className="text-right">Total</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {orders.map((order) => (
+          <TableRow key={order.id}>
+            <TableCell>{order.id}</TableCell>
+            <TableCell className="text-right">{order.total}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+```
+
+## Examples
+
+### Selecting rows
+
+Pick a few and delete them. The rows below move up.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+const start = ["Contract.pdf", "Budget 2027.xlsx", "Logo.svg", "Team photo.jpg"]
+
+export default function Example() {
+  const [files, setFiles] = useState(start)
+  const [picked, setPicked] = useState<string[]>(["Logo.svg"])
+  const toggle = (file: string) => setPicked(picked.includes(file) ? picked.filter((f) => f !== file) : [...picked, file])
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <Table size="sm" aria-label="Files">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-10">
+              <Checkbox
+                size="sm"
+                aria-label="Select all"
+                checked={files.length > 0 && picked.length === files.length}
+                indeterminate={picked.length > 0 && picked.length < files.length}
+                onCheckedChange={(on) => setPicked(on ? files : [])}
+              />
+            </TableHead>
+            <TableHead>Name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {files.map((file) => (
+            <TableRow key={file} selected={picked.includes(file)}>
+              <TableCell><Checkbox size="sm" aria-label={`Select ${file}`} checked={picked.includes(file)} onCheckedChange={() => toggle(file)} /></TableCell>
+              <TableCell>{file}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" disabled={!picked.length} onClick={() => { setFiles(files.filter((f) => !picked.includes(f))); setPicked([]) }}>
+          Delete {picked.length || ""}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => { setFiles(start); setPicked([]) }}>Start over</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### Fixed height
+
+With maxHeight, the rows scroll and the header stays.
+
+```tsx
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+const days = Array.from({ length: 20 }, (_, i) => ({ day: `March ${i + 1}`, visits: 820 + ((i * 137) % 400), sales: 12 + ((i * 7) % 19) }))
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-md">
+      <Table size="sm" variant="framed" maxHeight={220} aria-label="Visits per day">
+        <TableHeader>
+          <TableRow><TableHead>Day</TableHead><TableHead className="text-right">Visits</TableHead><TableHead className="text-right">Sales</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          {days.map((row) => (
+            <TableRow key={row.day}>
+              <TableCell>{row.day}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.visits}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.sales}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+```
+
+### Footer and caption
+
+For totals and a line of context.
+
+```tsx
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+const items = [["Team plan, 8 seats", 192], ["Extra storage", 20], ["Priority support", 45]] as const
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-md">
+      <Table>
+        <TableCaption>Your next bill, due on April 1.</TableCaption>
+        <TableHeader>
+          <TableRow><TableHead>Item</TableHead><TableHead className="text-right">Price</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map(([name, price]) => (
+            <TableRow key={name}><TableCell>{name}</TableCell><TableCell className="text-right tabular-nums">${price}</TableCell></TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow><TableCell>Total</TableCell><TableCell className="text-right tabular-nums">$257</TableCell></TableRow>
+        </TableFooter>
+      </Table>
+    </div>
+  )
+}
+```
+
+### Loading and empty
+
+Skeletons hold the widths. An empty table says what will show up.
+
+```tsx
+import { useState } from "react"
+import { Empty } from "@/components/ui/empty"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+const rows = [["Kuala Lumpur", "214"], ["Penang", "98"], ["Johor Bahru", "61"]]
+
+export default function Example() {
+  const [state, setState] = useState<string | null>("loading")
+  return (
+    <div className="grid w-full max-w-md justify-items-center gap-4">
+      <ToggleGroup required size="sm" variant="outline" value={state} onValueChange={setState} aria-label="State">
+        <ToggleGroupItem value="loading">Loading</ToggleGroupItem>
+        <ToggleGroupItem value="ready">Ready</ToggleGroupItem>
+        <ToggleGroupItem value="empty">Empty</ToggleGroupItem>
+      </ToggleGroup>
+      <Table variant="framed" aria-label="Orders per city">
+        <TableHeader>
+          <TableRow><TableHead>City</TableHead><TableHead className="text-right">Orders</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          {state === "empty" ? (
+            <TableRow>
+              <TableCell colSpan={2} className="p-0"><Empty title="No orders yet" description="They show up here as soon as someone buys." className="py-6" /></TableCell>
+            </TableRow>
+          ) : (
+            rows.map(([city, orders]) => (
+              <TableRow key={city}>
+                <TableCell><Skeleton loading={state === "loading"} className="w-fit">{city}</Skeleton></TableCell>
+                <TableCell><Skeleton loading={state === "loading"} className="ml-auto w-fit">{orders}</Skeleton></TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Table
+
+Also takes the props of a table.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| size | "sm" \| "md" | "md" | Room inside the cells. |
+| variant | "plain" \| "framed" | "plain" | Framed draws a border around it. |
+| animated | boolean | true | Rows glide when the order changes. |
+| maxHeight | number \| string |  | Limits the height and keeps the header in view. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### TableRow
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| key | string | required | A stable key, so a row knows where it came from. |
+| selected | boolean | false | Tints the row. |
+
+### TableHead
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onSort | () => void |  | Makes the heading a button. |
+| sort | "asc" \| "desc" \| false |  | The order now. false means it can be sorted but isn't. |
+
+### TableHeader, TableBody, TableCell, TableFooter, TableCaption
+
+Plain parts. They take the props of their HTML element.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+## Keyboard
+
+- Tab: Reaches the headings that sort, and anything inside the cells.
+- Enter or Space: Sorts by the focused heading.
+- Arrow keys: Scroll a table that is wider or taller than its space.
+
+## Accessibility
+
+- A real table, so screen readers can move by row and column.
+- The sorted column is announced with its direction.
+- Name it with aria-label or a TableCaption.
+
+## Motion
+
+- Rows spring from their old place to the new one, and the one that travels furthest passes in front.
+- New rows fade in.
+- The arrow flips when the direction changes.
+
+## Notes for AI
+
+- Sort the data yourself and render the rows in the new order. The table only animates it.
+- Give every TableRow a stable key from the data, never the index.

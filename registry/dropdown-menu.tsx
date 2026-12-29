@@ -4,6 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useShape, useSpring, type ShapeName } from "@/lib/feel"
 import { findAnchor, useOutsidePress, usePopup, type Align, type Side } from "@/lib/popup"
+import { slot } from "@/lib/slot"
 import { StatusIcon } from "@/components/ui/status-icon"
 
 type Start = "menu" | "first" | "last"
@@ -11,7 +12,8 @@ type MenuState = {
   id: string
   open: boolean
   setOpen: (open: boolean) => void
-  startRef: React.RefObject<Start>
+  start: Start
+  setStart: (start: Start) => void
 }
 const MenuContext = React.createContext<MenuState | null>(null)
 function useMenu() {
@@ -31,44 +33,56 @@ export function DropdownMenu({
 }) {
   const id = React.useId()
   const [inner, setInner] = React.useState(false)
-  const startRef = React.useRef<Start>("menu")
+  const [start, setStart] = React.useState<Start>("menu")
   const setOpen = (next: boolean) => {
     if (open === undefined) setInner(next)
     onOpenChange?.(next)
   }
-  return <MenuContext.Provider value={{ id, open: open ?? inner, setOpen, startRef }}>{children}</MenuContext.Provider>
+  return <MenuContext.Provider value={{ id, open: open ?? inner, setOpen, start, setStart }}>{children}</MenuContext.Provider>
 }
 
-type Handlers = Pick<React.DOMAttributes<HTMLElement>, "onClick" | "onKeyDown">
+type TriggerProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & { children: React.ReactElement }
 
-/** Wrap a single button. */
-export function DropdownMenuTrigger({ children }: { children: React.ReactElement<Handlers> }) {
-  const { id, open, setOpen, startRef } = useMenu()
+/** Wrap a single button. A Tooltip can go around this. */
+export function DropdownMenuTrigger({ children, ...outer }: TriggerProps) {
+  const { id, open, setOpen, setStart } = useMenu()
   const show = (start: Start) => {
-    startRef.current = start
+    setStart(start)
     setOpen(true)
-  }
-  const onClick: React.MouseEventHandler<HTMLElement> = (e) => {
-    children.props.onClick?.(e)
-    if (e.defaultPrevented) return
-    if (open) setOpen(false)
-    else show(e.detail === 0 ? "first" : "menu") // detail is 0 when a key pressed it
-  }
-  const onKeyDown: React.KeyboardEventHandler<HTMLElement> = (e) => {
-    children.props.onKeyDown?.(e)
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return
-    e.preventDefault()
-    show(e.key === "ArrowDown" ? "first" : "last")
   }
   const trigger = {
     "data-anchor": id,
     "aria-haspopup": "menu",
     "aria-expanded": open,
     "aria-controls": `${id}-menu`,
-    onClick,
-    onKeyDown,
+    onClick: (e: React.MouseEvent) => {
+      if (e.defaultPrevented) return
+      if (open) setOpen(false)
+      else show(e.detail === 0 ? "first" : "menu") // detail is 0 when a key pressed it
+    },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return
+      e.preventDefault()
+      show(e.key === "ArrowDown" ? "first" : "last")
+    },
   }
-  return React.cloneElement(children, trigger as Handlers)
+  return slot(children, trigger, outer)
+}
+
+/** An invisible point on the page that the menu opens from, for right-click menus. */
+export function DropdownMenuAnchor({ x, y, onFocus }: { x: number; y: number; onFocus?: () => void }) {
+  const { id, open } = useMenu()
+  const el = React.useRef<HTMLSpanElement>(null)
+  React.useLayoutEffect(() => {
+    const dot = el.current
+    if (!dot || !open) return
+    dot.style.left = dot.style.top = "0px"
+    // Inside something transformed, "fixed" doesn't start at the corner of the screen.
+    const from = dot.getBoundingClientRect()
+    dot.style.left = `${x - from.left}px`
+    dot.style.top = `${y - from.top}px`
+  }, [x, y, open])
+  return <span ref={el} data-anchor={id} tabIndex={-1} onFocus={onFocus} className="pointer-events-none fixed size-0 outline-none" />
 }
 
 export function DropdownMenuContent({
@@ -79,7 +93,7 @@ export function DropdownMenuContent({
   children,
   ...props
 }: React.ComponentProps<"div"> & { side?: Side; align?: Align; shape?: ShapeName }) {
-  const { id, open, setOpen, startRef } = useMenu()
+  const { id, open, setOpen, start } = useMenu()
   const round = useShape(shape)
   const popup = React.useRef<HTMLDivElement>(null)
   const bar = React.useRef<HTMLSpanElement>(null)
@@ -124,9 +138,9 @@ export function DropdownMenuContent({
       return
     }
     const all = box.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')
-    const first = { menu: box, first: all[0], last: all[all.length - 1] }[startRef.current] ?? box
+    const first = { menu: box, first: all[0], last: all[all.length - 1] }[start] ?? box
     first.focus({ preventScroll: true })
-  }, [open, id, startRef])
+  }, [open, id, start])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const all = items()
@@ -171,7 +185,7 @@ export function DropdownMenuContent({
       onFocus={(e) => highlight(e.target === e.currentTarget ? null : e.target)}
       onPointerLeave={() => { if (open) popup.current?.focus({ preventScroll: true }) }}
       className={cn(
-        "inset-auto m-0 max-h-[min(22rem,calc(100dvh-1rem))] min-w-48 overflow-x-hidden overflow-y-auto border border-border bg-background p-1 text-foreground shadow-lg outline-none",
+        "inset-auto m-0 [&:not(:popover-open)]:hidden max-h-[min(22rem,calc(100dvh-1rem))] min-w-48 overflow-x-hidden overflow-y-auto border border-border bg-background p-1 text-foreground shadow-lg outline-none",
         round.card,
         className
       )}

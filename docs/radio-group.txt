@@ -1,0 +1,214 @@
+# Radio group
+
+Pick one of a few. The dot springs in and the old one shrinks away.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/radio-group
+```
+
+## When to use
+
+- Choosing exactly one of two to five options.
+- Choices people should compare, so all of them stay visible.
+- Plans, sizes and delivery methods.
+
+## When not to use
+
+- More than about five options. Use Select.
+- Turning one thing on or off. Use Switch or Checkbox.
+- Choosing several. Use checkboxes.
+
+## Usage
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+
+export function Delivery() {
+  return (
+    <RadioGroup defaultValue="standard" name="delivery" aria-label="Delivery">
+      <label className="flex items-center gap-2 text-sm">
+        <RadioGroupItem value="standard" />
+        Standard, 3 to 5 days
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <RadioGroupItem value="express" />
+        Express, next day
+      </label>
+    </RadioGroup>
+  )
+}
+```
+
+## Examples
+
+### Horizontal
+
+For short labels that fit on one line.
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+
+export default function Example() {
+  return (
+    <RadioGroup defaultValue="month" orientation="horizontal" aria-label="Billing period">
+      {["Month", "Quarter", "Year"].map((name) => (
+        <label key={name} className="flex cursor-pointer items-center gap-2 text-sm">
+          <RadioGroupItem value={name.toLowerCase()} />
+          {name}
+        </label>
+      ))}
+    </RadioGroup>
+  )
+}
+```
+
+### Sizes
+
+Small suits dense settings pages.
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+
+export default function Example() {
+  return (["sm", "md"] as const).map((size) => (
+    <RadioGroup key={size} size={size} defaultValue="a" orientation="horizontal" aria-label={size === "sm" ? "Small" : "Medium"}>
+      <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <RadioGroupItem value="a" />
+        {size === "sm" ? "Small" : "Medium"}
+      </label>
+      <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <RadioGroupItem value="b" />
+        Other
+      </label>
+    </RadioGroup>
+  ))
+}
+```
+
+### States
+
+Disable one choice or all of them. Invalid marks every circle.
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+
+const row = "flex cursor-pointer items-center gap-2 text-sm has-[:disabled]:cursor-default has-[:disabled]:text-muted-foreground"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-3 gap-x-10 gap-y-3 text-sm">
+      <span className="text-muted-foreground">One disabled</span>
+      <span className="text-muted-foreground">All disabled</span>
+      <span className="text-muted-foreground">Invalid</span>
+      <RadioGroup defaultValue="email" aria-label="One disabled">
+        <label className={row}><RadioGroupItem value="email" />Email</label>
+        <label className={row}><RadioGroupItem value="text" disabled />Text message</label>
+        <label className={row}><RadioGroupItem value="push" />Push</label>
+      </RadioGroup>
+      <RadioGroup defaultValue="email" disabled aria-label="All disabled">
+        <label className={row}><RadioGroupItem value="email" />Email</label>
+        <label className={row}><RadioGroupItem value="text" />Text message</label>
+        <label className={row}><RadioGroupItem value="push" />Push</label>
+      </RadioGroup>
+      <RadioGroup aria-invalid aria-label="Invalid">
+        <label className={row}><RadioGroupItem value="email" />Email</label>
+        <label className={row}><RadioGroupItem value="text" />Text message</label>
+        <label className={row}><RadioGroupItem value="push" />Push</label>
+      </RadioGroup>
+    </div>
+  )
+}
+```
+
+### In a form
+
+Give it a name and the choice is sent with the form. Reset clears it.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Field } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+
+export default function Example() {
+  const [sent, setSent] = useState("")
+  const [missing, setMissing] = useState(false)
+  return (
+    <form
+      noValidate
+      className="grid w-full max-w-xs gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const size = new FormData(e.currentTarget).get("size")
+        setMissing(!size)
+        setSent(size ? `Sent size=${size}` : "")
+      }}
+      onReset={() => { setSent(""); setMissing(false) }}
+    >
+      <Field label="T-shirt size" error={missing ? "Pick a size." : undefined}>
+        <RadioGroup name="size" orientation="horizontal" onValueChange={() => setMissing(false)}>
+          {["S", "M", "L", "XL"].map((size) => (
+            <label key={size} className="flex cursor-pointer items-center gap-2 text-sm">
+              <RadioGroupItem value={size} />
+              {size}
+            </label>
+          ))}
+        </RadioGroup>
+      </Field>
+      <div className="flex items-center gap-2">
+        <Button type="submit" size="sm">Order</Button>
+        <Button type="reset" size="sm" variant="ghost">Reset</Button>
+        <span aria-live="polite" className="text-sm text-muted-foreground">{sent}</span>
+      </div>
+    </form>
+  )
+}
+```
+
+## API reference
+
+### RadioGroup
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string |  | The chosen value, when you control it. |
+| defaultValue | string |  | The choice to start with. |
+| onValueChange | (value: string) => void |  | Runs when the choice changes. |
+| name | string |  | Sent with a form under this name. |
+| orientation | "vertical" \| "horizontal" | "vertical" | Stacked or side by side. |
+| size | "sm" \| "md" | "md" | Size of the circles. |
+| disabled | boolean | false | Turns every choice off. |
+| required | boolean | false | The form can't be sent without a choice. |
+
+### RadioGroupItem
+
+Also takes the props of an input.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | What this choice stands for. |
+| disabled | boolean | false | Turns this choice off. |
+
+## Keyboard
+
+- Tab: Moves to the chosen circle, or to the first one.
+- Arrow keys: Move to the next choice and choose it.
+- Space: Chooses the focused one.
+
+## Accessibility
+
+- Each circle is a real radio input, so forms and screen readers treat it as one.
+- Name the group with aria-label, or put it in a Field.
+- The area you can press is larger than the circle.
+
+## Motion
+
+- The dot springs in with a small overshoot. The old dot shrinks quickly.
+- The circle squashes while pressed.
+
+## Notes for AI
+
+- Wrap each RadioGroupItem and its text in a label.
+- Radios are always circles. The shape setting does not change them.

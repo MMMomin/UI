@@ -80,7 +80,7 @@ export function Checkbox({
   const corner = round === shapes.full ? "rounded-[7px]" : round.knob
 
   return (
-    <span className={cn("relative inline-flex shrink-0", size === "sm" ? "size-4" : "size-5", className)}>
+    <span className={cn("relative inline-flex shrink-0 align-middle", size === "sm" ? "size-4" : "size-5", className)}>
       <input
         id={field.id}
         required={field.required}

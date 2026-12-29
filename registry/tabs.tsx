@@ -108,12 +108,18 @@ export function TabsList({
     }
     place(settled.current)
     settled.current = true
-    let first = true
+    // Fonts and labels can change a tab's size later, so watch the tabs as well as the list.
     const observer = new ResizeObserver(() => {
-      if (!first) place(false)
-      first = false
+      const tab = list.current?.querySelector<HTMLElement>('[aria-selected="true"]')
+      if (!tab) return
+      const start = vertical ? tab.offsetTop : tab.offsetLeft
+      const size = vertical ? tab.offsetHeight : tab.offsetWidth
+      if (start !== left.target || start + size !== right.target) place(false)
     })
-    if (list.current) observer.observe(list.current)
+    if (list.current) {
+      observer.observe(list.current)
+      list.current.querySelectorAll('[role="tab"]').forEach((tab) => observer.observe(tab))
+    }
     return () => observer.disconnect()
   }, [value, squash, vertical, left, right])
 
@@ -180,9 +186,8 @@ export function TabsTrigger({
       {...props}
       role="tab"
       data-value={value}
-      id={`${tabs.id}-tab-${value}`}
+      id={`${tabs.id}-tab-${encodeURIComponent(value)}`}
       aria-selected={active}
-      aria-controls={`${tabs.id}-panel-${value}`}
       tabIndex={active ? 0 : -1}
       onClick={(e) => {
         onClick?.(e)
@@ -224,8 +229,8 @@ export function TabsContent({ value, ...props }: React.ComponentProps<"div"> & {
     <TabsPanel
       {...props}
       role="tabpanel"
-      id={`${tabs.id}-panel-${value}`}
-      aria-labelledby={`${tabs.id}-tab-${value}`}
+      id={`${tabs.id}-panel-${encodeURIComponent(value)}`}
+      aria-labelledby={`${tabs.id}-tab-${encodeURIComponent(value)}`}
       direction={tabs.direction}
     />
   )
@@ -233,6 +238,13 @@ export function TabsContent({ value, ...props }: React.ComponentProps<"div"> & {
 
 function TabsPanel({ direction, className, ...props }: React.ComponentProps<"div"> & { direction: number }) {
   const el = React.useRef<HTMLDivElement>(null)
+  // The tab points at its panel only while the panel is on the page, so tabs work without panels too.
+  const [panel, tab] = [props.id, props["aria-labelledby"]]
+  React.useLayoutEffect(() => {
+    const owner = tab ? document.getElementById(tab) : null
+    if (panel) owner?.setAttribute("aria-controls", panel)
+    return () => owner?.removeAttribute("aria-controls")
+  }, [panel, tab])
   const x = useSpring(0, (v) => {
     if (el.current) el.current.style.transform = v ? `translateX(${v}px)` : ""
   }, 0.05)

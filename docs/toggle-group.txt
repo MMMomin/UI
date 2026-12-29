@@ -1,0 +1,181 @@
+# Toggle group
+
+Buttons that stay pressed, alone or in a set.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/toggle-group
+```
+
+## When to use
+
+- Toolbar options such as bold, italic and underline.
+- Switching a view between two or three modes, when no content panel belongs to each.
+- Filters people turn on and off quickly.
+
+## When not to use
+
+- Settings that are saved. Use Switch, which reads as on or off.
+- Views with their own content. Use Tabs.
+- More than about five choices. Use Select.
+
+## Usage
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+export function ViewPicker({ view, setView }: { view: string | null; setView: (view: string | null) => void }) {
+  return (
+    <ToggleGroup required value={view} onValueChange={setView} aria-label="View">
+      <ToggleGroupItem value="list">List</ToggleGroupItem>
+      <ToggleGroupItem value="board">Board</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+```
+
+## Examples
+
+### One toggle
+
+Toggle works on its own too.
+
+```tsx
+import { useState } from "react"
+import { Toggle } from "@/components/ui/toggle-group"
+
+export default function Example() {
+  const [pinned, setPinned] = useState(false)
+  return (
+    <>
+      <Toggle variant="outline" pressed={pinned} onPressedChange={setPinned}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M8 1.75l1.9 4 4.35.6-3.15 3.05.75 4.35L8 11.7l-3.85 2.05.75-4.35L1.75 6.35l4.35-.6z" />
+        </svg>
+        {pinned ? "Starred" : "Star"}
+      </Toggle>
+      <Toggle defaultPressed>Notifications</Toggle>
+      <Toggle disabled>Disabled</Toggle>
+    </>
+  )
+}
+```
+
+### Variants
+
+Ghost blends into a toolbar. Outline draws a frame around the set.
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+export default function Example() {
+  return (["ghost", "outline"] as const).map((variant) => (
+    <figure key={variant} className="grid justify-items-center gap-2">
+      <ToggleGroup variant={variant} defaultValue="week" aria-label={`View, ${variant}`}>
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        <ToggleGroupItem value="month">Month</ToggleGroupItem>
+      </ToggleGroup>
+      <figcaption className="text-xs text-muted-foreground capitalize">{variant}</figcaption>
+    </figure>
+  ))
+}
+```
+
+### Sizes
+
+These allow several to be pressed at once.
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+export default function Example() {
+  return (["sm", "md", "lg"] as const).map((size) => (
+    <ToggleGroup key={size} size={size} variant="outline" type="multiple" defaultValue={["wifi"]} aria-label={`Filters, ${size}`}>
+      <ToggleGroupItem value="wifi">Wi-Fi ({size})</ToggleGroupItem>
+      <ToggleGroupItem value="parking">Parking</ToggleGroupItem>
+    </ToggleGroup>
+  ))
+}
+```
+
+### Shape
+
+The frame and the buttons change together.
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <figure key={shape} className="grid justify-items-center gap-2">
+      <ToggleGroup shape={shape} variant="outline" defaultValue="list" aria-label={`View, ${shape}`}>
+        <ToggleGroupItem value="list">List</ToggleGroupItem>
+        <ToggleGroupItem value="board">Board</ToggleGroupItem>
+      </ToggleGroup>
+      <figcaption className="text-xs text-muted-foreground capitalize">{shape}</figcaption>
+    </figure>
+  ))
+}
+```
+
+## API reference
+
+### ToggleGroup
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| type | "single" \| "multiple" | "single" | One pressed at a time, or several. |
+| value | string \| null, or string[] |  | What is pressed, when you control it. A list for multiple. |
+| defaultValue | string \| null, or string[] |  | What starts pressed. |
+| onValueChange | (value) => void |  | Runs when the pressed set changes. |
+| required | boolean | false | For single: one always stays pressed. |
+| variant | "ghost" \| "outline" | "ghost" | Outline frames the set. |
+| size | "sm" \| "md" \| "lg" | "md" | Height of the buttons. |
+| disabled | boolean | false | Turns every button off. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### ToggleGroupItem
+
+Also takes the props of a button.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | What this button stands for. |
+
+### Toggle
+
+Also takes the props of a button.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| pressed | boolean |  | Pressed or not, when you control it. |
+| defaultPressed | boolean | false | Starts pressed. |
+| onPressedChange | (pressed: boolean) => void |  | Runs on each press. |
+| variant | "ghost" \| "outline" | "ghost" | Outline adds a border. |
+| size | "sm" \| "md" \| "lg" | "md" | Height. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Moves through the buttons.
+- Arrow keys: Also move between buttons in a group.
+- Home and End: Jump to the first or last button.
+- Space or Enter: Presses the focused button.
+
+## Accessibility
+
+- Each button says whether it is pressed.
+- Name the group with aria-label.
+- Icon-only buttons need their own aria-label.
+
+## Motion
+
+- The fill grows from the middle when pressed and shrinks quickly when released.
+- The button squashes under your finger.
+
+## Notes for AI
+
+- With type single the value is a string or null. With multiple it is an array.
+- Use required when exactly one choice must always be active, such as text alignment.

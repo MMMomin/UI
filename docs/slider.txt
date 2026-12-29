@@ -1,0 +1,189 @@
+# Slider
+
+The thumb stretches as it moves, and its bubble sways behind.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/slider
+```
+
+## When to use
+
+- A value people judge by feel, such as volume or zoom.
+- A range, such as lowest and highest price.
+- A few named steps in order, such as low, medium and high.
+
+## When not to use
+
+- An exact number. Use Input, or show both.
+- Very long ranges where one pixel is a big jump.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { Slider } from "@/components/ui/slider"
+
+export function Volume() {
+  const [volume, setVolume] = useState([60])
+  return <Slider value={volume} onValueChange={setVolume} labels={["Volume"]} />
+}
+```
+
+## Examples
+
+### Range
+
+Two values give two thumbs. They can't cross.
+
+```tsx
+import { useState } from "react"
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  const [price, setPrice] = useState([40, 120])
+  return (
+    <div className="w-full max-w-sm">
+      <div className="flex justify-between text-sm">
+        <span className="font-semibold">Price</span>
+        <span className="tabular-nums">${price[0]} to ${price[1]}</span>
+      </div>
+      <Slider
+        max={200}
+        step={5}
+        value={price}
+        onValueChange={setPrice}
+        labels={["Lowest price", "Highest price"]}
+        formatValue={(v) => `$${v}`}
+      />
+    </div>
+  )
+}
+```
+
+### Steps with labels
+
+The thumb springs from step to step.
+
+```tsx
+import { Slider } from "@/components/ui/slider"
+
+const marks = [
+  { value: 0, label: "Off" },
+  { value: 1, label: "Low" },
+  { value: 2, label: "Medium" },
+  { value: 3, label: "High" },
+]
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider max={3} defaultValue={[2]} marks={marks} labels={["Quality"]} formatValue={(v) => marks[v].label} />
+    </div>
+  )
+}
+```
+
+### States
+
+Default, invalid and disabled. Tab to one to see its focus ring and bubble.
+
+```tsx
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-sm gap-4 text-sm">
+      <div>Default<Slider defaultValue={[40]} labels={["Default"]} /></div>
+      <div>Invalid<Slider defaultValue={[90]} labels={["Invalid"]} aria-invalid /></div>
+      <div>Disabled<Slider defaultValue={[40]} labels={["Disabled"]} disabled /></div>
+    </div>
+  )
+}
+```
+
+### In a field
+
+Drag past 12 to see the error.
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  const [hours, setHours] = useState([10])
+  return (
+    <Field
+      label="Hours per day"
+      optional={`${hours[0]} h`}
+      error={hours[0] > 12 ? "Pick 12 hours or fewer." : undefined}
+      className="max-w-sm"
+    >
+      <Slider name="hours" max={24} value={hours} onValueChange={setHours} formatValue={(v) => `${v} h`} />
+    </Field>
+  )
+}
+```
+
+### Sizes
+
+Small suits toolbars and players.
+
+```tsx
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-sm gap-4 text-sm">
+      <div>Small<Slider size="sm" defaultValue={[30]} labels={["Small"]} /></div>
+      <div>Medium<Slider size="md" defaultValue={[60]} labels={["Medium"]} /></div>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Slider
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number[] |  | Controls it from outside. One number per thumb. |
+| defaultValue | number[] | [0] | Where it starts if you don't control it. |
+| onValueChange | (value: number[]) => void |  | Runs while it moves. |
+| onValueCommit | (value: number[]) => void |  | Runs when a drag or key press ends. Good for saving. |
+| min, max, step | number | 0, 100, 1 | Limits and step size. |
+| marks | { value: number; label?: string }[] |  | Dots on the track, with text below. |
+| formatValue | (value: number) => string | String | Text in the bubble and for screen readers. |
+| labels | string[] | from Field | A name for each thumb. |
+| name | string |  | Sends the values with a form. |
+| size | "sm" \| "md" | "md" | Size of the thumb and track. |
+| disabled | boolean | false | Stops all input. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Right or Up: One step more.
+- Left or Down: One step less.
+- Page Up, Page Down: A tenth of the range. Shift with an arrow does the same.
+- Home, End: The lowest or highest value.
+
+## Accessibility
+
+- Each thumb has the slider role with its limits and value.
+- Name it with labels, or put it in a Field.
+- Use formatValue so units are read out.
+
+## Motion
+
+- Click the track: the thumb springs there and stretches on the way.
+- Drag: it stays close to your finger while the bubble leans back.
+- The bubble pops in on drag or keyboard focus.
+
+## Notes for AI
+
+- value is always an array, also for one thumb.
+- Give a range two labels.
+- Don't put your own tooltip on the thumb. It has a bubble.

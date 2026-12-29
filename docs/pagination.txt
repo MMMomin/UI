@@ -1,0 +1,157 @@
+# Pagination
+
+Page numbers with a highlight that stretches to the page you pick.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/pagination
+```
+
+## When to use
+
+- Tables and lists split across pages.
+- Search results.
+- Anywhere people need to know how much there is.
+
+## When not to use
+
+- Feeds people read without counting. Use a Load more button.
+- Fewer than two pages.
+- Steps in a process.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { Pagination } from "@/components/ui/pagination"
+
+export function OrdersFooter({ pages }: { pages: number }) {
+  const [page, setPage] = useState(1)
+  return <Pagination page={page} count={pages} onPageChange={setPage} />
+}
+```
+
+## Examples
+
+### Sizes
+
+Small fits under a compact table.
+
+```tsx
+import { Pagination } from "@/components/ui/pagination"
+
+export default function Example() {
+  return (
+    <div className="grid justify-items-center gap-4">
+      <Pagination size="sm" count={12} defaultPage={3} aria-label="Small pagination" />
+      <Pagination size="md" count={12} defaultPage={3} aria-label="Medium pagination" />
+    </div>
+  )
+}
+```
+
+### Neighbors
+
+How many pages show on each side of the current one.
+
+```tsx
+import { Pagination } from "@/components/ui/pagination"
+
+export default function Example() {
+  return (
+    <div className="grid justify-items-center gap-4 text-xs text-muted-foreground">
+      {[0, 1, 2].map((siblings) => (
+        <div key={siblings} className="grid justify-items-center gap-1">
+          <Pagination size="sm" count={30} defaultPage={15} siblings={siblings} aria-label={`Pagination with ${siblings} on each side`} />
+          {siblings} on each side
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+### A few pages
+
+With seven or fewer, every page shows and there are no gaps.
+
+```tsx
+import { Pagination } from "@/components/ui/pagination"
+
+export default function Example() {
+  return <Pagination count={5} defaultPage={2} />
+}
+```
+
+### As links
+
+Pass href and every number becomes a real link that can open in a new tab.
+
+```tsx
+import { Pagination } from "@/components/ui/pagination"
+
+export default function Example() {
+  // Each number is a real link here. In your app, read the page from the URL and pass it as `page`.
+  return <Pagination count={8} defaultPage={1} href={(page) => `#pagination--examples?page=${page}`} />
+}
+```
+
+### Shape
+
+Follows the shape of the app.
+
+```tsx
+import { Pagination } from "@/components/ui/pagination"
+
+export default function Example() {
+  return (
+    <div className="grid justify-items-center gap-4 text-xs text-muted-foreground">
+      {(["sharp", "rounded", "full"] as const).map((shape) => (
+        <div key={shape} className="grid justify-items-center gap-1 capitalize">
+          <Pagination shape={shape} count={5} defaultPage={2} aria-label={`${shape} pagination`} />
+          {shape}
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Pagination
+
+Also takes the props of a nav.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| count | number | required | How many pages there are. |
+| page | number |  | The current page, starting at 1, when you control it. |
+| defaultPage | number | 1 | The page to start on. |
+| onPageChange | (page: number) => void |  | Runs when another page is picked. |
+| siblings | number | 1 | Pages shown on each side of the current one. |
+| href | (page: number) => string |  | Makes the numbers real links. |
+| size | "sm" \| "md" | "md" | Size of the buttons. |
+| labels | { previous, next, page } | English | Names for screen readers. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Moves through the arrows and numbers.
+- Enter or Space: Goes to the focused page.
+
+## Accessibility
+
+- A navigation landmark named Pagination. Rename it with aria-label when a page has two.
+- The current page is announced as current.
+- Each number is read as “Page 4”, not just “4”.
+
+## Motion
+
+- The highlight's two edges are separate springs. It stretches toward the new page, then the back edge catches up.
+
+## Notes for AI
+
+- Pages start at 1, not 0.
+- Pass href when pages have their own URLs, and read the page from the URL.

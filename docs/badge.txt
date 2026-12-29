@@ -1,0 +1,138 @@
+# Badge
+
+A small label for a status or a count. It pops when its number changes.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/badge
+```
+
+## When to use
+
+- A status next to a title: Live, Draft, Failed.
+- A count on a tab or menu item.
+- Marking something as new.
+
+## When not to use
+
+- Anything people press. Use Button or Toggle.
+- Long text. Keep it to one or two words.
+- Messages that need reading. Use Alert.
+
+## Usage
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+export function BuildStatus({ failed }: { failed: boolean }) {
+  return failed ? <Badge variant="danger" dot>Failed</Badge> : <Badge variant="success" dot>Live</Badge>
+}
+```
+
+## Examples
+
+### Variants
+
+Six colors. Don't rely on color alone; the word carries the meaning.
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+export default function Example() {
+  return (
+    <>
+      <Badge>Neutral</Badge>
+      <Badge variant="primary">Primary</Badge>
+      <Badge variant="outline">Outline</Badge>
+      <Badge variant="success">Success</Badge>
+      <Badge variant="warning">Warning</Badge>
+      <Badge variant="danger">Danger</Badge>
+    </>
+  )
+}
+```
+
+### With a dot
+
+For a status that can change.
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+export default function Example() {
+  return (
+    <>
+      <Badge variant="success" dot>Live</Badge>
+      <Badge variant="warning" dot>Paused</Badge>
+      <Badge variant="danger" dot>Failed</Badge>
+      <Badge variant="outline" dot>Draft</Badge>
+    </>
+  )
+}
+```
+
+### Sizes
+
+A lone digit stays a circle or a square.
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+export default function Example() {
+  return (
+    <>
+      <Badge size="sm">Small</Badge>
+      <Badge size="md">Medium</Badge>
+      <Badge size="sm" variant="primary">9</Badge>
+      <Badge size="md" variant="primary">128</Badge>
+    </>
+  )
+}
+```
+
+### Shape
+
+Follows the shape of the app.
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <Badge key={shape} shape={shape} variant="primary" className="capitalize">{shape}</Badge>
+  ))
+}
+```
+
+## API reference
+
+### Badge
+
+Also takes the props of a span.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "neutral" \| "primary" \| "outline" \| "success" \| "warning" \| "danger" | "neutral" | The color. |
+| size | "sm" \| "md" | "md" | 20 or 24 pixels tall. |
+| dot | boolean | false | A small dot before the words. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- A bare number means little to a screen reader. Add an aria-label such as “3 unread”.
+- Text and background keep a readable contrast in light and dark.
+
+## Motion
+
+- When the text or number changes, the badge pops once.
+- It doesn't move when it first appears.
+
+## Notes for AI
+
+- Badges are not interactive. Don't attach onClick.
+- Give counts an aria-label that says what is being counted.

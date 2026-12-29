@@ -37,6 +37,23 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+let pace = 1
+/** Slows every spring down or speeds it up, for demos and debugging. 0.25 is quarter speed. */
+export function setSpringPace(value: number) {
+  pace = Number.isFinite(value) ? Math.max(0.05, value) : 1
+}
+
+/** Keeps custom numbers inside the range where springs settle. */
+export function safeFeel({ response, bounce, squash }: Feel): Feel {
+  const limit = (n: number, low: number, high: number, fallback: number) =>
+    Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : fallback
+  return {
+    response: limit(response, 0.05, 2, 0.38),
+    bounce: limit(bounce, 0, 0.9, 0),
+    squash: limit(squash, 0, 1, 0),
+  }
+}
+
 type Draw = (value: number, velocity: number, feel: Feel) => void
 
 /** A spring that keeps its velocity when the target changes mid-flight. */
@@ -93,7 +110,7 @@ export class Spring {
     const { response, bounce } = this.feel
     const k = ((2 * Math.PI) / response) ** 2 * this.stiffness
     const c = ((4 * Math.PI * (1 - bounce)) / response) * Math.sqrt(this.stiffness)
-    const elapsed = Math.min(0.064, Math.max(0, now - this.last) / 1000)
+    const elapsed = Math.min(0.064, Math.max(0, now - this.last) / 1000) * pace
     this.last = now
     const steps = Math.max(1, Math.ceil(elapsed / 0.004))
     const dt = elapsed / steps

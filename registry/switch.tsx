@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useShape, useSpring, type ShapeName } from "@/lib/feel"
+import { useField } from "@/lib/field"
 import { StatusIcon } from "@/components/ui/status-icon"
 
 const sizes = {
@@ -37,6 +38,7 @@ export function Switch({
   className,
   ...props
 }: SwitchProps) {
+  const field = useField()
   const [inner, setInner] = React.useState(defaultChecked)
   const on = checked ?? inner
   const thumb = React.useRef<HTMLSpanElement>(null)
@@ -57,12 +59,22 @@ export function Switch({
   // While held, the thumb leans toward the other side.
   const lean = useSpring(0, (v) => thumb.current?.style.setProperty("--g", `${Math.max(0, v)}`))
 
+  React.useEffect(() => {
+    const form = thumb.current?.closest("form")
+    const reset = () => setInner(defaultChecked)
+    form?.addEventListener("reset", reset)
+    return () => form?.removeEventListener("reset", reset)
+  }, [defaultChecked])
+
   return (
     <>
     {name && <input type="checkbox" hidden readOnly name={name} value={value} checked={on} disabled={props.disabled} />}
     <button
       type="button"
+      id={field.id}
+      aria-describedby={field.describedBy}
       {...props}
+      aria-invalid={props["aria-invalid"] ?? field.invalid}
       role="switch"
       aria-checked={on}
       aria-busy={loading || undefined}
@@ -78,7 +90,7 @@ export function Switch({
       onPointerUp={(e) => { onPointerUp?.(e); lean.to(0) }}
       onPointerLeave={(e) => { onPointerLeave?.(e); lean.to(0) }}
       className={cn(
-        "shrink-0 p-[3px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:ring-offset-2 aria-invalid:ring-offset-background",
+        "shrink-0 p-[3px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:inset-ring aria-invalid:inset-ring-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/25",
         loading ? "cursor-progress" : "cursor-pointer",
         track,
         size === "sm" ? round.small : round.medium,

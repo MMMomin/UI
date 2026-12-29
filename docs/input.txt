@@ -1,0 +1,241 @@
+# Input
+
+Text fields with a springy focus ring, plus a label, hint and error.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/input
+```
+
+## When to use
+
+- Short text: names, emails, prices, searches.
+- Text that is checked as people type, such as a free username.
+- Longer text with Textarea, which grows as you write.
+
+## When not to use
+
+- Picking from a few known options. Use a menu, checkboxes or radio buttons.
+- Dates. Use Date picker.
+- A rough amount where the exact number doesn't matter. Use Slider.
+
+## Usage
+
+```tsx
+import { Field, Input } from "@/components/ui/input"
+
+export function EmailField({ error }: { error?: string }) {
+  return (
+    <Field label="Email" hint="We only use it to sign you in." error={error} required>
+      <Input name="email" type="email" autoComplete="email" />
+    </Field>
+  )
+}
+```
+
+## Examples
+
+### States
+
+Click or Tab into any of them to see the focus ring.
+
+```tsx
+import { Input } from "@/components/ui/input"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xl gap-3 sm:grid-cols-2">
+      <Input aria-label="Empty" placeholder="Empty" />
+      <Input aria-label="Filled" defaultValue="Filled" />
+      <Input aria-label="Loading" defaultValue="Loading" status="loading" />
+      <Input aria-label="Success" defaultValue="Success" status="success" />
+      <Input aria-label="Invalid" defaultValue="Invalid" aria-invalid />
+      <Input aria-label="Read only" defaultValue="Read only" readOnly />
+      <Input aria-label="Disabled" defaultValue="Disabled" disabled />
+    </div>
+  )
+}
+```
+
+### Field with an error
+
+Submit without an email. The box shakes once and the message makes room for itself.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Field, Input } from "@/components/ui/input"
+
+export default function Example() {
+  const [error, setError] = useState("")
+  return (
+    <form
+      noValidate
+      className="grid w-full max-w-xs gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const email = String(new FormData(e.currentTarget).get("email"))
+        setError(email.includes("@") ? "" : "Enter an email address, like you@example.com.")
+      }}
+    >
+      <Field label="Email" hint="We only use it to sign you in." error={error} required>
+        <Input name="email" type="email" autoComplete="email" onChange={() => setError("")} />
+      </Field>
+      <Field label="Company" optional="Optional">
+        <Input name="company" autoComplete="organization" />
+      </Field>
+      <Button type="submit">Continue</Button>
+    </form>
+  )
+}
+```
+
+### Icons, prefixes and units
+
+Put them in start and end. Pressing them moves into the field.
+
+```tsx
+import { Input } from "@/components/ui/input"
+
+const Search = () => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+    <circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" />
+  </svg>
+)
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <Input type="search" aria-label="Search" placeholder="Search projects" start={<Search />} />
+      <Input aria-label="Website" start="https://" placeholder="example.com" />
+      <Input aria-label="Budget" inputMode="decimal" start="$" end="USD" defaultValue="1,200" />
+    </div>
+  )
+}
+```
+
+### Password
+
+Put a small button in end to show the text.
+
+```tsx
+import { useState } from "react"
+import { Field, Input } from "@/components/ui/input"
+
+export default function Example() {
+  const [shown, setShown] = useState(false)
+  return (
+    <Field label="Password" hint="At least 8 characters." className="max-w-xs">
+      <Input
+        type={shown ? "text" : "password"}
+        defaultValue="squeeze me"
+        autoComplete="new-password"
+        end={
+          <button
+            type="button"
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+            className="cursor-pointer rounded-sm text-xs font-semibold text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {shown ? "Hide" : "Show"}
+          </button>
+        }
+      />
+    </Field>
+  )
+}
+```
+
+### Textarea
+
+Grows with the text, and can count what's left.
+
+```tsx
+import { useState } from "react"
+import { Field, Textarea } from "@/components/ui/input"
+
+const LIMIT = 160
+
+export default function Example() {
+  const [text, setText] = useState("Press Enter a few times and the box springs to fit.")
+  return (
+    <Field label="About you" optional={`${text.length} of ${LIMIT}`} className="max-w-sm">
+      <Textarea value={text} maxLength={LIMIT} onChange={(e) => setText(e.target.value)} />
+    </Field>
+  )
+}
+```
+
+### Sizes
+
+The same heights as Button, so they line up in a row.
+
+```tsx
+import { Input } from "@/components/ui/input"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <Input size="sm" aria-label="Small" placeholder="Small" />
+      <Input size="md" aria-label="Medium" placeholder="Medium" />
+      <Input size="lg" aria-label="Large" placeholder="Large" />
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Input
+
+Also takes every native input prop, including type, disabled, readOnly and maxLength.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| size | "sm" \| "md" \| "lg" | "md" | Height and text size. |
+| status | "idle" \| "loading" \| "success" | "idle" | Shows a spinner or a check at the end. |
+| start, end | ReactNode |  | Content before and after the text. |
+| aria-invalid | boolean | from Field | Turns it red and shakes it once. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### Field
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | ReactNode | required | Names the control. |
+| hint | ReactNode |  | Help that is always shown. |
+| error | ReactNode |  | Shows a message and marks the control as invalid. |
+| required | boolean | false | Adds a star and marks the control as required. |
+| optional | string |  | Small text beside the label. |
+
+### Textarea
+
+Also takes every native textarea prop.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| rows | number | 3 | Smallest height, in lines. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Moves into and out of the field.
+- Enter: Sends the form. In a textarea it starts a new line.
+
+## Accessibility
+
+- Field links the label, hint and error to the control for you.
+- The error is announced when it appears.
+- Without a Field, give the input an aria-label.
+
+## Motion
+
+- Focus: the ring springs open.
+- Error: the box shakes once and the message pushes the form down softly.
+- Textarea: the height springs to each new line.
+
+## Notes for AI
+
+- Wrap each control in one Field. Don't write your own label or error text next to it.
+- Set error on Field, and don't also set aria-invalid on the control.

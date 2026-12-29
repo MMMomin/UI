@@ -96,12 +96,14 @@ export function Button({
   const fit = useSpring(0, (v, velocity) => {
     if (label.current) label.current.style.width = velocity ? `${v}px` : ""
   }, 0.05)
-  const lastWidth = React.useRef(0)
+  const before = React.useRef({ width: 0, words: "" })
   React.useLayoutEffect(() => {
     const next = text.current?.offsetWidth ?? 0
-    const last = lastWidth.current
-    lastWidth.current = next
-    if (!last || last === next || iconOnly || !label.current) return
+    const words = text.current?.textContent ?? ""
+    const { width: last, words: old } = before.current
+    before.current = { width: next, words }
+    // Only new words animate. A font that loads late changes the width too.
+    if (!last || last === next || words === old || iconOnly || !label.current) return
     if (fit.velocity === 0) {
       fit.jump(last)
       label.current.style.width = `${last}px`

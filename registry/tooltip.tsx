@@ -4,14 +4,22 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useShape, type ShapeName } from "@/lib/feel"
 import { usePopup, type Align, type Side } from "@/lib/popup"
+import { slot } from "@/lib/slot"
 
-type Handlers = Pick<
-  React.DOMAttributes<HTMLElement>,
-  "onPointerEnter" | "onPointerLeave" | "onPointerDown" | "onFocus" | "onBlur" | "onKeyDown"
-> & { "aria-describedby"?: string }
+// Moving from one tooltip straight to the next skips the wait.
+const recent = { open: 0, closedAt: -Infinity }
 
-// Moving from one tooltip straight to the next skips the wait. Infinity means one is open now.
-const recent = { shownAt: -Infinity }
+export type TooltipProps = Omit<React.HTMLAttributes<HTMLElement>, "content" | "children"> & {
+  /** A few words, or words with a shortcut. No links or buttons. */
+  content: React.ReactNode
+  side?: Side
+  align?: Align
+  /** Milliseconds of hovering before it shows. Keyboard focus shows it at once. */
+  delay?: number
+  shape?: ShapeName
+  /** One element that can take focus. It can be a DropdownMenuTrigger or a DialogTrigger. */
+  children: React.ReactElement
+}
 
 export function Tooltip({
   content,
@@ -21,18 +29,8 @@ export function Tooltip({
   shape,
   className,
   children,
-}: {
-  /** A few words, or words with a shortcut. No links or buttons. */
-  content: React.ReactNode
-  side?: Side
-  align?: Align
-  /** Milliseconds of hovering before it shows. Keyboard focus shows it at once. */
-  delay?: number
-  shape?: ShapeName
-  className?: string
-  /** One element that can take focus. */
-  children: React.ReactElement<Handlers>
-}) {
+  ...outer
+}: TooltipProps) {
   const id = React.useId()
   const round = useShape(shape)
   const popup = React.useRef<HTMLDivElement>(null)
@@ -42,29 +40,35 @@ export function Tooltip({
 
   const change = (next: boolean, wait: number) => setWish({ open: next, wait })
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      if (wish.open) recent.shownAt = Infinity
-      else if (open) recent.shownAt = performance.now()
-      setOpen(wish.open)
-    }, wish.wait)
+    const timer = setTimeout(() => setOpen(wish.open), wish.wait)
     return () => clearTimeout(timer)
-  }, [wish, open])
+  }, [wish])
 
-  const theirs = children.props
-  const trigger: Handlers & { "data-anchor": string } = {
+  // The cleanup also runs when an open tooltip leaves the page, so later ones wait as usual.
+  React.useEffect(() => {
+    if (!open) return
+    recent.open++
+    return () => {
+      recent.open--
+      recent.closedAt = performance.now()
+    }
+  }, [open])
+
+  const trigger = {
     "data-anchor": id,
-    "aria-describedby": [theirs["aria-describedby"], open && `${id}-tip`].filter(Boolean).join(" ") || undefined,
-    onPointerEnter: (e) => {
-      theirs.onPointerEnter?.(e)
-      if (e.pointerType !== "touch") change(true, performance.now() - recent.shownAt < 300 ? 0 : delay)
+    "aria-describedby": open ? `${id}-tip` : undefined,
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return
+      change(true, recent.open || performance.now() - recent.closedAt < 300 ? 0 : delay)
     },
     // The short wait lets the pointer cross onto the tooltip itself.
-    onPointerLeave: (e) => { theirs.onPointerLeave?.(e); change(false, 80) },
-    onPointerDown: (e) => { theirs.onPointerDown?.(e); change(false, 0) },
-    onFocus: (e) => { theirs.onFocus?.(e); if (e.currentTarget.matches(":focus-visible")) change(true, 0) },
-    onBlur: (e) => { theirs.onBlur?.(e); change(false, 0) },
-    onKeyDown: (e) => {
-      theirs.onKeyDown?.(e)
+    onPointerLeave: () => change(false, 80),
+    onPointerDown: () => change(false, 0),
+    onFocus: (e: React.FocusEvent<HTMLElement>) => {
+      if (e.currentTarget.matches(":focus-visible")) change(true, 0)
+    },
+    onBlur: () => change(false, 0),
+    onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key !== "Escape" || !open) return
       e.stopPropagation()
       e.preventDefault()
@@ -74,7 +78,7 @@ export function Tooltip({
 
   return (
     <>
-      {React.cloneElement(children, trigger)}
+      {slot(children, trigger, outer)}
       <div
         ref={popup}
         id={`${id}-tip`}
@@ -83,7 +87,7 @@ export function Tooltip({
         onPointerEnter={() => change(true, 0)}
         onPointerLeave={() => change(false, 80)}
         className={cn(
-          "group/tip inset-auto m-0 max-w-64 overflow-visible border-0 bg-foreground px-2.5 py-1.5 text-[13px] font-medium text-background shadow-md",
+          "group/tip inset-auto m-0 [&:not(:popover-open)]:hidden max-w-64 overflow-visible border-0 bg-foreground px-2.5 py-1.5 text-[13px] font-medium text-background shadow-md",
           round.small === "rounded-full" ? "rounded-[16px]" : round.small,
           className
         )}

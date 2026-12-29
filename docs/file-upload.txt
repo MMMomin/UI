@@ -1,0 +1,144 @@
+# File upload
+
+Drop files in and watch the box swell to catch them.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/file-upload
+```
+
+## When to use
+
+- Attachments, receipts and pictures.
+- One picture, such as a profile photo.
+- Forms that send files along with other fields.
+
+## When not to use
+
+- Pasting text. Use Textarea.
+- Choosing from files already uploaded. Use Combobox or a list.
+
+## Usage
+
+```tsx
+import { FileUpload } from "@/components/ui/file-upload"
+
+async function send(file: File, { signal }: { signal: AbortSignal }) {
+  const body = new FormData()
+  body.append("file", file)
+  const answer = await fetch("/api/files", { method: "POST", body, signal })
+  if (!answer.ok) throw new Error("Upload failed")
+}
+
+export function Attachments() {
+  return <FileUpload multiple maxFiles={5} maxSize={10_000_000} hint="Up to 5 files, 10 MB each" upload={send} />
+}
+```
+
+## Examples
+
+### One picture
+
+Without multiple, a new file replaces the old one. Try a file that breaks a rule.
+
+```tsx
+import { FileUpload } from "@/components/ui/file-upload"
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-md">
+      <FileUpload accept="image/png,image/jpeg" maxSize={2_000_000} hint="PNG or JPG, up to 2 MB" labels={{ title: "Choose a profile picture" }} aria-label="Profile picture" />
+    </div>
+  )
+}
+```
+
+### In a form
+
+Give it a name and the files are sent with the form.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { FileUpload } from "@/components/ui/file-upload"
+import { Field } from "@/components/ui/input"
+
+export default function Example() {
+  const [sent, setSent] = useState("")
+  const [missing, setMissing] = useState(false)
+  return (
+    <form
+      className="grid w-full max-w-md gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const files = new FormData(e.currentTarget).getAll("receipts").filter((file) => file instanceof File && file.name)
+        setMissing(!files.length)
+        setSent(files.length ? `Sent ${files.length} ${files.length === 1 ? "file" : "files"}` : "")
+      }}
+      onReset={() => { setSent(""); setMissing(false) }}
+    >
+      <Field label="Receipts" error={missing ? "Add at least one receipt." : undefined}>
+        <FileUpload multiple name="receipts" accept=".pdf,image/*" hint="PDF or pictures" onFilesChange={() => setMissing(false)} />
+      </Field>
+      <div className="flex items-center gap-2">
+        <Button type="submit" size="sm">Send</Button>
+        <Button type="reset" size="sm" variant="ghost">Reset</Button>
+        <span aria-live="polite" className="text-sm text-muted-foreground">{sent}</span>
+      </div>
+    </form>
+  )
+}
+```
+
+### Disabled
+
+Say why in the title or the hint.
+
+```tsx
+import { FileUpload } from "@/components/ui/file-upload"
+
+export default function Example() {
+  return <FileUpload disabled className="max-w-md" labels={{ title: "Uploads are paused" }} hint="Back in a few minutes" aria-label="Uploads" />
+}
+```
+
+## API reference
+
+### FileUpload
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| multiple | boolean | false | Allows more than one file. |
+| accept | string |  | Types it takes, for example image/*,.pdf. |
+| maxFiles | number | 1, or no limit | How many files at most. |
+| maxSize | number | no limit | Largest size of one file, in bytes. |
+| onFilesChange | (files: File[]) => void |  | Runs when files are added or removed. |
+| upload | (file, { onProgress, signal }) => Promise |  | Sends one file as soon as it is added. |
+| hint | ReactNode |  | The rules in a few words. |
+| name | string |  | Sent with a form under this name. |
+| disabled | boolean | false | Turns it off. |
+| labels | object | English | Every text it shows, for other languages. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Reaches the box, then the buttons on each file.
+- Enter or Space: Opens the file window, or presses the focused button.
+
+## Accessibility
+
+- The box is a real file input, so dropping is never required.
+- Problems are announced at once and stay on screen.
+- Every remove button says which file it removes.
+
+## Motion
+
+- The box swells while files are held over it and squashes when they land.
+- Files open a space for themselves in the list, and close it when they leave.
+
+## Notes for AI
+
+- Check type and size on the server too. These rules can be bypassed.
+- fetch can't report upload progress. Use XMLHttpRequest and call onProgress when you need a real bar.
+- Pass signal on, so removing a file stops its request.

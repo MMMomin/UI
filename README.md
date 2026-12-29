@@ -2,24 +2,31 @@
 
 React components that move like something you could squeeze. Pick a feel once and every component follows it.
 
+**[See them move, with docs and code for each one](https://mmmomin.github.io/UI/)**
+
 ## Install
 
-You need a React project set up with [shadcn/ui](https://ui.shadcn.com/docs/installation) and Tailwind CSS v4. Then add what you want:
+You need a React project set up with [shadcn/ui](https://ui.shadcn.com/docs/installation) and Tailwind CSS v4. Then add what you want by name:
 
 ```bash
-npx shadcn add MMMomin/ui/button
-npx shadcn add MMMomin/ui/input
-npx shadcn add MMMomin/ui/checkbox
-npx shadcn add MMMomin/ui/switch
-npx shadcn add MMMomin/ui/slider
-npx shadcn add MMMomin/ui/date-picker
-npx shadcn add MMMomin/ui/tabs
-npx shadcn add MMMomin/ui/accordion
-npx shadcn add MMMomin/ui/dropdown-menu
-npx shadcn add MMMomin/ui/dialog
-npx shadcn add MMMomin/ui/tooltip
-npx shadcn add MMMomin/ui/toast
+npx shadcn@latest add MMMomin/ui/button
 ```
+
+Several at once work too:
+
+```bash
+npx shadcn@latest add MMMomin/ui/dialog MMMomin/ui/table MMMomin/ui/toast
+```
+
+There are 41 components:
+
+| Group | Names |
+| --- | --- |
+| Forms | `button`, `button-group`, `input`, `number-input`, `input-otp`, `select`, `combobox`, `checkbox`, `radio-group`, `switch`, `toggle-group`, `slider`, `date-picker`, `file-upload` |
+| Content | `table`, `card`, `carousel`, `avatar`, `badge`, `accordion`, `collapsible`, `kbd`, `separator` |
+| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper` |
+| Feedback | `alert`, `toast`, `progress`, `spinner`, `skeleton`, `empty` |
+| Popups | `dropdown-menu`, `context-menu`, `popover`, `hover-card`, `dialog`, `drawer`, `tooltip` |
 
 The code lands in your project, uses your theme colors, and is yours to edit. If you already have a shadcn component with the same name, the CLI asks before replacing it.
 
@@ -91,20 +98,7 @@ Put one `<Toaster />` on the page, then call `toast()` from anywhere.
 
 ## Options
 
-| Component | What you can set |
-| --- | --- |
-| Button | `variant`: primary, secondary, outline, ghost, link, destructive. `size`: sm, md, lg, icon, icon-sm. `status`: idle, loading, success, error. `disabled`. |
-| Switch | `size`: sm, md. `loading`, `aria-invalid`, `disabled`. Add a `name` to send it with a form. |
-| TabsList | `variant`: pill, underline. `size`: sm, md. `orientation`: horizontal, vertical. Single tabs can be `disabled`. |
-| DialogContent | `placement`: center, bottom, left, right. `size`: sm, md, lg. `showClose`. `dismissible={false}` while work is under way. |
-| Toaster | `position`: bottom-right, bottom-center, top-right, top-center. |
-| Input, Textarea | `size`: sm, md, lg. `status`: idle, loading, success. `start` and `end` content. Wrap in `Field` for a label, hint and error. |
-| Checkbox | `indeterminate`, `aria-invalid`, `disabled`. `size`: sm, md. |
-| Slider | One or two values. `marks`, `formatValue`, `disabled`. `size`: sm, md. |
-| DatePicker, DateRangePicker | `min`, `max`, `isDisabled`, `locale`, `weekStartsOn`. `size`: sm, md, lg. |
-| Accordion | `variant`: lines, cards. `multiple`, `keepOne`. Single items can be `disabled`. |
-| DropdownMenu | Plain, checkbox and radio items, groups, shortcuts, `destructive`, `keepOpen`. |
-| Tooltip | `side`, `align`, `delay`. |
+Every component has a page on [the site](https://mmmomin.github.io/UI/) with its options, states, keyboard keys and notes on when to use it. The same pages are in [`docs`](docs) as plain text, which is handy for AI tools.
 
 ```tsx
 <Button status={saving ? "loading" : "idle"}>Save</Button>
@@ -125,6 +119,8 @@ Notification types: `success`, `error`, `warning`, `info` and `loading`.
 - Motion can be interrupted. Change your mind halfway and it turns around without a jump.
 - People who ask their system for reduced motion get none.
 - No animation library is installed.
+- Triggers nest. Wrap a `DropdownMenuTrigger` or `DialogTrigger` in a `Tooltip` to add a hint.
+- For demos, `setSpringPace(0.25)` from `@/lib/feel` slows every spring down.
 
 ## License
 

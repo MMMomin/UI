@@ -1,0 +1,141 @@
+# Input OTP
+
+Boxes for a one-time code. Digits pop in, and the right code makes a wave.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/input-otp
+```
+
+## When to use
+
+- Codes sent by text message or email.
+- Codes from an authenticator app.
+- Short PINs and vouchers.
+
+## When not to use
+
+- Passwords. Use Input with type password.
+- Codes longer than about eight characters.
+- Phone numbers and postcodes.
+
+## Usage
+
+```tsx
+import { InputOTP } from "@/components/ui/input-otp"
+
+export function CodeForm({ check }: { check: (code: string) => void }) {
+  return <InputOTP length={6} split={3} onComplete={check} aria-label="Code from your email" />
+}
+```
+
+## Examples
+
+### Sizes
+
+Three heights.
+
+```tsx
+import { InputOTP } from "@/components/ui/input-otp"
+
+export default function Example() {
+  return (
+    <div className="grid justify-items-center gap-4">
+      {(["sm", "md", "lg"] as const).map((size) => <InputOTP key={size} size={size} length={4} defaultValue="48" aria-label={`Code, ${size}`} />)}
+    </div>
+  )
+}
+```
+
+### Letters and digits
+
+Letters turn into capitals. The gap comes after four.
+
+```tsx
+import { InputOTP } from "@/components/ui/input-otp"
+
+export default function Example() {
+  return <InputOTP length={8} split={4} size="sm" characters="letters-and-digits" defaultValue="K7QX" aria-label="Voucher" />
+}
+```
+
+### States
+
+Hidden, success, invalid and disabled.
+
+```tsx
+import { InputOTP } from "@/components/ui/input-otp"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-[auto_auto] items-center gap-x-6 gap-y-3 text-sm">
+      <span>Hidden</span>
+      <InputOTP length={4} mask defaultValue="1234" aria-label="Hidden" />
+      <span>Success</span>
+      <InputOTP length={4} success defaultValue="1234" aria-label="Success" />
+      <span>Invalid</span>
+      <InputOTP length={4} aria-invalid defaultValue="1234" aria-label="Invalid" />
+      <span>Disabled</span>
+      <InputOTP length={4} disabled defaultValue="12" aria-label="Disabled" />
+    </div>
+  )
+}
+```
+
+### Shape
+
+Follows the shape of the app.
+
+```tsx
+import { InputOTP } from "@/components/ui/input-otp"
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <figure key={shape} className="grid justify-items-center gap-2">
+      <InputOTP shape={shape} size="sm" length={4} defaultValue="1234" aria-label={`Code, ${shape}`} />
+      <figcaption className="text-xs text-muted-foreground capitalize">{shape}</figcaption>
+    </figure>
+  ))
+}
+```
+
+## API reference
+
+### InputOTP
+
+Also takes the props of an input.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| length | number | 6 | How many characters. |
+| value | string |  | The code, when you control it. |
+| defaultValue | string | "" | What to start with. |
+| onValueChange | (value: string) => void |  | Runs on every change. |
+| onComplete | (value: string) => void |  | Runs when the last box is filled. |
+| split | number |  | A small gap after this many boxes. |
+| characters | "digits" \| "letters-and-digits" | "digits" | What can be typed. |
+| mask | boolean | false | Shows dots. |
+| success | boolean | false | Turns green, with a wave. |
+| size | "sm" \| "md" \| "lg" | "md" | Size of the boxes. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Type or paste: Fills the boxes. Spaces and dashes are dropped.
+- Backspace: Removes the last character.
+
+## Accessibility
+
+- One real input, so it is read as one field and not as six.
+- Inside a Field, the label, hint and error are connected for you.
+
+## Motion
+
+- Each digit pops in.
+- A wrong code shakes once. A right one makes the boxes hop one after another.
+
+## Notes for AI
+
+- Keep the value as a string. Codes can start with 0.
+- Clear or change the value to try again. aria-invalid going from false to true plays the shake.

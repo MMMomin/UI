@@ -1,0 +1,131 @@
+# Carousel
+
+Drag it, flick it, and it springs to the nearest slide.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/carousel
+```
+
+## When to use
+
+- Pictures of one product or place.
+- A row of cards where seeing all of them isn't essential.
+- Short stories told in steps.
+
+## When not to use
+
+- Anything people must see. Many never get past the first slide.
+- Slides that move by themselves. This one never does.
+- Two or three cards that fit side by side. Just show them.
+
+## Usage
+
+```tsx
+import { Carousel } from "@/components/ui/carousel"
+
+export function Photos({ photos }: { photos: { src: string; alt: string }[] }) {
+  return (
+    <Carousel aria-label="Photos of the flat">
+      {photos.map((photo) => <img key={photo.src} src={photo.src} alt={photo.alt} className="h-64 w-full object-cover" />)}
+    </Carousel>
+  )
+}
+```
+
+## Examples
+
+### Several at once
+
+perView sets how many fit. On a narrow screen, fewer do.
+
+```tsx
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Carousel } from "@/components/ui/carousel"
+
+const quotes = [
+  ["Mina", "Set it up over lunch."], ["Joao", "The motion sells it."], ["Priya", "Our forms feel new."],
+  ["Omar", "Easy to make our own."], ["Lena", "It just installs."], ["Theo", "Support was quick."],
+]
+
+export default function Example() {
+  return (
+    <Carousel aria-label="What people say" perView={3} minSlideWidth={180} gap={12}>
+      {quotes.map(([name, text]) => (
+        <Card key={name} className="h-full"><CardHeader><CardTitle>{text}</CardTitle><CardDescription>{name}</CardDescription></CardHeader></Card>
+      ))}
+    </Carousel>
+  )
+}
+```
+
+### Your own controls
+
+Hide the arrows and dots, and drive it with index.
+
+```tsx
+import { useState } from "react"
+import { Carousel } from "@/components/ui/carousel"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+const plans = [["Free", "One project, two people."], ["Team", "Unlimited projects, ten people."], ["Business", "Single sign-on and audit logs."]]
+
+export default function Example() {
+  const [index, setIndex] = useState(0)
+  return (
+    <div className="grid w-full max-w-sm justify-items-center gap-4">
+      <ToggleGroup required size="sm" variant="outline" value={plans[index][0]} onValueChange={(name) => setIndex(plans.findIndex((plan) => plan[0] === name))} aria-label="Plan">
+        {plans.map(([name]) => <ToggleGroupItem key={name} value={name}>{name}</ToggleGroupItem>)}
+      </ToggleGroup>
+      <Carousel aria-label="Plans" index={index} onIndexChange={setIndex} arrows={false} dots={false}>
+        {plans.map(([name, text]) => (
+          <div key={name} className="h-full bg-muted p-6 text-center"><p className="font-semibold">{name}</p><p className="mt-1 text-sm text-muted-foreground">{text}</p></div>
+        ))}
+      </Carousel>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Carousel
+
+Each child is one slide. Also takes the props of a section.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| index | number |  | The slide in view, starting at 0, when you control it. |
+| defaultIndex | number | 0 | The slide to start on. |
+| onIndexChange | (index: number) => void |  | Runs when another slide comes into view. |
+| perView | number | 1 | Slides side by side. |
+| minSlideWidth | number | 220 | Slides never get narrower than this, in pixels. |
+| gap | number | 16 | Space between slides, in pixels. |
+| arrows | boolean | true | Shows the two arrows. |
+| dots | boolean | true | Shows the dots. |
+| labels | { previous, next, slide } | English | Names for screen readers. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Left and Right: Move one slide, when the slides have focus.
+- Home and End: Go to the first or last slide.
+- Tab: Reaches links and buttons in the slides, and brings their slide into view.
+
+## Accessibility
+
+- Name it with aria-label.
+- The arrows and dots do the same as dragging, so dragging is never required.
+- It never moves by itself.
+
+## Motion
+
+- It keeps the speed of your hand when you let go.
+- Past either end it follows less and less, then springs back.
+- The marker stretches from one dot to the next.
+
+## Notes for AI
+
+- Pass slides as direct children. A fragment counts as one slide.
+- Give pictures a fixed height, so the page doesn't jump while they load.

@@ -1,0 +1,181 @@
+# Command
+
+Search for anything and run it from the keyboard. The list springs to fit its results.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/command
+```
+
+## When to use
+
+- Jumping to a page or file by name.
+- Giving fast users every action in one place.
+- Search results that show up while typing.
+
+## When not to use
+
+- As the only way to reach something. Keep a menu or a button too.
+- Picking a value in a form. Use Combobox.
+- Fewer than about seven actions. Use Dropdown menu.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+
+export function QuickSearch({ goTo }: { goTo: (page: string) => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen} hotkey="k">
+      <CommandInput placeholder="Search pages" />
+      <CommandList>
+        <CommandEmpty>No page with that name.</CommandEmpty>
+        <CommandItem onSelect={() => goTo("home")}>Home</CommandItem>
+        <CommandItem onSelect={() => goTo("billing")} keywords={["money"]}>Billing</CommandItem>
+      </CommandList>
+    </CommandDialog>
+  )
+}
+```
+
+## Examples
+
+### In a dialog
+
+Press the button, or ⌘J or Ctrl+J. It closes when you choose something.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Kbd } from "@/components/ui/kbd"
+import { toast } from "@/lib/toast"
+
+const files = ["Q1 report", "Hiring plan", "Launch checklist", "Brand colors", "Meeting notes"]
+
+export default function Example() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open a file <Kbd keys="mod+j" /></Button>
+      <CommandDialog open={open} onOpenChange={setOpen} hotkey="j" title="Open a file">
+        <CommandInput placeholder="File name" />
+        <CommandList>
+          <CommandEmpty>No file with that name.</CommandEmpty>
+          {files.map((file) => <CommandItem key={file} onSelect={() => toast.success(`Opened ${file}`)}>{file}</CommandItem>)}
+        </CommandList>
+      </CommandDialog>
+    </>
+  )
+}
+```
+
+### Results from a server
+
+Search yourself with onQueryChange and mark the items with keep.
+
+```tsx
+import { useEffect, useState } from "react"
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+
+const cities = ["Bangkok", "Barcelona", "Beijing", "Berlin", "Bogota", "Boston", "Brisbane", "Brussels", "Budapest", "Buenos Aires"]
+// Stands in for a request to your server.
+const search = (query: string) =>
+  new Promise<string[]>((done) => setTimeout(() => done(cities.filter((city) => city.toLowerCase().includes(query.toLowerCase())).slice(0, 5)), 400))
+
+export default function Example() {
+  const [query, setQuery] = useState("")
+  const [results, setResults] = useState<string[]>([])
+  useEffect(() => {
+    let old = false
+    search(query).then((found) => { if (!old) setResults(found) })
+    return () => { old = true }
+  }, [query])
+  return (
+    <Command className="max-w-sm">
+      <CommandInput placeholder="Search cities, like bar" onQueryChange={setQuery} />
+      <CommandList>
+        <CommandEmpty>No city found.</CommandEmpty>
+        {results.map((city) => <CommandItem key={city} keep>{city}</CommandItem>)}
+      </CommandList>
+    </Command>
+  )
+}
+```
+
+## API reference
+
+### Command
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### CommandInput
+
+Also takes the props of an input.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| placeholder | string | "Search" | Also its name for screen readers. |
+| onQueryChange | (query: string) => void |  | Runs as people type. |
+
+### CommandItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onSelect | () => void |  | Runs when it is chosen. |
+| keywords | string[] | [] | Other words that should find it. |
+| icon | ReactNode |  | Before the text. |
+| shortcut | string |  | A key hint after the text. |
+| disabled | boolean | false | Shows it but skips it. |
+| keep | boolean | false | Never filters it out. For results from a server. |
+
+### CommandGroup
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | string | required | The small heading. The group hides when nothing in it matches. |
+
+### CommandDialog
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| open | boolean | required | Open or closed. |
+| onOpenChange | (open: boolean) => void | required | Runs when it opens or closes. |
+| hotkey | string |  | A letter that opens it with ⌘ or Ctrl. |
+| title | string | "Search" | Its name for screen readers. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### CommandList, CommandEmpty
+
+The list, and what shows when nothing matches.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+## Keyboard
+
+- Up and Down: Move the highlight. It wraps around.
+- Enter: Runs the highlighted item.
+- Escape: Closes the dialog.
+- ⌘ or Ctrl + your hotkey: Opens and closes the dialog.
+
+## Accessibility
+
+- The cursor stays in the search box, and the highlighted item is announced.
+- The number of results is read out as you type.
+
+## Motion
+
+- The list springs to its new height as results come and go.
+- One highlight stretches between items.
+
+## Notes for AI
+
+- Every word people type must appear in the item's text or keywords. Results keep the order you wrote them in.
+- Mount CommandDialog once, near the root, so its hotkey works everywhere.

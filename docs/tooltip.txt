@@ -1,0 +1,190 @@
+# Tooltip
+
+A short hint that springs out of what it explains.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/tooltip
+```
+
+## When to use
+
+- Naming an icon button.
+- Showing a keyboard shortcut.
+- Saying why something can't be pressed.
+
+## When not to use
+
+- Anything people must read. Touch screens don't show tooltips.
+- Links or buttons inside. Use a menu or a dialog.
+- Repeating the label that is already there.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
+
+export function ShareButton() {
+  return (
+    <Tooltip content="Everyone with the link can view">
+      <Button variant="outline">Share</Button>
+    </Tooltip>
+  )
+}
+```
+
+## Examples
+
+### Toolbar
+
+Wait for the first one, then move along. The next ones show at once.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
+
+const tools = [
+  { name: "Bold", key: "⌘B", icon: "M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.75a2.5 2.5 0 0 1 0 5H5z" },
+  { name: "Italic", key: "⌘I", icon: "M7 3h5M4 13h5M9.5 3l-3 10" },
+  { name: "Link", key: "⌘K", icon: "M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7" },
+]
+
+export default function Example() {
+  return (
+    <div role="toolbar" aria-label="Text" className="flex gap-1">
+      {tools.map((tool) => (
+        <Tooltip key={tool.name} content={<>{tool.name} <kbd className="ml-1.5 font-sans opacity-70">{tool.key}</kbd></>}>
+          <Button size="icon" variant="ghost" aria-label={tool.name}>
+            <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={tool.icon} />
+            </svg>
+          </Button>
+        </Tooltip>
+      ))}
+    </div>
+  )
+}
+```
+
+### Sides
+
+It flips when there's no room.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
+
+export default function Example() {
+  return (["top", "right", "bottom", "left"] as const).map((side) => (
+    <Tooltip key={side} side={side} content={`Shows on the ${side}`}>
+      <Button variant="outline" className="capitalize">{side}</Button>
+    </Tooltip>
+  ))
+}
+```
+
+### Delay
+
+How long to hover before it shows.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
+
+export default function Example() {
+  return (
+    <>
+      <Tooltip content="No wait" delay={0}><Button variant="outline">At once</Button></Tooltip>
+      <Tooltip content="0.4 seconds, the default"><Button variant="outline">Default</Button></Tooltip>
+      <Tooltip content="One second" delay={1000}><Button variant="outline">Slow</Button></Tooltip>
+    </>
+  )
+}
+```
+
+### On a menu button
+
+Wrap the trigger. The hint steps aside when the menu opens.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Tooltip } from "@/components/ui/tooltip"
+
+export default function Example() {
+  return (
+    <DropdownMenu>
+      <Tooltip content="More actions">
+        <DropdownMenuTrigger>
+          <Button size="icon" variant="outline" aria-label="More actions">
+            <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+              <circle cx="3" cy="8" r="1.4" /><circle cx="8" cy="8" r="1.4" /><circle cx="13" cy="8" r="1.4" />
+            </svg>
+          </Button>
+        </DropdownMenuTrigger>
+      </Tooltip>
+      <DropdownMenuContent align="center">
+        <DropdownMenuItem>Rename</DropdownMenuItem>
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+        <DropdownMenuItem>Share</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+### On a disabled button
+
+Wrap the button, so the hint can still be reached.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
+
+export default function Example() {
+  // A disabled button gets no hover or focus, so the wrapper takes them.
+  return (
+    <Tooltip content="Add a title first">
+      <span tabIndex={0} className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button disabled>Publish</Button>
+      </span>
+    </Tooltip>
+  )
+}
+```
+
+## API reference
+
+### Tooltip
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| content | ReactNode | required | The hint. Keep it to a few words. |
+| side | "top" \| "bottom" \| "left" \| "right" | "top" | Where it shows. |
+| align | "start" \| "center" \| "end" | "center" | Which edge lines up. |
+| delay | number | 400 | Milliseconds of hovering before it shows. |
+| children | ReactElement | required | One element that can take focus. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Shows it at once when its element gets focus.
+- Escape: Hides it.
+
+## Accessibility
+
+- Read out as a description of its element. It doesn't replace the name, so icon buttons still need an aria-label.
+- You can move the pointer onto the hint without losing it.
+
+## Motion
+
+- It grows out of its arrow.
+- It leaves quickly and without a bounce.
+
+## Notes for AI
+
+- Wrap exactly one focusable element.
+- For a hint on a menu or dialog button, wrap its DropdownMenuTrigger or DialogTrigger.
+- Still give icon buttons an aria-label.

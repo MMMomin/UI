@@ -1,0 +1,104 @@
+# Collapsible
+
+One part of the page that springs open and shut.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/collapsible
+```
+
+## When to use
+
+- Extra detail behind a “Show more” button.
+- Fields that only matter after a choice.
+
+## When not to use
+
+- Several of them in a row. Use Accordion.
+- Hiding something everyone needs.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+
+export function Details() {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger><Button variant="ghost">Show details</Button></CollapsibleTrigger>
+      <CollapsibleContent>Sent from Penang on March 3.</CollapsibleContent>
+    </Collapsible>
+  )
+}
+```
+
+## Examples
+
+### Opened by something else
+
+Pass open and leave out the trigger.
+
+```tsx
+import { useState } from "react"
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible"
+import { Field, Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+
+export default function Example() {
+  const [gift, setGift] = useState(false)
+  return (
+    <div className="w-full max-w-xs">
+      <label className="flex cursor-pointer items-center gap-2 text-sm"><Switch checked={gift} onCheckedChange={setGift} />This is a gift</label>
+      <Collapsible open={gift}>
+        <CollapsibleContent className="px-1 pt-4 pb-1"><Field label="Message on the card"><Input placeholder="Happy birthday" /></Field></CollapsibleContent>
+      </Collapsible>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Collapsible
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| open | boolean |  | Open or closed, when you control it. |
+| defaultOpen | boolean | false | Starts open. |
+| onOpenChange | (open: boolean) => void |  | Runs when it opens or closes. |
+
+### CollapsibleTrigger
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| children | ReactElement | required | One button. |
+
+### CollapsibleContent
+
+Takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+## Keyboard
+
+- Enter or Space: Opens and closes it from the button.
+
+## Accessibility
+
+- The button says whether the part is open.
+- Closed content can't be reached or read.
+
+## Motion
+
+- The height springs open, so what is below slides down. Closing is quicker.
+
+## Notes for AI
+
+- Style the open state with group-data-open/collapsible: classes.
+- Put padding on CollapsibleContent, not margins on its children.

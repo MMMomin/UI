@@ -1,0 +1,125 @@
+# Breadcrumb
+
+Shows where a page sits. Long paths fold up and slide open.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/breadcrumb
+```
+
+## When to use
+
+- Pages three or more levels deep.
+- Letting people jump back up a level.
+- File and folder paths.
+
+## When not to use
+
+- Sites with one or two levels. The main navigation is enough.
+- Steps in a process. That is a stepper, not a path.
+- As the only way to get around.
+
+## Usage
+
+```tsx
+import { Breadcrumb, BreadcrumbItem } from "@/components/ui/breadcrumb"
+
+export function Path() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbItem href="/">Home</BreadcrumbItem>
+      <BreadcrumbItem href="/projects">Projects</BreadcrumbItem>
+      <BreadcrumbItem>Website redesign</BreadcrumbItem>
+    </Breadcrumb>
+  )
+}
+```
+
+## Examples
+
+### Folded
+
+With maxItems, the middle folds into a button. Press it to see the rest slide in.
+
+```tsx
+import { useState } from "react"
+import { Breadcrumb, BreadcrumbItem } from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  const [round, setRound] = useState(0)
+  return (
+    <div className="grid justify-items-center gap-4">
+      <Breadcrumb key={round} maxItems={3}>
+        <BreadcrumbItem href="#breadcrumb">Home</BreadcrumbItem>
+        <BreadcrumbItem href="#breadcrumb">Files</BreadcrumbItem>
+        <BreadcrumbItem href="#breadcrumb">Clients</BreadcrumbItem>
+        <BreadcrumbItem href="#breadcrumb">Acme</BreadcrumbItem>
+        <BreadcrumbItem href="#breadcrumb">2027</BreadcrumbItem>
+        <BreadcrumbItem>Invoices</BreadcrumbItem>
+      </Breadcrumb>
+      <Button size="sm" variant="ghost" onClick={() => setRound(round + 1)}>Fold it again</Button>
+    </div>
+  )
+}
+```
+
+### Separator
+
+Any text or icon can go between the items.
+
+```tsx
+import { Breadcrumb, BreadcrumbItem } from "@/components/ui/breadcrumb"
+
+export default function Example() {
+  return (
+    <Breadcrumb separator="/">
+      <BreadcrumbItem href="#breadcrumb">Docs</BreadcrumbItem>
+      <BreadcrumbItem href="#breadcrumb">Components</BreadcrumbItem>
+      <BreadcrumbItem>Breadcrumb</BreadcrumbItem>
+    </Breadcrumb>
+  )
+}
+```
+
+## API reference
+
+### Breadcrumb
+
+Also takes the props of a nav.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| maxItems | number |  | With more items than this, the middle ones fold away. |
+| separator | ReactNode | an arrow | Goes between the items. |
+| expandLabel | string | "Show the full path" | Name of the unfold button for screen readers. |
+
+### BreadcrumbItem
+
+Also takes the props of a link.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| href | string |  | Where it leads. Leave it off the last item. |
+
+## Keyboard
+
+- Tab: Moves through the links.
+- Enter: Follows a link, or unfolds the path.
+
+## Accessibility
+
+- A navigation landmark named Breadcrumb.
+- The last item is marked as the current page and is not a link.
+- After unfolding, focus moves to the first item that was revealed.
+- Separators are hidden from screen readers.
+
+## Motion
+
+- Unfolded items slide in one after another.
+
+## Notes for AI
+
+- Leave href off the last item. It is the current page.
+- Pass BreadcrumbItem elements directly as children.

@@ -1,0 +1,156 @@
+# Popover
+
+A small panel that springs out of a button and holds anything.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/popover
+```
+
+## When to use
+
+- A few settings that belong to one button.
+- Extra detail with links or buttons in it.
+- Small forms that don't need the whole screen.
+
+## When not to use
+
+- A list of actions. Use Dropdown menu.
+- A short hint. Use Tooltip.
+- Anything that must be answered. Use Dialog.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+
+export function Legend() {
+  return (
+    <Popover>
+      <PopoverTrigger>
+        <Button variant="outline">What do the colors mean?</Button>
+      </PopoverTrigger>
+      <PopoverContent aria-label="Color legend">
+        Green is on track. Amber needs a look. Red is late.
+      </PopoverContent>
+    </Popover>
+  )
+}
+```
+
+## Examples
+
+### Sides
+
+It flips when there's no room.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+
+export default function Example() {
+  return (["top", "right", "bottom", "left"] as const).map((side) => (
+    <Popover key={side}>
+      <PopoverTrigger>
+        <Button variant="outline" className="capitalize">{side}</Button>
+      </PopoverTrigger>
+      <PopoverContent side={side} aria-label={`Opens on the ${side}`} className="w-56">
+        Opens on the {side}, and flips when there is no room.
+      </PopoverContent>
+    </Popover>
+  ))
+}
+```
+
+### More detail
+
+An icon button with a tooltip that opens a longer explanation.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Tooltip } from "@/components/ui/tooltip"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-1.5 text-sm">
+      Monthly active users
+      <Popover>
+        <Tooltip content="How is this counted?">
+          <PopoverTrigger>
+            <Button size="icon-sm" variant="ghost" aria-label="How is this counted?">
+              <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" /><path d="M8 7.25v3.5M8 5.1v.05" />
+              </svg>
+            </Button>
+          </PopoverTrigger>
+        </Tooltip>
+        <PopoverContent align="start" aria-labelledby="mau-title">
+          <p id="mau-title" className="font-semibold">How this is counted</p>
+          <p className="mt-1 text-muted-foreground">
+            Anyone who signed in at least once in the last 30 days. Invited people who never signed in are left out.
+          </p>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Popover
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| open | boolean |  | Open or closed, when you control it. |
+| defaultOpen | boolean | false | Starts open. |
+| onOpenChange | (open: boolean) => void |  | Runs when it opens or closes. |
+
+### PopoverTrigger
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| children | ReactElement | required | One button. |
+
+### PopoverContent
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| side | "top" \| "bottom" \| "left" \| "right" | "bottom" | Where it opens. |
+| align | "start" \| "center" \| "end" | "center" | Which edge lines up. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### PopoverClose
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| children | ReactElement | required | One button that closes the popover. |
+
+## Keyboard
+
+- Enter or Space: Opens it from the button.
+- Tab: Moves through what is inside. Tabbing out closes it.
+- Escape: Closes it and returns to the button.
+
+## Accessibility
+
+- Announced as a dialog. Name it with aria-label or aria-labelledby.
+- Focus moves to the first field inside, or to the panel itself.
+- Closing returns focus to the button.
+- The page behind stays usable. Pressing outside closes the popover.
+
+## Motion
+
+- It grows out of the side that touches the button.
+- It leaves quickly and without a bounce.
+
+## Notes for AI
+
+- Give PopoverContent an aria-label.
+- Wrap Cancel and Apply buttons in PopoverClose.
+- A Tooltip can wrap PopoverTrigger.

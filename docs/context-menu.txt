@@ -1,0 +1,151 @@
+# Context menu
+
+The menu you get by right-clicking. It springs out from the pointer.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/context-menu
+```
+
+## When to use
+
+- Shortcuts for actions on a file, a row or a canvas.
+- Tools where people already expect to right-click.
+
+## When not to use
+
+- As the only way to reach an action. Many people never right-click.
+- Ordinary web pages, where the browser's own menu is more useful.
+
+## Usage
+
+```tsx
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu"
+
+export function FileRow({ name, rename }: { name: string; rename: () => void }) {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger>{name}</ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onSelect={rename}>Rename</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
+```
+
+## Examples
+
+### On each row
+
+One menu per row. Right-click another row to move straight to its menu.
+
+```tsx
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu"
+import { toast } from "@/lib/toast"
+
+export default function Example() {
+  return (
+    <ul className="grid w-full max-w-xs gap-1 text-sm">
+      {["Contract.pdf", "Budget.xlsx", "Logo.svg"].map((file) => (
+        <li key={file}>
+          <ContextMenu>
+            <ContextMenuTrigger className="rounded-lg px-3 py-2 hover:bg-muted">{file}</ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onSelect={() => toast(`Opened ${file}`)}>Open {file}</ContextMenuItem>
+              <ContextMenuItem onSelect={() => toast("Link copied")}>Copy link</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+### Checks and choices
+
+The same parts as Dropdown menu.
+
+```tsx
+import { useState } from "react"
+import { ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuTrigger } from "@/components/ui/context-menu"
+
+export default function Example() {
+  const [grid, setGrid] = useState(true)
+  const [zoom, setZoom] = useState("100")
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger
+        className="grid h-36 w-full max-w-sm place-items-center rounded-xl border border-border text-sm text-muted-foreground"
+        style={grid ? { backgroundImage: "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)", backgroundSize: `${Number(zoom) / 5}px ${Number(zoom) / 5}px` } : undefined}
+      >
+        <span className="rounded-md bg-background px-2 py-1">Canvas at {zoom}%</span>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>Show grid</ContextMenuCheckboxItem>
+        <ContextMenuSeparator />
+        <ContextMenuRadioGroup label="Zoom" value={zoom} onValueChange={setZoom}>
+          <ContextMenuRadioItem value="50">50%</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="100">100%</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="200">200%</ContextMenuRadioItem>
+        </ContextMenuRadioGroup>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
+```
+
+## API reference
+
+### ContextMenu
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onOpenChange | (open: boolean) => void |  | Runs when it opens or closes. |
+
+### ContextMenuTrigger
+
+The area to right-click. Takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+### ContextMenuContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### ContextMenuItem, CheckboxItem, RadioGroup, RadioItem, Group, Separator
+
+The same as the parts of Dropdown menu, with the same props.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+## Keyboard
+
+- Shift + F10, or the menu key: Opens it on the focused area.
+- Up and Down: Move between items.
+- Letters: Jump to an item.
+- Enter or Space: Chooses it.
+- Escape: Closes it and returns to where you were.
+
+## Accessibility
+
+- The area can be focused, so the menu opens without a mouse.
+- Offer the same actions somewhere visible too.
+
+## Motion
+
+- It grows from the exact point you pressed.
+- One highlight stretches between items.
+
+## Notes for AI
+
+- Add a visible button for the same actions, for example a Dropdown menu on the row.
+- Item props are those of DropdownMenuItem.

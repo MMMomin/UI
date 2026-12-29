@@ -1,0 +1,263 @@
+# Dialog
+
+Grows out of the button that opened it, or slides in as a sheet.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/dialog
+```
+
+## When to use
+
+- A decision that has to be made before going on.
+- A short form that belongs to the current page.
+- A menu or details in a side or bottom sheet.
+
+## When not to use
+
+- News that needs no answer. Use Toast.
+- Long or multi-page work. Give it its own page.
+- Opening on its own when a page loads.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+
+export function DeleteProject({ remove }: { remove: () => void }) {
+  return (
+    <Dialog>
+      <DialogTrigger><Button variant="outline">Delete</Button></DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Delete this project?</DialogTitle>
+        <DialogDescription>It will be gone for good.</DialogDescription>
+        <DialogFooter>
+          <DialogClose><Button variant="outline">Keep it</Button></DialogClose>
+          <DialogClose><Button variant="destructive" onClick={remove}>Delete</Button></DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+## Examples
+
+### Placement
+
+In the center, or as a sheet from the bottom, left or right.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+
+const places = ["center", "bottom", "left", "right"] as const
+
+export default function Example() {
+  return places.map((place) => (
+    <Dialog key={place}>
+      <DialogTrigger><Button variant="outline" className="capitalize">{place}</Button></DialogTrigger>
+      <DialogContent placement={place} showClose>
+        <DialogTitle>Project details</DialogTitle>
+        <DialogDescription>Created 3 days ago, 3 versions, 8 members.</DialogDescription>
+        <DialogFooter><DialogClose><Button>Done</Button></DialogClose></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ))
+}
+```
+
+### Sizes
+
+Pick the smallest one that fits.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+
+const sizes = { sm: "Small", md: "Medium", lg: "Large" } as const
+
+export default function Example() {
+  return (["sm", "md", "lg"] as const).map((size) => (
+    <Dialog key={size}>
+      <DialogTrigger><Button variant="outline">{sizes[size]}</Button></DialogTrigger>
+      <DialogContent size={size}>
+        <DialogTitle>{sizes[size]} dialog</DialogTitle>
+        <DialogDescription>Small suits a short question, medium a form, large a table.</DialogDescription>
+        <DialogFooter><DialogClose><Button>Got it</Button></DialogClose></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ))
+}
+```
+
+### Busy
+
+While work is under way it can't be closed. Try Escape and it bounces.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+
+export default function Example() {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const remove = () => {
+    setBusy(true)
+    setTimeout(() => {
+      setBusy(false)
+      setOpen(false)
+    }, 2500)
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger><Button variant="outline">Delete project</Button></DialogTrigger>
+      <DialogContent dismissible={!busy}>
+        <DialogTitle>Delete “Spring launch”?</DialogTitle>
+        <DialogDescription>Press Delete, then try to close this while it works.</DialogDescription>
+        <DialogFooter>
+          <DialogClose><Button variant="outline" disabled={busy}>Keep it</Button></DialogClose>
+          <Button variant="destructive" status={busy ? "loading" : "idle"} onClick={remove}>Delete</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+### Form with an error
+
+It stays open until the field is right.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+import { Field, Input } from "@/components/ui/input"
+
+export default function Example() {
+  const [open, setOpen] = useState(false)
+  const [error, setError] = useState("")
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => { setOpen(next); setError("") }}>
+      <DialogTrigger><Button variant="outline">Rename project</Button></DialogTrigger>
+      <DialogContent showClose>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault()
+            const name = new FormData(e.currentTarget).get("name")
+            if (name) setOpen(false)
+            else setError("Enter a name for the project.")
+          }}
+        >
+          <DialogTitle>Rename project</DialogTitle>
+          <DialogDescription>Clear the field and save to see the error.</DialogDescription>
+          <Field label="Name" error={error} className="mt-4">
+            <Input name="name" defaultValue="Spring launch" onChange={() => setError("")} />
+          </Field>
+          <DialogFooter><Button type="submit">Save</Button></DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+### Long content
+
+Put long content in DialogBody.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+
+const changes = Array.from({ length: 24 }, (_, i) => `Version ${24 - i}: ${i % 2 ? "new copy" : "layout changes"}`)
+
+export default function Example() {
+  return (
+    <Dialog>
+      <DialogTrigger><Button variant="outline">Version history</Button></DialogTrigger>
+      <DialogContent size="md">
+        <DialogTitle>Version history</DialogTitle>
+        <DialogDescription>The list scrolls. The title and button stay put.</DialogDescription>
+        <DialogBody aria-label="Versions">
+          {changes.map((line) => <p key={line} className="border-b border-border py-2.5">{line}</p>)}
+        </DialogBody>
+        <DialogFooter><DialogClose><Button>Close</Button></DialogClose></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+## API reference
+
+### Dialog
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| open | boolean |  | Controls it from outside. |
+| defaultOpen | boolean | false | Whether it starts open. |
+| onOpenChange | (open: boolean) => void |  | Runs when it opens or closes. |
+
+### DialogContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| placement | "center" \| "bottom" \| "left" \| "right" | "center" | Where it sits. |
+| size | "sm" \| "md" \| "lg" | "sm" | Largest width. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+| dismissible | boolean | true | Set to false to block Escape, outside clicks and the close button. |
+| showClose | boolean | false | Adds a close button in the corner. |
+| draggable | boolean | false | For the bottom placement: adds a grip and drags down to close. Drawer turns it on. |
+| closeLabel | string | "Close" | Name of that button for screen readers. |
+
+### DialogTrigger, DialogClose
+
+Each wraps exactly one button.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| children | ReactElement | required | The button that opens or closes the dialog. |
+
+## Keyboard
+
+- Escape: Closes the dialog, or bounces it when it can't be closed.
+- Tab: Moves through the controls inside.
+- Shift Tab: Moves back through them.
+
+## Accessibility
+
+- Built on the native dialog element, which keeps focus inside and blocks the page behind.
+- Focus goes back to the button that opened it.
+- Always include a DialogTitle. It names the dialog.
+
+## Motion
+
+- Center: starts near the button that opened it and grows into place.
+- Sheets: slide in, and stretch instead of lifting off their edge.
+- Leaving is quicker than arriving and never bounces.
+
+## Notes for AI
+
+- Wrap one button in DialogTrigger and one in DialogClose. Don't nest a button inside another button.
+- For async actions, control open yourself, and set dismissible to false while waiting.

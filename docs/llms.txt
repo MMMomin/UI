@@ -1,0 +1,47 @@
+# MMMomin UI
+
+> React components that run on real springs. Install with `npx shadcn@latest add MMMomin/ui/<name>`. Needs React, Tailwind CSS v4 and shadcn/ui.
+
+## Components
+
+- [Button](button.txt): Squashes when you press it, and shows how the work is going.
+- [Button group](button-group.txt): Buttons that belong together, joined into one.
+- [Input](input.txt): Text fields with a springy focus ring, plus a label, hint and error.
+- [Number input](number-input.txt): Plus and minus buttons around a number that rolls as it changes.
+- [Input OTP](input-otp.txt): Boxes for a one-time code. Digits pop in, and the right code makes a wave.
+- [Select](select.txt): A list of options where the highlight stretches from one to the next.
+- [Combobox](combobox.txt): A select you can type in. Choices can stack up as tags that pop in.
+- [Checkbox](checkbox.txt): Fills from the center and draws its check mark.
+- [Radio group](radio-group.txt): Pick one of a few. The dot springs in and the old one shrinks away.
+- [Switch](switch.txt): A toggle whose thumb leans, stretches and snaps into place.
+- [Toggle group](toggle-group.txt): Buttons that stay pressed, alone or in a set.
+- [Slider](slider.txt): The thumb stretches as it moves, and its bubble sways behind.
+- [Date picker](date-picker.txt): A calendar where the chosen day slides to the next one you pick.
+- [File upload](file-upload.txt): Drop files in and watch the box swell to catch them.
+- [Table](table.txt): Rows and columns. Sort it, and the rows glide to their new places.
+- [Card](card.txt): A framed block for one thing. Clickable cards lift toward you.
+- [Carousel](carousel.txt): Drag it, flick it, and it springs to the nearest slide.
+- [Avatar](avatar.txt): A picture of a person, with initials when there is none.
+- [Badge](badge.txt): A small label for a status or a count. It pops when its number changes.
+- [Accordion](accordion.txt): Sections that open on a spring and push the rest down.
+- [Collapsible](collapsible.txt): One part of the page that springs open and shut.
+- [Kbd](kbd.txt): Shows a shortcut. The keys sink when you press the real ones.
+- [Separator](separator.txt): A thin line between two things, with or without a word in it.
+- [Command](command.txt): Search for anything and run it from the keyboard. The list springs to fit its results.
+- [Tabs](tabs.txt): The highlight stretches toward the tab you picked, then catches up.
+- [Breadcrumb](breadcrumb.txt): Shows where a page sits. Long paths fold up and slide open.
+- [Pagination](pagination.txt): Page numbers with a highlight that stretches to the page you pick.
+- [Stepper](stepper.txt): Shows where you are in a process. The line fills and the next circle swells.
+- [Alert](alert.txt): A message that stays on the page. It opens and closes on a spring, pushing the page gently.
+- [Toast](toast.txt): Notifications you can stack, undo and flick away.
+- [Progress](progress.txt): A bar or ring that springs to each new value.
+- [Spinner](spinner.txt): A ring or three bouncing dots, for short waits.
+- [Skeleton](skeleton.txt): Grey shapes that hold a place, then let the real content spring in.
+- [Empty](empty.txt): What to show when there is nothing yet, with an icon that springs in.
+- [Dropdown menu](dropdown-menu.txt): One highlight stretches from item to item as you move.
+- [Context menu](context-menu.txt): The menu you get by right-clicking. It springs out from the pointer.
+- [Popover](popover.txt): A small panel that springs out of a button and holds anything.
+- [Hover card](hover-card.txt): A preview that springs out of a link, before you follow it.
+- [Dialog](dialog.txt): Grows out of the button that opened it, or slides in as a sheet.
+- [Drawer](drawer.txt): A sheet from the bottom of the screen. Drag it down to put it away.
+- [Tooltip](tooltip.txt): A short hint that springs out of what it explains.

@@ -1,0 +1,154 @@
+# Avatar
+
+A picture of a person, with initials when there is none.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/avatar
+```
+
+## When to use
+
+- Showing who wrote, owns or is assigned to something.
+- A short row of people on a project.
+- Showing whether someone is around.
+
+## When not to use
+
+- Logos and product pictures. Use a plain image.
+- Long lists of people in a row. Show a few and a count.
+
+## Usage
+
+```tsx
+import { Avatar, AvatarGroup } from "@/components/ui/avatar"
+
+export function Owners() {
+  return (
+    <AvatarGroup max={3}>
+      <Avatar name="Aisha Rahman" src="/people/aisha.jpg" />
+      <Avatar name="Ben Carter" src="/people/ben.jpg" />
+      <Avatar name="Chen Wei" />
+      <Avatar name="Dara Okafor" />
+    </AvatarGroup>
+  )
+}
+```
+
+## Examples
+
+### Sizes
+
+Five sizes, from a comment line to a profile page.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+
+export default function Example() {
+  return (["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+    <Avatar key={size} size={size} name="Mina Tan" />
+  ))
+}
+```
+
+### Fallback
+
+Initials show when there is no picture, or when it fails to load.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+
+// Stand-ins for photos, drawn here so the example needs no image files.
+const picture = (from: string, to: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><circle cx="32" cy="25" r="11" fill="#fff" fill-opacity=".85"/><path d="M10 64c2-16 12-23 22-23s20 7 22 23z" fill="#fff" fill-opacity=".85"/></svg>`
+  )}`
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-3 justify-items-center gap-x-10 gap-y-2 text-xs text-muted-foreground">
+      <Avatar size="lg" name="Aisha Rahman" src={picture("#2443e0", "#7f98ff")} />
+      <Avatar size="lg" name="Ben Carter" src="data:image/png;base64,broken" />
+      <Avatar size="lg" name="Chen" />
+      <span>Picture</span>
+      <span>Picture failed</span>
+      <span>No picture</span>
+    </div>
+  )
+}
+```
+
+### Status
+
+A dot in the corner. It is read out with the name.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+
+export default function Example() {
+  return (["online", "away", "busy", "offline"] as const).map((status) => (
+    <figure key={status} className="grid justify-items-center gap-2">
+      <Avatar size="lg" name="Mina Tan" status={status} />
+      <figcaption className="text-xs text-muted-foreground capitalize">{status}</figcaption>
+    </figure>
+  ))
+}
+```
+
+### Shape
+
+Square with sharp corners, a circle otherwise.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <figure key={shape} className="grid justify-items-center gap-2">
+      <Avatar size="lg" shape={shape} name="Mina Tan" />
+      <figcaption className="text-xs text-muted-foreground capitalize">{shape}</figcaption>
+    </figure>
+  ))
+}
+```
+
+## API reference
+
+### Avatar
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| name | string |  | The person's name. Read out, and used for the initials. |
+| src | string |  | The picture. |
+| size | "xs" \| "sm" \| "md" \| "lg" \| "xl" | "md" | 24 to 64 pixels. |
+| status | "online" \| "away" \| "busy" \| "offline" |  | Adds a dot. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### AvatarGroup
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| max | number |  | Show this many, then a count of the rest. |
+| size | "xs" \| "sm" \| "md" \| "lg" \| "xl" | "md" | Size of every avatar inside. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- Read out as an image with the person's name, and the status when there is one.
+- The count at the end of a group is read as “2 more”.
+- Avatars are not buttons. Wrap one in a button or link when it should do something.
+
+## Motion
+
+- The picture pops in when it has loaded.
+- In a group, the avatar under the pointer steps up.
+
+## Notes for AI
+
+- Always pass name, even with a picture.
+- Avatars are circles for rounded and full, and squares for sharp.

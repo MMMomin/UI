@@ -1,0 +1,215 @@
+# Checkbox
+
+Fills from the center and draws its check mark.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/checkbox
+```
+
+## When to use
+
+- Picking any number of items from a list.
+- Agreeing to something before a form is sent.
+- A parent box that selects or clears everything below it.
+
+## When not to use
+
+- A setting that takes effect right away. Use Switch.
+- Picking exactly one option. Use radio buttons or a menu.
+
+## Usage
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+
+export function Terms() {
+  return (
+    <label className="flex items-center gap-3">
+      <Checkbox name="terms" value="yes" required />
+      I agree to the terms
+    </label>
+  )
+}
+```
+
+## Examples
+
+### States
+
+Off, on and partly on, each as default, invalid and disabled.
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-[auto_auto_auto_auto] items-center gap-x-8 gap-y-4 text-sm">
+      <span />
+      <span className="text-muted-foreground">Off</span>
+      <span className="text-muted-foreground">On</span>
+      <span className="text-muted-foreground">Partly</span>
+
+      <span>Default</span>
+      <Checkbox aria-label="Default, off" />
+      <Checkbox aria-label="Default, on" defaultChecked />
+      <Checkbox aria-label="Default, partly" indeterminate />
+
+      <span>Invalid</span>
+      <Checkbox aria-label="Invalid, off" aria-invalid />
+      <Checkbox aria-label="Invalid, on" aria-invalid defaultChecked />
+      <Checkbox aria-label="Invalid, partly" aria-invalid indeterminate />
+
+      <span>Disabled</span>
+      <Checkbox aria-label="Disabled, off" disabled />
+      <Checkbox aria-label="Disabled, on" disabled defaultChecked />
+      <Checkbox aria-label="Disabled, partly" disabled indeterminate />
+    </div>
+  )
+}
+```
+
+### Select all
+
+The parent shows a dash while only some are chosen.
+
+```tsx
+import { useState } from "react"
+import { Checkbox } from "@/components/ui/checkbox"
+
+const people = ["Ada", "Grace", "Linus"]
+
+export default function Example() {
+  const [chosen, setChosen] = useState(["Ada"])
+  return (
+    <fieldset className="grid gap-2.5 text-sm">
+      <legend className="sr-only">Invite</legend>
+      <label className="flex cursor-pointer items-center gap-3 font-semibold">
+        <Checkbox
+          checked={chosen.length === people.length}
+          indeterminate={chosen.length > 0 && chosen.length < people.length}
+          onCheckedChange={(on) => setChosen(on ? people : [])}
+        />
+        Everyone
+      </label>
+      {people.map((name) => (
+        <label key={name} className="ml-8 flex cursor-pointer items-center gap-3">
+          <Checkbox
+            checked={chosen.includes(name)}
+            onCheckedChange={(on) => setChosen(on ? [...chosen, name] : chosen.filter((n) => n !== name))}
+          />
+          {name}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+```
+
+### Label and hint
+
+Connect both with htmlFor and aria-describedby.
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+
+export default function Example() {
+  return (
+    <div className="flex max-w-xs items-start gap-3">
+      <Checkbox id="backups" aria-describedby="backups-hint" defaultChecked />
+      <div>
+        <label htmlFor="backups" className="text-sm font-semibold">Daily backups</label>
+        <p id="backups-hint" className="text-sm text-muted-foreground">We keep the last 30 days.</p>
+      </div>
+    </div>
+  )
+}
+```
+
+### Required in a form
+
+Submit without ticking it to see the error.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+
+export default function Example() {
+  const [state, setState] = useState<"idle" | "missing" | "sent">("idle")
+  return (
+    <form
+      noValidate
+      className="grid gap-3 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault()
+        setState(new FormData(e.currentTarget).get("terms") ? "sent" : "missing")
+      }}
+    >
+      <label className="flex cursor-pointer items-center gap-3">
+        <Checkbox name="terms" value="yes" aria-invalid={state === "missing"} aria-describedby="terms-note" onCheckedChange={() => setState("idle")} />
+        I agree to the terms
+      </label>
+      <p id="terms-note" role="status" className="h-5 text-muted-foreground">
+        {state === "missing" ? "Tick the box to go on." : state === "sent" ? "Sent terms=yes" : ""}
+      </p>
+      <Button type="submit" size="sm">Create account</Button>
+    </form>
+  )
+}
+```
+
+### Sizes
+
+Small suits tables.
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+
+export default function Example() {
+  return (
+    <>
+      <label className="flex cursor-pointer items-center gap-2 text-sm"><Checkbox size="sm" defaultChecked />Small</label>
+      <label className="flex cursor-pointer items-center gap-2 text-sm"><Checkbox size="md" defaultChecked />Medium</label>
+    </>
+  )
+}
+```
+
+## API reference
+
+### Checkbox
+
+Also takes native checkbox props, including name, value, required and disabled.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| checked | boolean |  | Controls it from outside. Use with onCheckedChange. |
+| defaultChecked | boolean | false | Where it starts if you don't control it. |
+| onCheckedChange | (checked: boolean) => void |  | Runs with the new value. |
+| indeterminate | boolean | false | Shows a dash. |
+| size | "sm" \| "md" | "md" | Size of the box. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Space: Ticks or clears it.
+- Tab: Moves to the next control.
+
+## Accessibility
+
+- Uses a native checkbox, so labels, forms and assistive technology work as usual.
+- The area you can press is larger than the box.
+- Every checkbox needs a label or an aria-label.
+
+## Motion
+
+- Press: the box flattens a little.
+- Tick: the color grows from the center and the mark draws itself.
+- Partly on: the mark changes into a dash.
+
+## Notes for AI
+
+- Put the checkbox inside a label element, or pair it with htmlFor.
+- Set indeterminate on the parent when only some children are on. It doesn't work this out for you.

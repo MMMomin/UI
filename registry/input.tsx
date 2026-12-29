@@ -35,12 +35,21 @@ export function Field({
 
   const row = React.useRef<HTMLDivElement>(null)
   const text = React.useRef<HTMLParagraphElement>(null)
-  const room = useSpring(invalid ? 1 : 0, (v) => {
+  const [start] = React.useState(invalid)
+  const room = useSpring(start ? 1 : 0, (v, velocity) => {
     if (!row.current || !text.current) return
-    row.current.style.height = `${Math.max(0, v) * text.current.offsetHeight}px`
+    const resting = velocity === 0
+    // At rest the height is free again, so a message that wraps later isn't cut off.
+    row.current.style.height = resting && v === 1 ? "auto" : `${Math.max(0, v) * text.current.offsetHeight}px`
     row.current.style.opacity = `${Math.max(0, Math.min(1, v))}`
+    // Hidden once closed, so screen readers don't find the old message.
+    row.current.style.visibility = resting && v === 0 ? "hidden" : "visible"
   })
-  React.useEffect(() => room.to(invalid ? 1 : 0), [invalid, room])
+  React.useLayoutEffect(() => {
+    // Shown before it moves, so the new message is announced.
+    if (invalid && row.current) row.current.style.visibility = "visible"
+    room.to(invalid ? 1 : 0)
+  }, [invalid, room])
 
   return (
     <div className={cn("grid w-full", className)}>
@@ -55,7 +64,7 @@ export function Field({
         {children}
       </FieldContext.Provider>
       {hint && <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-muted-foreground">{hint}</p>}
-      <div ref={row} className="overflow-hidden" style={{ height: 0 }}>
+      <div ref={row} className="overflow-hidden" style={{ height: start ? "auto" : 0, visibility: start ? "visible" : "hidden" }}>
         <p ref={text} id={`${id}-error`} role="alert" className="pt-1.5 text-[13px] font-medium text-red-700 dark:text-red-400">
           {invalid || message ? message : null}
         </p>

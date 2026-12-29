@@ -8,14 +8,13 @@ type Look = { variant: "lines" | "cards"; corner: string }
 type AccordionState = Look & { id: string; open: string[]; toggle: (value: string) => void }
 
 const AccordionContext = React.createContext<AccordionState | null>(null)
-const ItemContext = React.createContext<{ value: string; disabled: boolean } | null>(null)
+const ItemContext = React.createContext<{ value: string; disabled: boolean; key: string } | null>(null)
 
 function useItem() {
   const accordion = React.useContext(AccordionContext)
   const item = React.useContext(ItemContext)
   if (!accordion || !item) throw new Error("Accordion parts must be used inside <Accordion> and <AccordionItem>.")
-  const key = `${accordion.id}-${item.value}`
-  return { ...accordion, ...item, key, isOpen: accordion.open.includes(item.value) }
+  return { ...accordion, ...item, isOpen: accordion.open.includes(item.value) }
 }
 
 export function Accordion({
@@ -69,8 +68,10 @@ export function AccordionItem({
   ...props
 }: React.ComponentProps<"div"> & { value: string; disabled?: boolean }) {
   const accordion = React.useContext(AccordionContext)
+  // Its own id, because a value can be any text and ids can't hold spaces.
+  const key = React.useId()
   return (
-    <ItemContext.Provider value={{ value, disabled }}>
+    <ItemContext.Provider value={{ value, disabled, key }}>
       <div
         {...props}
         className={cn(accordion?.variant === "cards" && ["border border-border bg-background", accordion.corner], className)}

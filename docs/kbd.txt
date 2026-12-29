@@ -1,0 +1,91 @@
+# Kbd
+
+Shows a shortcut. The keys sink when you press the real ones.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/kbd
+```
+
+## When to use
+
+- Next to an action that has a shortcut.
+- Help pages and onboarding.
+
+## When not to use
+
+- Setting up the shortcut. This only shows it.
+- Touch-only apps.
+
+## Usage
+
+```tsx
+import { Kbd } from "@/components/ui/kbd"
+
+export function SearchHint() {
+  return <p>Press <Kbd keys="mod+k" /> to search</p>
+}
+```
+
+## Examples
+
+### Sizes
+
+mod shows ⌘ on a Mac and Ctrl elsewhere.
+
+```tsx
+import { Kbd } from "@/components/ui/kbd"
+
+export default function Example() {
+  return (
+    <>
+      <Kbd size="sm" keys="mod+k" />
+      <Kbd size="md" keys="mod+k" />
+      <Kbd size="md" keys="mod+shift+p" />
+      <Kbd size="md" keys="escape" />
+      <Kbd size="md" keys="up+down" />
+    </>
+  )
+}
+```
+
+### In a sentence
+
+Small sits in a line of text.
+
+```tsx
+import { Kbd } from "@/components/ui/kbd"
+
+export default function Example() {
+  return <p className="max-w-xs text-sm leading-7">Press <Kbd keys="mod+enter" /> to send, or <Kbd keys="shift+enter" /> to start a new line.</p>
+}
+```
+
+## API reference
+
+### Kbd
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| keys | string | required | Joined with +, for example "mod+shift+k". |
+| size | "sm" \| "md" | "sm" | 20 or 28 pixels tall. |
+| live | boolean | false | Sinks when the real keys are pressed. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+
+
+## Accessibility
+
+- Marked up as keyboard input.
+
+## Motion
+
+- With live, each key sinks and springs back with yours.
+
+## Notes for AI
+
+- Use mod instead of writing cmd or ctrl.
+- Names it knows: mod, shift, alt, ctrl, enter, escape, tab, space, backspace, delete, up, down, left, right.

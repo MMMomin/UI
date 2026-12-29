@@ -1,0 +1,159 @@
+# Number input
+
+Plus and minus buttons around a number that rolls as it changes.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/number-input
+```
+
+## When to use
+
+- Small counts: guests, seats, quantity.
+- Numbers people nudge up and down more often than they type.
+- Values with a clear step, such as 0.5 hours.
+
+## When not to use
+
+- Numbers that aren't amounts: phone numbers, postcodes, card numbers. Use Input.
+- A wide range where exactness doesn't matter. Use Slider.
+- Prices typed in full. Use Input.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { NumberInput } from "@/components/ui/number-input"
+
+export function Quantity() {
+  const [count, setCount] = useState<number | null>(1)
+  return <NumberInput value={count} onValueChange={setCount} min={1} max={99} aria-label="Quantity" />
+}
+```
+
+## Examples
+
+### Sizes
+
+The same three heights as Input.
+
+```tsx
+import { NumberInput } from "@/components/ui/number-input"
+
+export default function Example() {
+  return (["sm", "md", "lg"] as const).map((size) => (
+    <NumberInput key={size} size={size} defaultValue={3} min={0} aria-label={`Quantity, ${size}`} className="w-32" />
+  ))
+}
+```
+
+### Step
+
+The step also sets how many decimals are kept.
+
+```tsx
+import { NumberInput } from "@/components/ui/number-input"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-[auto_9rem] items-center gap-x-6 gap-y-3 text-sm">
+      <span>Step 0.5</span>
+      <NumberInput defaultValue={1.5} step={0.5} min={0} max={5} aria-label="Hours" />
+      <span>Step 5</span>
+      <NumberInput defaultValue={20} step={5} min={0} max={100} aria-label="Percent" />
+      <span>Below zero</span>
+      <NumberInput defaultValue={-2} min={-10} max={10} aria-label="Offset" />
+    </div>
+  )
+}
+```
+
+### States
+
+Empty, invalid and disabled.
+
+```tsx
+import { NumberInput } from "@/components/ui/number-input"
+
+export default function Example() {
+  return (
+    <div className="grid grid-cols-[auto_9rem] items-center gap-x-6 gap-y-3 text-sm">
+      <span>Empty</span>
+      <NumberInput placeholder="0" min={0} aria-label="Empty" />
+      <span>Invalid</span>
+      <NumberInput defaultValue={12} aria-invalid aria-label="Invalid" />
+      <span>Disabled</span>
+      <NumberInput defaultValue={4} disabled aria-label="Disabled" />
+    </div>
+  )
+}
+```
+
+### In a field
+
+Go above 10 to see the error. Clear the box to see the other one.
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
+
+export default function Example() {
+  const [seats, setSeats] = useState<number | null>(12)
+  const over = seats !== null && seats > 10
+  return (
+    <Field
+      label="Seats"
+      hint="Your plan includes 10."
+      error={over ? `Remove ${seats - 10}, or move to a bigger plan.` : seats === null ? "Enter a number." : undefined}
+      className="max-w-[14rem]"
+    >
+      <NumberInput value={seats} onValueChange={setSeats} min={1} max={50} />
+    </Field>
+  )
+}
+```
+
+## API reference
+
+### NumberInput
+
+Also takes the props of an input.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number \| null |  | The number, when you control it. null means empty. |
+| defaultValue | number \| null | null | The number to start with. |
+| onValueChange | (value: number \| null) => void |  | Runs when the number changes. |
+| min | number |  | The lowest number allowed. |
+| max | number |  | The highest number allowed. |
+| step | number | 1 | How much one press changes. |
+| size | "sm" \| "md" \| "lg" | "md" | Height of the box. |
+| labels | { decrease, increase } | English | Names of the two buttons for screen readers. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Up and Down: Change by one step.
+- Shift + Up or Down: Change by ten steps.
+- Page Up and Page Down: Change by ten steps.
+- Home and End: Jump to the lowest or highest number, when there is one.
+- Enter: Accepts what was typed.
+
+## Accessibility
+
+- Announced as a spin button with its current, lowest and highest values.
+- The two buttons are skipped by Tab, because the arrow keys do the same job.
+- Typed text is checked when you leave the box. Anything that isn't a number is put back.
+
+## Motion
+
+- A new number rolls in from the direction it came from.
+- At a limit, the box shakes once and nothing changes.
+- Hold a button to keep counting.
+
+## Notes for AI
+
+- The value is a number or null, never a string.
+- Don't use it for identifiers such as phone numbers.

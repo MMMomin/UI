@@ -1,0 +1,98 @@
+# Empty
+
+What to show when there is nothing yet, with an icon that springs in.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/empty
+```
+
+## When to use
+
+- Lists before the first item.
+- Searches that found nothing.
+- Pages people can't use yet, with the next step.
+
+## When not to use
+
+- While something is loading. Use Skeleton.
+- Errors. Use Alert.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Empty } from "@/components/ui/empty"
+
+export function NoProjects({ create }: { create: () => void }) {
+  return (
+    <Empty
+      title="No projects yet"
+      description="A project keeps files and people together."
+      action={<Button onClick={create}>Create a project</Button>}
+    />
+  )
+}
+```
+
+## Examples
+
+### No results
+
+Type “man” to find something. Say what was searched, and offer a way out.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Empty } from "@/components/ui/empty"
+import { Input } from "@/components/ui/input"
+
+const fruit = ["Durian", "Langsat", "Mangosteen", "Rambutan"]
+
+export default function Example() {
+  const [query, setQuery] = useState("kiwi")
+  const found = fruit.filter((name) => name.toLowerCase().includes(query.toLowerCase()))
+  return (
+    <div className="w-full max-w-xs">
+      <Input aria-label="Search fruit" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {found.length ? (
+        <ul className="divide-y divide-border text-sm">{found.map((name) => <li key={name} className="py-2.5">{name}</li>)}</ul>
+      ) : (
+        <Empty title={`Nothing for “${query}”`} description="Check the spelling, or clear the search." action={<Button size="sm" variant="outline" onClick={() => setQuery("")}>Clear search</Button>} />
+      )}
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Empty
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| title | ReactNode | required | What is missing. |
+| description | ReactNode |  | What will show up here, or what to try. |
+| icon | ReactNode |  | A small picture. |
+| action | ReactNode |  | Buttons or links under the text. |
+| framed | boolean | false | Draws a dashed frame. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Reaches the actions.
+
+## Accessibility
+
+- The icon is decoration and is skipped. The title carries the meaning.
+
+## Motion
+
+- The icon springs in with a small turn.
+
+## Notes for AI
+
+- Always say what to do next, in the description or the action.

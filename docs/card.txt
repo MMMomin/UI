@@ -1,0 +1,161 @@
+# Card
+
+A framed block for one thing. Clickable cards lift toward you.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/card
+```
+
+## When to use
+
+- Grouping what belongs to one item: a project, a plan, a person.
+- A grid of things to choose from.
+- A number with its label on a dashboard.
+
+## When not to use
+
+- Wrapping every section of a page. Space and headings do that better.
+- Cards inside cards.
+- Messages that need attention. Use Alert.
+
+## Usage
+
+```tsx
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+
+export function PlanCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Team</CardTitle>
+        <CardDescription>Unlimited projects and ten seats.</CardDescription>
+      </CardHeader>
+      <CardContent>$24 per month</CardContent>
+    </Card>
+  )
+}
+```
+
+## Examples
+
+### Clickable
+
+Hover or press one. CardLink makes the whole card one link.
+
+```tsx
+import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card"
+
+const guides = [
+  { title: "Getting started", text: "Install it and ship your first page.", href: "#card" },
+  { title: "Theming", text: "Colors, corners and feel in one place.", href: "#card" },
+  { title: "Forms", text: "Labels, hints and errors that line up.", href: "#card" },
+]
+
+export default function Example() {
+  return (
+    <div className="grid w-full gap-3 sm:grid-cols-3">
+      {guides.map((guide) => (
+        <Card key={guide.title} interactive>
+          <CardHeader>
+            <CardTitle><CardLink href={guide.href}>{guide.title}</CardLink></CardTitle>
+            <CardDescription>{guide.text}</CardDescription>
+          </CardHeader>
+        </Card>
+      ))}
+    </div>
+  )
+}
+```
+
+### Numbers
+
+Cards without motion, for things that don't lead anywhere.
+
+```tsx
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md grid-cols-2 gap-3">
+      {[["Visitors", "12,480", "Up 8% on last week"], ["Sign-ups", "342", "Down 2% on last week"]].map(([title, number, note]) => (
+        <Card key={title}>
+          <CardHeader className="pb-2"><CardDescription>{title}</CardDescription></CardHeader>
+          <CardContent>
+            <CardTitle className="text-2xl tabular-nums">{number}</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+```
+
+### Shape
+
+Set it once for the whole app, or override a single card.
+
+```tsx
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+
+export default function Example() {
+  return (["sharp", "rounded", "full"] as const).map((shape) => (
+    <Card key={shape} shape={shape} interactive className="w-40">
+      <CardHeader>
+        <CardTitle className="capitalize">{shape}</CardTitle>
+        <CardDescription>Hover or press.</CardDescription>
+      </CardHeader>
+    </Card>
+  ))
+}
+```
+
+## API reference
+
+### Card
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| interactive | boolean | false | Lifts on hover and sinks when pressed. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### CardHeader, CardTitle, CardDescription, CardContent, CardFooter
+
+Plain parts with spacing. Use the ones you need.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+
+
+### CardLink
+
+Takes the props of a link.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| href | string | required | Where the whole card leads. |
+
+## Keyboard
+
+- Tab: Reaches the link or the buttons inside. The card itself is not a stop.
+- Enter: Follows a focused CardLink.
+
+## Accessibility
+
+- A clickable card has one real link inside, so it is announced once and opens in a new tab like any link.
+- The focus ring is drawn around the whole card.
+- CardTitle is a heading. It is an h3 by default.
+
+## Motion
+
+- A clickable card rises a little and gains a shadow on hover.
+- It sinks slightly while pressed and springs back.
+
+## Notes for AI
+
+- Use interactive only when the whole card leads somewhere, and put one CardLink inside.
+- Don't put other links or buttons in a card that has a CardLink.
