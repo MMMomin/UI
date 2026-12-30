@@ -12,6 +12,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
 } from "@/components/ui/dropdown-menu"
 
 type Point = { x: number; y: number }
@@ -108,4 +109,5 @@ export {
   DropdownMenuRadioGroup as ContextMenuRadioGroup,
   DropdownMenuRadioItem as ContextMenuRadioItem,
   DropdownMenuSeparator as ContextMenuSeparator,
+  DropdownMenuSub as ContextMenuSub,
 }

@@ -75,7 +75,7 @@ export function Toggle({
       onPointerUp={(e) => { onPointerUp?.(e); press.to(0) }}
       onPointerLeave={(e) => { onPointerLeave?.(e); press.to(0) }}
       className={cn(
-        "relative inline-grid shrink-0 cursor-pointer touch-manipulation place-items-center font-medium text-muted-foreground outline-none transition-colors select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-pressed:text-primary",
+        "relative inline-grid shrink-0 cursor-pointer touch-manipulation place-items-center font-medium text-muted-foreground outline-none transition-colors select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-pressed:text-[color-mix(in_oklab,var(--primary)_75%,var(--foreground))]",
         variant === "outline" && "border border-input aria-pressed:border-primary/40",
         sizes[size],
         corner,

@@ -7,7 +7,7 @@
       "name": "feel",
       "type": "registry:lib",
       "title": "Feel",
-      "description": "Shared spring engine with the bouncy, soft and crisp presets, and the provider that sets one for the whole app.",
+      "description": "Shared spring engine with the bouncy and crisp presets, and the provider that sets one for the whole app.",
       "files": [
         {
           "path": "registry/feel.ts",
@@ -40,7 +40,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Button that squashes on press and springs back.",
+      "description": "Starts an action, with loading, success and error states built in.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -57,7 +57,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Toggle whose thumb stretches as it travels.",
+      "description": "Turns a setting on or off right away.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -75,7 +75,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Tabs with a pill that stretches toward its target, then catches up.",
+      "description": "Switches between views in the same place.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -91,7 +91,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Modal that grows out of the button that opened it.",
+      "description": "Asks for a decision or a few details above the page.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -108,7 +108,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Notifications that stack on springs and can be flicked away.",
+      "description": "Shows short notifications that can be undone or dismissed.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -159,7 +159,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Text fields with a springy focus ring, and a Field for label, hint and error.",
+      "description": "Text fields with a label, a hint and an error message.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -177,7 +177,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "Fills from the center and draws its check mark.",
+      "description": "Turns options on or off, with a mixed state for groups.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -194,7 +194,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "One or two thumbs that stretch, with a value bubble that sways.",
+      "description": "Picks a value or a range by dragging.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -211,7 +211,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "A short hint that springs out of its trigger.",
+      "description": "Explains a control in a few words on hover or focus.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -229,7 +229,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Sections that open and close on a spring.",
+      "description": "Stacks sections that open and close.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -245,7 +245,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
-      "description": "A menu whose highlight stretches from item to item.",
+      "description": "Opens a menu of actions from a button.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -280,7 +280,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date picker",
-      "description": "A field that opens a calendar, for one day or a range.",
+      "description": "Picks a day or a range from a calendar.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -312,7 +312,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio group",
-      "description": "Pick one of a few. The dot springs in.",
+      "description": "Picks exactly one option from a short list.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -329,7 +329,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "A list of options with a highlight that stretches between them.",
+      "description": "Picks one option from a list, with groups and keyboard search.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -347,7 +347,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number input",
-      "description": "Plus and minus buttons around a number that rolls as it changes.",
+      "description": "A number field with step buttons, limits and units.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -364,7 +364,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle group",
-      "description": "Buttons that stay pressed, alone or in a set.",
+      "description": "Buttons that stay on, used alone or as a set.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -380,7 +380,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A framed block. Clickable cards lift toward you.",
+      "description": "Groups related content and actions in a frame.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -396,7 +396,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A picture of a person, with initials when there is none.",
+      "description": "Shows a person's picture, or their initials when there is none.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -412,7 +412,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "A small label that pops when its number changes.",
+      "description": "Marks a status, a category or a count.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -428,7 +428,7 @@
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
-      "description": "Shows where a page sits. Long paths fold up and slide open.",
+      "description": "Shows where a page sits, and folds long paths.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -444,7 +444,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Page numbers with a highlight that stretches to the page you pick.",
+      "description": "Moves through pages of results.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -460,7 +460,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "A message that opens and closes on a spring.",
+      "description": "Shows an important message that stays on the page.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -476,7 +476,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "A bar or ring that springs to each new value.",
+      "description": "Shows how much of a task is done, as a bar or a ring.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -492,7 +492,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "Grey shapes that hold a place, then let the content spring in.",
+      "description": "Holds the layout in place while content loads.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -508,7 +508,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "A small panel that springs out of a button.",
+      "description": "Opens a small panel next to a button.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -542,7 +542,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Rows glide to their new places when the order changes.",
+      "description": "Shows rows of data, with sorting and selection.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -558,7 +558,7 @@
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
-      "description": "Search for anything and run it from the keyboard.",
+      "description": "Finds pages and runs actions from the keyboard.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -576,7 +576,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
-      "description": "A select you can type in, for one choice or several.",
+      "description": "A searchable select for one choice or many.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -596,7 +596,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context menu",
-      "description": "A right-click menu that springs out from the pointer.",
+      "description": "Opens a menu of actions with a right-click.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/dropdown-menu"
@@ -612,7 +612,7 @@
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
-      "description": "Drag it, flick it, and it springs to the nearest slide.",
+      "description": "Browses a row of slides by dragging, arrows or keys.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -628,7 +628,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Shows where you are in a process.",
+      "description": "Shows progress through a process with several steps.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -645,7 +645,7 @@
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File upload",
-      "description": "A drop area that swells to catch files, with progress for each.",
+      "description": "Takes files by drag and drop, with progress and errors.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -664,7 +664,7 @@
       "name": "input-otp",
       "type": "registry:ui",
       "title": "Input OTP",
-      "description": "Boxes for a one-time code.",
+      "description": "A one-time code field that handles pasting and errors.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -681,7 +681,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A sheet from the bottom that can be dragged away.",
+      "description": "Opens a panel from the edge of the screen.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/dialog"
@@ -697,7 +697,7 @@
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover card",
-      "description": "A preview that springs out of a link.",
+      "description": "Previews a link before it is opened.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -715,7 +715,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
-      "description": "One part of the page that springs open and shut.",
+      "description": "Shows or hides one part of the page.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel",
@@ -732,7 +732,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button group",
-      "description": "Buttons joined into one.",
+      "description": "Joins related buttons into a single control.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/button"
@@ -748,7 +748,7 @@
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",
-      "description": "What to show when there is nothing yet.",
+      "description": "Explains an empty screen and offers a next step.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -764,7 +764,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "Shows a shortcut. The keys sink with the real ones.",
+      "description": "Shows a keyboard shortcut for the user's system.",
       "registryDependencies": [
         "utils",
         "MMMomin/ui/feel"
@@ -780,7 +780,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "A ring or three bouncing dots.",
+      "description": "Shows that something is loading.",
       "registryDependencies": [
         "utils"
       ],
@@ -795,13 +795,924 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "A thin line, with or without a word in it.",
+      "description": "Divides content, with an optional label.",
       "registryDependencies": [
         "utils"
       ],
       "files": [
         {
           "path": "registry/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "type": "registry:lib",
+      "title": "Copy",
+      "description": "Copies text and says whether it worked.",
+      "files": [
+        {
+          "path": "registry/copy.ts",
+          "type": "registry:lib",
+          "target": "@lib/copy.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:lib",
+      "title": "Theme",
+      "description": "Light, dark or system, remembered for the next visit.",
+      "files": [
+        {
+          "path": "registry/theme.ts",
+          "type": "registry:lib",
+          "target": "@lib/theme.ts"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy button",
+      "description": "Copies text and confirms the result in place.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/copy",
+        "MMMomin/ui/button"
+      ],
+      "files": [
+        {
+          "path": "registry/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hold-button",
+      "type": "registry:ui",
+      "title": "Hold button",
+      "description": "Asks for a long press before it runs an important action.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/hold-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Collects a score, or shows an average.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/rating.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag input",
+      "description": "Turns typed text into a list of tags.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "title": "Inline edit",
+      "description": "Edits a piece of text right where it is shown.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/inline-edit.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color picker",
+      "description": "Picks a color by dragging, by code or from presets.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time picker",
+      "description": "Picks a time from lists of hours and minutes.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field",
+        "MMMomin/ui/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature pad",
+      "description": "Captures a handwritten signature.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/field"
+      ],
+      "files": [
+        {
+          "path": "registry/signature-pad.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:ui",
+      "title": "Tree view",
+      "description": "Browses nested folders and files.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/collapsible"
+      ],
+      "files": [
+        {
+          "path": "registry/tree-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable list",
+      "description": "Reorders a list by dragging or with the keyboard.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe actions",
+      "description": "Reveals actions behind a row when it is swiped.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/swipe-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Splits the page into panels that can be resized.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/resizable.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Lists events in the order they happened.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "Shows code with highlighting, line numbers and copying.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon",
+        "MMMomin/ui/button",
+        "MMMomin/ui/copy",
+        "MMMomin/ui/copy-button",
+        "MMMomin/ui/tabs"
+      ],
+      "files": [
+        {
+          "path": "registry/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-number",
+      "type": "registry:ui",
+      "title": "Animated number",
+      "description": "Rolls digits to each new value.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/animated-number.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "image-compare",
+      "type": "registry:ui",
+      "title": "Image compare",
+      "description": "Compares two pictures with a movable divider.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/image-compare.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reactions",
+      "type": "registry:ui",
+      "title": "Reactions",
+      "description": "Lets people respond with an emoji, with counts.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/animated-number",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/slot",
+        "MMMomin/ui/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/reactions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expandable-text",
+      "type": "registry:ui",
+      "title": "Expandable text",
+      "description": "Shortens long text, with a button to read the rest.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/expandable-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme-switcher",
+      "type": "registry:ui",
+      "title": "Theme switcher",
+      "description": "Switches between light, dark and the device setting.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/theme",
+        "MMMomin/ui/status-icon",
+        "MMMomin/ui/button",
+        "MMMomin/ui/tabs"
+      ],
+      "files": [
+        {
+          "path": "registry/theme-switcher.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-effect",
+      "type": "registry:ui",
+      "title": "Text effect",
+      "description": "Brings a headline in letter by letter.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/text-effect.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme-blue",
+      "type": "registry:theme",
+      "title": "Tech blue theme",
+      "description": "Tech blue colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#111a33",
+          "card": "#ffffff",
+          "card-foreground": "#111a33",
+          "popover": "#ffffff",
+          "popover-foreground": "#111a33",
+          "primary": "#2443e0",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e9edf6",
+          "secondary-foreground": "#111a33",
+          "muted": "#e9edf6",
+          "muted-foreground": "#55607d",
+          "accent": "#e9edf6",
+          "accent-foreground": "#111a33",
+          "destructive": "#b3261e",
+          "border": "#d9dfec",
+          "input": "#c3ccdf",
+          "ring": "#2443e0"
+        },
+        "dark": {
+          "background": "#161d33",
+          "foreground": "#eaeefa",
+          "card": "#161d33",
+          "card-foreground": "#eaeefa",
+          "popover": "#161d33",
+          "popover-foreground": "#eaeefa",
+          "primary": "#7f98ff",
+          "primary-foreground": "#0a1130",
+          "secondary": "#263050",
+          "secondary-foreground": "#eaeefa",
+          "muted": "#263050",
+          "muted-foreground": "#a3aecb",
+          "accent": "#263050",
+          "accent-foreground": "#eaeefa",
+          "destructive": "#c93a31",
+          "border": "#2c3759",
+          "input": "#465377",
+          "ring": "#7f98ff"
+        }
+      }
+    },
+    {
+      "name": "theme-navy",
+      "type": "registry:theme",
+      "title": "Finance navy theme",
+      "description": "Finance navy colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#101b2b",
+          "card": "#ffffff",
+          "card-foreground": "#101b2b",
+          "popover": "#ffffff",
+          "popover-foreground": "#101b2b",
+          "primary": "#1b365d",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e8edf4",
+          "secondary-foreground": "#101b2b",
+          "muted": "#e8edf4",
+          "muted-foreground": "#546174",
+          "accent": "#e8edf4",
+          "accent-foreground": "#101b2b",
+          "destructive": "#b3261e",
+          "border": "#d8dee7",
+          "input": "#c1cbda",
+          "ring": "#1b365d"
+        },
+        "dark": {
+          "background": "#151e2c",
+          "foreground": "#e9edf4",
+          "card": "#151e2c",
+          "card-foreground": "#e9edf4",
+          "popover": "#151e2c",
+          "popover-foreground": "#e9edf4",
+          "primary": "#7f9ac1",
+          "primary-foreground": "#081425",
+          "secondary": "#2a3648",
+          "secondary-foreground": "#e9edf4",
+          "muted": "#2a3648",
+          "muted-foreground": "#a5b2c5",
+          "accent": "#2a3648",
+          "accent-foreground": "#e9edf4",
+          "destructive": "#c93a31",
+          "border": "#303d4f",
+          "input": "#47566c",
+          "ring": "#7f9ac1"
+        }
+      }
+    },
+    {
+      "name": "theme-violet",
+      "type": "registry:theme",
+      "title": "AI violet theme",
+      "description": "AI violet colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#1b162e",
+          "card": "#ffffff",
+          "card-foreground": "#1b162e",
+          "popover": "#ffffff",
+          "popover-foreground": "#1b162e",
+          "primary": "#6d3fd4",
+          "primary-foreground": "#ffffff",
+          "secondary": "#ecebf6",
+          "secondary-foreground": "#1b162e",
+          "muted": "#ecebf6",
+          "muted-foreground": "#605c78",
+          "accent": "#ecebf6",
+          "accent-foreground": "#1b162e",
+          "destructive": "#b3261e",
+          "border": "#dedce9",
+          "input": "#cac8dd",
+          "ring": "#6d3fd4"
+        },
+        "dark": {
+          "background": "#1e1b2f",
+          "foreground": "#ecebf6",
+          "card": "#1e1b2f",
+          "card-foreground": "#ecebf6",
+          "popover": "#1e1b2f",
+          "popover-foreground": "#ecebf6",
+          "primary": "#9f86fc",
+          "primary-foreground": "#140f28",
+          "secondary": "#35314c",
+          "secondary-foreground": "#ecebf6",
+          "muted": "#35314c",
+          "muted-foreground": "#b1adca",
+          "accent": "#35314c",
+          "accent-foreground": "#ecebf6",
+          "destructive": "#c93a31",
+          "border": "#3c3753",
+          "input": "#555071",
+          "ring": "#9f86fc"
+        }
+      }
+    },
+    {
+      "name": "theme-teal",
+      "type": "registry:theme",
+      "title": "Health teal theme",
+      "description": "Health teal colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#00201f",
+          "card": "#ffffff",
+          "card-foreground": "#00201f",
+          "popover": "#ffffff",
+          "popover-foreground": "#00201f",
+          "primary": "#0b7a75",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e4f0ee",
+          "secondary-foreground": "#00201f",
+          "muted": "#e4f0ee",
+          "muted-foreground": "#466865",
+          "accent": "#e4f0ee",
+          "accent-foreground": "#00201f",
+          "destructive": "#b3261e",
+          "border": "#d3e2e0",
+          "input": "#b8d0ce",
+          "ring": "#0b7a75"
+        },
+        "dark": {
+          "background": "#16201f",
+          "foreground": "#e9eeed",
+          "card": "#16201f",
+          "card-foreground": "#e9eeed",
+          "popover": "#16201f",
+          "popover-foreground": "#e9eeed",
+          "primary": "#5da7a2",
+          "primary-foreground": "#001917",
+          "secondary": "#2c3837",
+          "secondary-foreground": "#e9eeed",
+          "muted": "#2c3837",
+          "muted-foreground": "#a7b4b3",
+          "accent": "#2c3837",
+          "accent-foreground": "#e9eeed",
+          "destructive": "#c93a31",
+          "border": "#323f3e",
+          "input": "#495958",
+          "ring": "#5da7a2"
+        }
+      }
+    },
+    {
+      "name": "theme-green",
+      "type": "registry:theme",
+      "title": "Nature green theme",
+      "description": "Nature green colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#0a200e",
+          "card": "#ffffff",
+          "card-foreground": "#0a200e",
+          "popover": "#ffffff",
+          "popover-foreground": "#0a200e",
+          "primary": "#1a7f37",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e7f0e8",
+          "secondary-foreground": "#0a200e",
+          "muted": "#e7f0e8",
+          "muted-foreground": "#4f6852",
+          "accent": "#e7f0e8",
+          "accent-foreground": "#0a200e",
+          "destructive": "#b3261e",
+          "border": "#d6e1d7",
+          "input": "#bed0c0",
+          "ring": "#1a7f37"
+        },
+        "dark": {
+          "background": "#1a201a",
+          "foreground": "#ebeeeb",
+          "card": "#1a201a",
+          "card-foreground": "#ebeeeb",
+          "popover": "#1a201a",
+          "popover-foreground": "#ebeeeb",
+          "primary": "#61ac6d",
+          "primary-foreground": "#021a06",
+          "secondary": "#303831",
+          "secondary-foreground": "#ebeeeb",
+          "muted": "#303831",
+          "muted-foreground": "#abb4ac",
+          "accent": "#303831",
+          "accent-foreground": "#ebeeeb",
+          "destructive": "#c93a31",
+          "border": "#363e37",
+          "input": "#4e584f",
+          "ring": "#61ac6d"
+        }
+      }
+    },
+    {
+      "name": "theme-orange",
+      "type": "registry:theme",
+      "title": "Food orange theme",
+      "description": "Food orange colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#2c120a",
+          "card": "#ffffff",
+          "card-foreground": "#2c120a",
+          "popover": "#ffffff",
+          "popover-foreground": "#2c120a",
+          "primary": "#d04500",
+          "primary-foreground": "#ffffff",
+          "secondary": "#f6eae6",
+          "secondary-foreground": "#2c120a",
+          "muted": "#f6eae6",
+          "muted-foreground": "#77584e",
+          "accent": "#f6eae6",
+          "accent-foreground": "#2c120a",
+          "destructive": "#b3261e",
+          "border": "#e9dad5",
+          "input": "#ddc4bc",
+          "ring": "#d04500"
+        },
+        "dark": {
+          "background": "#241c19",
+          "foreground": "#f0ecea",
+          "card": "#241c19",
+          "card-foreground": "#f0ecea",
+          "popover": "#241c19",
+          "popover-foreground": "#f0ecea",
+          "primary": "#ee774e",
+          "primary-foreground": "#260a03",
+          "secondary": "#3d332f",
+          "secondary-foreground": "#f0ecea",
+          "muted": "#3d332f",
+          "muted-foreground": "#baaeaa",
+          "accent": "#3d332f",
+          "accent-foreground": "#f0ecea",
+          "destructive": "#c93a31",
+          "border": "#443935",
+          "input": "#5f524d",
+          "ring": "#ee774e"
+        }
+      }
+    },
+    {
+      "name": "theme-red",
+      "type": "registry:theme",
+      "title": "Shop red theme",
+      "description": "Shop red colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#2c1110",
+          "card": "#ffffff",
+          "card-foreground": "#2c1110",
+          "popover": "#ffffff",
+          "popover-foreground": "#2c1110",
+          "primary": "#d0142c",
+          "primary-foreground": "#ffffff",
+          "secondary": "#f6e9e8",
+          "secondary-foreground": "#2c1110",
+          "muted": "#f6e9e8",
+          "muted-foreground": "#785754",
+          "accent": "#f6e9e8",
+          "accent-foreground": "#2c1110",
+          "destructive": "#b3261e",
+          "border": "#eadad8",
+          "input": "#dec3c1",
+          "ring": "#d0142c"
+        },
+        "dark": {
+          "background": "#241c1b",
+          "foreground": "#f0eceb",
+          "card": "#241c1b",
+          "card-foreground": "#f0eceb",
+          "popover": "#241c1b",
+          "popover-foreground": "#f0eceb",
+          "primary": "#fd6967",
+          "primary-foreground": "#260908",
+          "secondary": "#3e3231",
+          "secondary-foreground": "#f0eceb",
+          "muted": "#3e3231",
+          "muted-foreground": "#baaead",
+          "accent": "#3e3231",
+          "accent-foreground": "#f0eceb",
+          "destructive": "#c93a31",
+          "border": "#443938",
+          "input": "#605150",
+          "ring": "#fd6967"
+        }
+      }
+    },
+    {
+      "name": "theme-pink",
+      "type": "registry:theme",
+      "title": "Beauty pink theme",
+      "description": "Beauty pink colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#2b111a",
+          "card": "#ffffff",
+          "card-foreground": "#2b111a",
+          "popover": "#ffffff",
+          "popover-foreground": "#2b111a",
+          "primary": "#d42a78",
+          "primary-foreground": "#ffffff",
+          "secondary": "#f5e9ec",
+          "secondary-foreground": "#2b111a",
+          "muted": "#f5e9ec",
+          "muted-foreground": "#765660",
+          "accent": "#f5e9ec",
+          "accent-foreground": "#2b111a",
+          "destructive": "#b3261e",
+          "border": "#e9d9de",
+          "input": "#dcc3ca",
+          "ring": "#d42a78"
+        },
+        "dark": {
+          "background": "#251b1e",
+          "foreground": "#f0ebed",
+          "card": "#251b1e",
+          "card-foreground": "#f0ebed",
+          "popover": "#251b1e",
+          "popover-foreground": "#f0ebed",
+          "primary": "#f4689d",
+          "primary-foreground": "#250813",
+          "secondary": "#3e3135",
+          "secondary-foreground": "#f0ebed",
+          "muted": "#3e3135",
+          "muted-foreground": "#bbadb1",
+          "accent": "#3e3135",
+          "accent-foreground": "#f0ebed",
+          "destructive": "#c93a31",
+          "border": "#45383b",
+          "input": "#615055",
+          "ring": "#f4689d"
+        }
+      }
+    },
+    {
+      "name": "theme-black",
+      "type": "registry:theme",
+      "title": "Fashion black theme",
+      "description": "Fashion black colors for light and dark.",
+      "cssVars": {
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#1a1a1c",
+          "card": "#ffffff",
+          "card-foreground": "#1a1a1c",
+          "popover": "#ffffff",
+          "popover-foreground": "#1a1a1c",
+          "primary": "#18181b",
+          "primary-foreground": "#ffffff",
+          "secondary": "#ededed",
+          "secondary-foreground": "#1a1a1c",
+          "muted": "#ededed",
+          "muted-foreground": "#606062",
+          "accent": "#ededed",
+          "accent-foreground": "#1a1a1c",
+          "destructive": "#b3261e",
+          "border": "#dededf",
+          "input": "#cacacb",
+          "ring": "#18181b"
+        },
+        "dark": {
+          "background": "#1e1e1f",
+          "foreground": "#ededed",
+          "card": "#1e1e1f",
+          "card-foreground": "#ededed",
+          "popover": "#1e1e1f",
+          "popover-foreground": "#ededed",
+          "primary": "#e7e7eb",
+          "primary-foreground": "#141415",
+          "secondary": "#353537",
+          "secondary-foreground": "#ededed",
+          "muted": "#353537",
+          "muted-foreground": "#b1b1b2",
+          "accent": "#353537",
+          "accent-foreground": "#ededed",
+          "destructive": "#c93a31",
+          "border": "#3c3c3d",
+          "input": "#555557",
+          "ring": "#e7e7eb"
+        }
+      }
+    },
+    {
+      "name": "nav",
+      "type": "registry:lib",
+      "title": "Nav",
+      "description": "A highlight that glides between links, and bars that hide while scrolling.",
+      "registryDependencies": [
+        "MMMomin/ui/feel"
+      ],
+      "files": [
+        {
+          "path": "registry/nav.ts",
+          "type": "registry:lib",
+          "target": "@lib/nav.ts"
+        }
+      ]
+    },
+    {
+      "name": "navbar",
+      "type": "registry:ui",
+      "title": "Navbar",
+      "description": "The bar at the top of a site, with links, menus and actions.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/nav",
+        "MMMomin/ui/popup",
+        "MMMomin/ui/collapsible"
+      ],
+      "files": [
+        {
+          "path": "registry/navbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "Navigation at the side of an app. It folds to icons, and becomes a sheet on phones.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/nav",
+        "MMMomin/ui/button",
+        "MMMomin/ui/collapsible",
+        "MMMomin/ui/dialog",
+        "MMMomin/ui/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bottom-nav",
+      "type": "registry:ui",
+      "title": "Bottom nav",
+      "description": "The main places of a phone app, at the bottom of the screen.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/nav"
+      ],
+      "files": [
+        {
+          "path": "registry/bottom-nav.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "action-sheet",
+      "type": "registry:ui",
+      "title": "Action sheet",
+      "description": "A list of actions from the bottom of the screen.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/action-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pull-to-refresh",
+      "type": "registry:ui",
+      "title": "Pull to refresh",
+      "description": "Pulls a list down from the top to load what is new.",
+      "registryDependencies": [
+        "utils",
+        "MMMomin/ui/feel",
+        "MMMomin/ui/status-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/pull-to-refresh.tsx",
           "type": "registry:ui"
         }
       ]

@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useFeel, useShape, useSpring, type ShapeName } from "@/lib/feel"
 import { useField } from "@/lib/field"
-import { Progress } from "@/components/ui/progress"
+import { Progress, ProgressCircle } from "@/components/ui/progress"
 import { StatusIcon } from "@/components/ui/status-icon"
 
 type Item = {
@@ -42,6 +42,8 @@ export type FileUploadProps = {
   upload?: (file: File, options: { onProgress: (part: number) => void; signal: AbortSignal }) => Promise<unknown>
   /** The rules, in a few words. For example "PNG or PDF, up to 5 MB". */
   hint?: React.ReactNode
+  /** Rows with a name, or a grid of square previews for pictures. */
+  layout?: "list" | "grid"
   /** Sent with a form under this name. */
   name?: string
   disabled?: boolean
@@ -70,6 +72,7 @@ export function FileUpload({
   onFilesChange,
   upload,
   hint,
+  layout = "list",
   name,
   disabled,
   shape,
@@ -221,14 +224,30 @@ export function FileUpload({
       <div id={`${own}-problems`} role="alert" className="text-[13px] font-medium text-red-700 dark:text-red-400">
         {problems.map((problem) => <p key={problem} className="pt-1.5">{problem}</p>)}
       </div>
-      <ul>
-        {items.map((item) => (
-          <Row key={item.id} item={item} corner={round.card} words={words} onRemove={() => remove(item.id)} onRetry={() => void send(item)} onGone={() => setItems((all) => all.filter((one) => one.id !== item.id))} />
-        ))}
+      <ul className={cn(layout === "grid" && "flex flex-wrap gap-2", layout === "grid" && items.length > 0 && "pt-3")}>
+        {items.map((item) => {
+          const View = layout === "grid" ? Tile : Row
+          return <View key={item.id} item={item} corner={round.card} words={words} onRemove={() => remove(item.id)} onRetry={() => void send(item)} onGone={() => setItems((all) => all.filter((one) => one.id !== item.id))} />
+        })}
       </ul>
     </div>
   )
 }
+
+/** A preview for picture files. */
+function usePicture(file: File) {
+  const [picture, setPicture] = React.useState<string>()
+  React.useEffect(() => {
+    if (!/^image\/(png|jpeg|gif|webp|avif)$/.test(file.type)) return
+    const reader = new FileReader()
+    reader.onload = () => setPicture(String(reader.result))
+    reader.readAsDataURL(file)
+    return () => reader.abort()
+  }, [file])
+  return picture
+}
+
+const ending = (name: string) => (name.includes(".") ? name.split(".").pop()?.slice(0, 4) : "File")
 
 type RowProps = { item: Item; corner: string; words: typeof english; onRemove: () => void; onRetry: () => void; onGone: () => void }
 
@@ -254,14 +273,7 @@ function Row({ item, corner, words, onRemove, onRetry, onGone }: RowProps) {
     room.to(leaving ? 0 : 1, leaving ? 1.8 : 1)
   }, [leaving, room])
 
-  const [picture, setPicture] = React.useState<string>()
-  React.useEffect(() => {
-    if (!/^image\/(png|jpeg|gif|webp|avif)$/.test(file.type)) return
-    const reader = new FileReader()
-    reader.onload = () => setPicture(String(reader.result))
-    reader.readAsDataURL(file)
-    return () => reader.abort()
-  }, [file])
+  const picture = usePicture(file)
 
   return (
     <li ref={outer} inert={leaving} style={{ height: 0, opacity: 0 }} className="overflow-hidden">
@@ -271,7 +283,7 @@ function Row({ item, corner, words, onRemove, onRetry, onGone }: RowProps) {
             <img src={picture} alt="" className="size-10 shrink-0 rounded-md object-cover" />
           ) : (
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-[10px] font-bold text-muted-foreground uppercase">
-              {file.name.includes(".") ? file.name.split(".").pop()?.slice(0, 4) : "File"}
+              {ending(file.name)}
             </span>
           )}
           <div className="grid min-w-0 flex-1 gap-1">
@@ -293,6 +305,53 @@ function Row({ item, corner, words, onRemove, onRetry, onGone }: RowProps) {
           </button>
         </div>
       </div>
+    </li>
+  )
+}
+
+function Tile({ item, corner, words, onRemove, onRetry, onGone }: RowProps) {
+  const { file, state, part } = item
+  const el = React.useRef<HTMLLIElement>(null)
+  const leaving = state === "leaving"
+  const gone = React.useRef(onGone)
+  React.useEffect(() => {
+    gone.current = onGone
+  })
+  // Pops in, and shrinks away before the others close the gap.
+  const pop = useSpring(0.4, (v, velocity) => {
+    if (!el.current) return
+    el.current.style.scale = `${Math.max(0, v)}`
+    if (velocity === 0 && v === 0 && el.current.dataset.leaving) gone.current()
+  })
+  React.useLayoutEffect(() => {
+    if (leaving && el.current) el.current.dataset.leaving = "true"
+    pop.to(leaving ? 0 : 1, leaving ? 2.4 : 1)
+  }, [leaving, pop])
+  const picture = usePicture(file)
+
+  return (
+    <li ref={el} inert={leaving} style={{ scale: 0.4 }} className={cn("group relative size-24 border border-border bg-muted", corner)}>
+      <div className={cn("grid size-full place-items-center overflow-hidden", corner)}>
+        {picture ? <img src={picture} alt={file.name} className="size-full object-cover" /> : <span className="grid max-w-full justify-items-center gap-1 p-2 text-xs"><b className="text-muted-foreground uppercase">{ending(file.name)}</b><span className="max-w-full truncate">{file.name}</span></span>}
+        {(state === "sending" || state === "failed") && (
+          <div className="absolute inset-0 grid place-items-center rounded-[inherit] bg-background/75">
+            {state === "sending" ? (
+              <ProgressCircle size={36} thickness={4} value={part === null ? null : part * 100} aria-label={file.name} />
+            ) : (
+              <button type="button" onClick={onRetry} className="cursor-pointer rounded-md bg-background px-2 py-1 text-xs font-semibold text-red-700 shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:text-red-400">{words.retry}</button>
+            )}
+          </div>
+        )}
+      </div>
+      <span role="status" className="sr-only">{state === "failed" ? `${file.name}: ${words.failed}` : state === "sent" ? `${file.name}: ${words.sent}` : ""}</span>
+      <button
+        type="button"
+        aria-label={words.remove(file.name)}
+        onClick={onRemove}
+        className="absolute -top-2 -right-2 grid size-6 cursor-pointer place-items-center rounded-full border border-border bg-background text-muted-foreground shadow-sm outline-none before:absolute before:-inset-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
     </li>
   )
 }

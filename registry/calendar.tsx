@@ -60,7 +60,8 @@ export function Calendar(props: CalendarProps) {
   const inside = (d: Date) => (min && d < day(min) ? day(min) : max && d > day(max) ? day(max) : d)
   const [cursor, setCursor] = React.useState(() => inside(day(from ?? new Date())))
   const [direction, setDirection] = React.useState(0)
-  const [months, setMonths] = React.useState(false)
+  // The heading zooms out: from days to months, and from months to years.
+  const [view, setView] = React.useState<"days" | "months" | "years">("days")
   const [hover, setHover] = React.useState<Date | null>(null)
 
   // When the value is changed from outside, show its month.
@@ -75,9 +76,11 @@ export function Calendar(props: CalendarProps) {
   }
 
   const off = (d: Date) => (!!min && d < day(min)) || (!!max && d > day(max)) || !!isDisabled?.(d)
-  // One step is a month in the day view and a year in the month view.
+  const decade = Math.floor(cursor.getFullYear() / 12) * 12
+  // One step is a month, a year, or a page of twelve years.
   const canGo = (n: number) => {
-    if (months) {
+    if (view === "years") return n < 0 ? !min || decade - 1 >= min.getFullYear() : !max || decade + 12 <= max.getFullYear()
+    if (view === "months") {
       const year = cursor.getFullYear() + n
       return n < 0 ? !min || year >= min.getFullYear() : !max || year <= max.getFullYear()
     }
@@ -150,28 +153,56 @@ export function Calendar(props: CalendarProps) {
     "grid size-8 cursor-pointer place-items-center text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30",
     round.small
   )
-  const jump = months ? 12 : 1
+  const jump = { days: 1, months: 12, years: 144 }[view]
+  const page = { days: "month", months: "year", years: "years" }[view]
+  const title = {
+    days: text({ month: "long", year: "numeric" }, cursor),
+    months: text({ year: "numeric" }, cursor),
+    years: `${decade} – ${decade + 11}`,
+  }[view]
+  const cell = (chosen: boolean) =>
+    cn(
+      "cursor-pointer tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30",
+      chosen ? "bg-primary font-semibold text-primary-foreground" : "hover:bg-muted",
+      round.small
+    )
 
   return (
     <div ref={root} className={cn("w-[252px] text-sm select-none", className)}>
       <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label={months ? "Previous year" : "Previous month"} disabled={!canGo(-1)} onClick={() => go(inside(addMonths(cursor, -jump)))} className={arrow}>
+        <button type="button" aria-label={`Previous ${page}`} disabled={!canGo(-1)} onClick={() => go(inside(addMonths(cursor, -jump)))} className={arrow}>
           <Chevron back />
         </button>
         <button
           type="button"
-          aria-expanded={months}
-          onClick={() => setMonths(!months)}
-          className={cn("cursor-pointer px-2.5 py-1 font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", round.small)}
+          aria-expanded={view !== "days"}
+          onClick={() => setView(view === "days" ? "months" : view === "months" ? "years" : "days")}
+          className={cn("flex cursor-pointer items-center gap-1 px-2.5 py-1 font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", round.small)}
         >
-          <span aria-live="polite">{months ? text({ year: "numeric" }, cursor) : text({ month: "long", year: "numeric" }, cursor)}</span>
+          <span aria-live="polite">{title}</span>
+          <svg viewBox="0 0 16 16" className={cn("size-3.5 text-muted-foreground transition-transform", view === "years" && "rotate-180")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
         </button>
-        <button type="button" aria-label={months ? "Next year" : "Next month"} disabled={!canGo(1)} onClick={() => go(inside(addMonths(cursor, jump)))} className={arrow}>
+        <button type="button" aria-label={`Next ${page}`} disabled={!canGo(1)} onClick={() => go(inside(addMonths(cursor, jump)))} className={arrow}>
           <Chevron />
         </button>
       </div>
 
-      {months ? (
+      {view === "years" ? (
+        <Slide key={`years-${decade}`} direction={direction} className="grid h-60 grid-cols-3 gap-1">
+          {Array.from({ length: 12 }, (_, i) => {
+            const target = addMonths(cursor, (decade + i - year) * 12)
+            const closed = (!!min && decade + i < min.getFullYear()) || (!!max && decade + i > max.getFullYear())
+            const chosen = from?.getFullYear() === decade + i
+            return (
+              <button key={i} type="button" disabled={closed} aria-pressed={chosen} onClick={() => { go(inside(target)); setView("months") }} className={cell(chosen)}>
+                {decade + i}
+              </button>
+            )
+          })}
+        </Slide>
+      ) : view === "months" ? (
         <Slide key={`months-${year}`} direction={direction} className="grid h-60 grid-cols-3 gap-1">
           {Array.from({ length: 12 }, (_, m) => {
             const target = addMonths(cursor, m - cursor.getMonth())
@@ -183,12 +214,8 @@ export function Calendar(props: CalendarProps) {
                 type="button"
                 disabled={closed}
                 aria-pressed={chosen}
-                onClick={() => { go(target); setMonths(false) }}
-                className={cn(
-                  "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30",
-                  chosen ? "bg-primary font-semibold text-primary-foreground" : "hover:bg-muted",
-                  round.small
-                )}
+                onClick={() => { go(inside(target)); setView("days") }}
+                className={cell(chosen)}
               >
                 {text({ month: "short" }, target)}
               </button>

@@ -7,13 +7,17 @@ import { findAnchor, useOutsidePress, usePopup, type Align, type Side } from "@/
 import { slot } from "@/lib/slot"
 import { StatusIcon } from "@/components/ui/status-icon"
 
-type Start = "menu" | "first" | "last"
+type Start = "menu" | "first" | "last" | "none"
 type MenuState = {
   id: string
   open: boolean
   setOpen: (open: boolean) => void
   start: Start
   setStart: (start: Start) => void
+  /** Closes the whole menu, also from inside a submenu. */
+  finish: () => void
+  /** Set in a submenu: goes back to the item that opened it. */
+  back?: () => void
 }
 const MenuContext = React.createContext<MenuState | null>(null)
 function useMenu() {
@@ -38,7 +42,12 @@ export function DropdownMenu({
     if (open === undefined) setInner(next)
     onOpenChange?.(next)
   }
-  return <MenuContext.Provider value={{ id, open: open ?? inner, setOpen, start, setStart }}>{children}</MenuContext.Provider>
+  const finish = () => {
+    // Hand focus back first, so a dialog opened from here returns it to the right place.
+    findAnchor(id)?.focus({ preventScroll: true })
+    setOpen(false)
+  }
+  return <MenuContext.Provider value={{ id, open: open ?? inner, setOpen, start, setStart, finish }}>{children}</MenuContext.Provider>
 }
 
 type TriggerProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & { children: React.ReactElement }
@@ -93,17 +102,28 @@ export function DropdownMenuContent({
   children,
   ...props
 }: React.ComponentProps<"div"> & { side?: Side; align?: Align; shape?: ShapeName }) {
-  const { id, open, setOpen, start } = useMenu()
+  const { id, open, setOpen, start, finish, back } = useMenu()
   const round = useShape(shape)
   const popup = React.useRef<HTMLDivElement>(null)
   const bar = React.useRef<HTMLSpanElement>(null)
   const typed = React.useRef({ text: "", at: 0 })
+  const point = React.useRef("")
   usePopup({ id, open, popupRef: popup, side, align })
-  useOutsidePress(id, open, popup, () => setOpen(false))
+  // A press outside closes the main menu, and its submenus go with it.
+  useOutsidePress(id, open && !back, popup, () => setOpen(false))
 
-  const items = () => [
-    ...(popup.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? []),
-  ]
+  // Submenus sit inside this one in the page, so leave their items out.
+  const items = () =>
+    [...(popup.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])].filter(
+      (item) => item.closest('[role="menu"]') === popup.current
+    )
+  /** The item of this menu that the focus belongs to, also while it is in a submenu. */
+  const ownItem = (el: HTMLElement) => {
+    let item: HTMLElement | null = el
+    for (let menu = el.closest<HTMLElement>('[role="menu"]'); menu && menu !== popup.current; menu = item?.closest<HTMLElement>('[role="menu"]') ?? null)
+      item = findAnchor(menu.dataset.owner ?? "")
+    return item === popup.current ? null : item
+  }
 
   // One highlight for the whole menu. Its edges are separate springs, so it stretches between items.
   const limit = React.useRef(Infinity)
@@ -137,12 +157,22 @@ export function DropdownMenuContent({
       if (box.contains(document.activeElement)) findAnchor(id)?.focus({ preventScroll: true })
       return
     }
-    const all = box.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')
+    if (start === "none") return
+    const all = items()
     const first = { menu: box, first: all[0], last: all[all.length - 1] }[start] ?? box
     first.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- items only reads the page
   }, [open, id, start])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (back) {
+      e.stopPropagation() // the menu behind this one has its own keys
+      if (e.key === "ArrowLeft" || e.key === "Escape") {
+        e.preventDefault()
+        back()
+        return
+      }
+    }
     const all = items()
     const i = all.indexOf(document.activeElement as HTMLElement)
     const next = {
@@ -160,8 +190,7 @@ export function DropdownMenuContent({
     if (e.key === "Escape" || e.key === "Tab") {
       e.stopPropagation()
       if (e.key === "Escape") e.preventDefault()
-      findAnchor(id)?.focus({ preventScroll: true })
-      setOpen(false)
+      finish()
       return
     }
     // Typing jumps to the item that starts with those letters.
@@ -178,14 +207,19 @@ export function DropdownMenuContent({
       {...props}
       ref={popup}
       id={`${id}-menu`}
+      data-owner={id}
       role="menu"
       popover="manual"
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      onFocus={(e) => highlight(e.target === e.currentTarget ? null : e.target)}
-      onPointerLeave={() => { if (open) popup.current?.focus({ preventScroll: true }) }}
+      onFocus={(e) => highlight(ownItem(e.target))}
+      onPointerMove={(e) => { point.current = `${e.clientX} ${e.clientY}` }}
+      onPointerLeave={(e) => {
+        // A submenu that closes under a resting mouse also sends this. Then the focus stays where the keys put it.
+        if (open && point.current !== `${e.clientX} ${e.clientY}`) popup.current?.focus({ preventScroll: true })
+      }}
       className={cn(
-        "inset-auto m-0 [&:not(:popover-open)]:hidden max-h-[min(22rem,calc(100dvh-1rem))] min-w-48 overflow-x-hidden overflow-y-auto border border-border bg-background p-1 text-foreground shadow-lg outline-none",
+        "inset-auto m-0 h-auto [&:not(:popover-open)]:hidden max-h-[min(22rem,calc(100dvh-1rem))] min-w-48 overflow-x-hidden overflow-y-auto border border-border bg-background p-1 text-foreground shadow-lg outline-none",
         round.card,
         className
       )}
@@ -211,10 +245,12 @@ type RowProps = Omit<React.ComponentProps<"button">, "onSelect"> & {
   icon?: React.ReactNode
   /** A key hint after the text, for example ⌘D. It doesn't set up the key itself. */
   shortcut?: string
+  /** A smaller second line. */
+  description?: React.ReactNode
 }
 
-function Row({ onSelect, keepOpen, icon, shortcut, className, children, ...props }: RowProps) {
-  const { id, setOpen } = useMenu()
+function Row({ onSelect, keepOpen, icon, shortcut, description, className, children, ...props }: RowProps) {
+  const { finish } = useMenu()
   return (
     <button
       type="button"
@@ -224,11 +260,7 @@ function Row({ onSelect, keepOpen, icon, shortcut, className, children, ...props
         if (document.activeElement !== e.currentTarget) e.currentTarget.focus({ preventScroll: true })
       }}
       onClick={() => {
-        if (!keepOpen) {
-          // Hand focus back first, so a dialog opened from here returns it to the right place.
-          findAnchor(id)?.focus({ preventScroll: true })
-          setOpen(false)
-        }
+        if (!keepOpen) finish()
         onSelect?.()
       }}
       className={cn(
@@ -237,7 +269,10 @@ function Row({ onSelect, keepOpen, icon, shortcut, className, children, ...props
       )}
     >
       {icon !== undefined && <span className="grid size-4 shrink-0 place-items-center text-muted-foreground">{icon}</span>}
-      <span className="flex-1">{children}</span>
+      <span className="flex-1">
+        {children}
+        {description && <span className="block text-xs text-muted-foreground">{description}</span>}
+      </span>
       {shortcut && <kbd className="pl-4 font-sans text-xs text-muted-foreground">{shortcut}</kbd>}
     </button>
   )
@@ -320,4 +355,92 @@ export function DropdownMenuGroup({ label, children }: { label?: string; childre
 
 export function DropdownMenuSeparator() {
   return <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+}
+
+/** An item that opens a second menu beside it. Hover, press, or use the right arrow. */
+export function DropdownMenuSub({
+  label,
+  icon,
+  disabled,
+  shape,
+  children,
+}: {
+  label: React.ReactNode
+  icon?: React.ReactNode
+  disabled?: boolean
+  shape?: ShapeName
+  /** The same items as in a menu. */
+  children: React.ReactNode
+}) {
+  const parent = useMenu()
+  const id = React.useId()
+  const [wish, setOpen] = React.useState(false)
+  const [start, setStart] = React.useState<Start>("none")
+  const open = wish && parent.open
+  const timer = React.useRef(0)
+  const wait = (run: () => void, ms: number) => {
+    clearTimeout(timer.current)
+    timer.current = window.setTimeout(run, ms)
+  }
+  React.useEffect(() => () => clearTimeout(timer.current), [])
+
+  // It doesn't come back by itself the next time the menu opens.
+  if (wish && !parent.open) setOpen(false)
+
+  // Moving on to another item closes it a moment later, so there is time to cross over at an angle.
+  React.useEffect(() => {
+    if (!open) return
+    const trigger = findAnchor(id)
+    const menu = trigger?.closest<HTMLElement>('[role="menu"]')
+    const moved = (e: FocusEvent) => {
+      const at = e.target as HTMLElement
+      if (at === trigger || document.getElementById(`${id}-menu`)?.contains(at)) clearTimeout(timer.current)
+      else wait(() => setOpen(false), 220)
+    }
+    menu?.addEventListener("focusin", moved)
+    return () => menu?.removeEventListener("focusin", moved)
+  }, [open, id])
+
+  const show = (from: Start) => {
+    clearTimeout(timer.current)
+    setStart(from)
+    setOpen(true)
+  }
+  const back = () => {
+    findAnchor(id)?.focus({ preventScroll: true })
+    setOpen(false)
+  }
+
+  return (
+    <>
+      <Row
+        role="menuitem"
+        keepOpen
+        disabled={disabled}
+        icon={icon}
+        data-anchor={id}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={`${id}-menu`}
+        onSelect={() => show("first")}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) wait(() => show("none"), 90) }}
+        onPointerLeave={() => { if (!open) clearTimeout(timer.current) }}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowRight") return
+          e.preventDefault()
+          show("first")
+        }}
+      >
+        <span className="flex items-center justify-between gap-6">
+          {label}
+          <svg viewBox="0 0 16 16" className="-mr-0.5 size-4 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 4l4 4-4 4" />
+          </svg>
+        </span>
+      </Row>
+      <MenuContext.Provider value={{ id, open, setOpen, start, setStart, finish: parent.finish, back }}>
+        <DropdownMenuContent side="right" align="start" shape={shape}>{children}</DropdownMenuContent>
+      </MenuContext.Provider>
+    </>
+  )
 }

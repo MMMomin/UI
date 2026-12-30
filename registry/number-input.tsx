@@ -23,6 +23,12 @@ export type NumberInputProps = Omit<
   max?: number
   /** How much one press changes. Its decimals set how many are kept. */
   step?: number
+  /** How it is written while nobody types, for example { style: "currency", currency: "USD" }. */
+  format?: Intl.NumberFormatOptions
+  /** Language for the format, for example "de-DE". */
+  locale?: string
+  /** Buttons on both sides, or two small ones stacked at the end. */
+  controls?: "sides" | "stacked"
   size?: keyof typeof sizes
   shape?: ShapeName
   /** Names of the two buttons, for screen readers. */
@@ -36,9 +42,13 @@ export function NumberInput({
   min,
   max,
   step = 1,
+  format,
+  locale = "en-US",
+  controls = "sides",
   size = "md",
   shape,
   labels = { decrease: "Decrease", increase: "Increase" },
+  name,
   disabled,
   className,
   onBlur,
@@ -49,6 +59,7 @@ export function NumberInput({
   const round = useShape(shape)
   const [inner, setInner] = React.useState(defaultValue)
   const [draft, setDraft] = React.useState<string | null>(null)
+  const [typing, setTyping] = React.useState(false)
   const current = value !== undefined ? value : inner
   const invalid = props["aria-invalid"] ?? field.invalid
 
@@ -112,6 +123,9 @@ export function NumberInput({
     return true
   }
 
+  const written = current === null ? "" : format ? new Intl.NumberFormat(locale, format).format(current) : String(current)
+  const stacked = controls === "stacked"
+
   const atMin = current !== null && min !== undefined && current <= min
   const atMax = current !== null && max !== undefined && current >= max
 
@@ -125,13 +139,18 @@ export function NumberInput({
         className
       )}
     >
-      <Step label={labels.decrease} off={atMin || !!disabled} onStep={() => bump(-1)} className={cn("border-r", sizes[size].step)}>
-        <path d="M4 8h8" />
-      </Step>
+      {/* A form gets the plain number, not "$1,200". */}
+      {format && name && <input type="hidden" name={name} value={current ?? ""} disabled={disabled} />}
+      {!stacked && (
+        <Step label={labels.decrease} off={atMin || !!disabled} onStep={() => bump(-1)} className={cn("border-r", sizes[size].step)}>
+          <path d="M4 8h8" />
+        </Step>
+      )}
       <input
         id={field.id}
         required={field.required}
         {...props}
+        name={format ? undefined : name}
         ref={input}
         type="text"
         role="spinbutton"
@@ -139,14 +158,15 @@ export function NumberInput({
         autoComplete="off"
         disabled={disabled}
         aria-valuenow={current ?? undefined}
+        aria-valuetext={format ? written : undefined}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-invalid={invalid}
         aria-describedby={props["aria-describedby"] ?? field.describedBy}
-        value={draft ?? (current === null ? "" : String(current))}
+        value={draft ?? (typing && current !== null ? String(current) : written)}
         onChange={(e) => setDraft(e.target.value)}
-        onFocus={(e) => { props.onFocus?.(e); ring.to(1, 1.6) }}
-        onBlur={(e) => { onBlur?.(e); ring.to(0, 2.5); commit() }}
+        onFocus={(e) => { props.onFocus?.(e); setTyping(true); ring.to(1, 1.6) }}
+        onBlur={(e) => { onBlur?.(e); setTyping(false); ring.to(0, 2.5); commit() }}
         onKeyDown={(e) => {
           onKeyDown?.(e)
           const move = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key]
@@ -163,11 +183,22 @@ export function NumberInput({
             set(max)
           } else if (e.key === "Enter") commit()
         }}
-        className="w-full min-w-0 flex-1 bg-transparent px-2 text-center tabular-nums outline-none placeholder:text-muted-foreground"
+        className={cn("w-full min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-muted-foreground", stacked ? "px-3 text-left" : "px-2 text-center")}
       />
-      <Step label={labels.increase} off={atMax || !!disabled} onStep={() => bump(1)} className={cn("border-l", sizes[size].step)}>
-        <path d="M4 8h8M8 4v8" />
-      </Step>
+      {stacked ? (
+        <span className="grid w-8 shrink-0 grid-rows-2 border-l border-input">
+          <Step label={labels.increase} off={atMax || !!disabled} onStep={() => bump(1)} className="min-h-0 border-b">
+            <path d="M4.5 9.75L8 6.25l3.5 3.5" />
+          </Step>
+          <Step label={labels.decrease} off={atMin || !!disabled} onStep={() => bump(-1)} className="min-h-0">
+            <path d="M4.5 6.25L8 9.75l3.5-3.5" />
+          </Step>
+        </span>
+      ) : (
+        <Step label={labels.increase} off={atMax || !!disabled} onStep={() => bump(1)} className={cn("border-l", sizes[size].step)}>
+          <path d="M4 8h8M8 4v8" />
+        </Step>
+      )}
     </div>
   )
 }
@@ -226,7 +257,7 @@ function Step({ label, off, onStep, className, children }: StepProps) {
         className
       )}
     >
-      <svg ref={icon} viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+      <svg ref={icon} viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
       </svg>
     </button>

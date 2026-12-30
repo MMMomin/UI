@@ -93,7 +93,7 @@ export function Pagination({
     onPageChange?.(next)
   }
   const item = cn(
-    "relative inline-grid cursor-pointer place-items-center font-medium text-muted-foreground tabular-nums outline-none transition-colors select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-primary aria-disabled:pointer-events-none aria-disabled:opacity-40",
+    "relative inline-grid cursor-pointer place-items-center font-medium text-muted-foreground tabular-nums outline-none transition-colors select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-[color-mix(in_oklab,var(--primary)_75%,var(--foreground))] aria-disabled:pointer-events-none aria-disabled:opacity-40",
     sizes[size],
     round.small
   )

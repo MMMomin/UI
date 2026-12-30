@@ -16,6 +16,8 @@ export type TooltipProps = Omit<React.HTMLAttributes<HTMLElement>, "content" | "
   align?: Align
   /** Milliseconds of hovering before it shows. Keyboard focus shows it at once. */
   delay?: number
+  /** Keeps it closed, for example while the words are already on screen. */
+  disabled?: boolean
   shape?: ShapeName
   /** One element that can take focus. It can be a DropdownMenuTrigger or a DialogTrigger. */
   children: React.ReactElement
@@ -26,6 +28,7 @@ export function Tooltip({
   side = "top",
   align = "center",
   delay = 400,
+  disabled = false,
   shape,
   className,
   children,
@@ -36,7 +39,8 @@ export function Tooltip({
   const popup = React.useRef<HTMLDivElement>(null)
   const [open, setOpen] = React.useState(false)
   const [wish, setWish] = React.useState({ open: false, wait: 0 })
-  usePopup({ id, open, popupRef: popup, side, align, gap: 9 })
+  const shown = open && !disabled
+  usePopup({ id, open: shown, popupRef: popup, side, align, gap: 9 })
 
   const change = (next: boolean, wait: number) => setWish({ open: next, wait })
   React.useEffect(() => {
@@ -46,17 +50,17 @@ export function Tooltip({
 
   // The cleanup also runs when an open tooltip leaves the page, so later ones wait as usual.
   React.useEffect(() => {
-    if (!open) return
+    if (!shown) return
     recent.open++
     return () => {
       recent.open--
       recent.closedAt = performance.now()
     }
-  }, [open])
+  }, [shown])
 
   const trigger = {
     "data-anchor": id,
-    "aria-describedby": open ? `${id}-tip` : undefined,
+    "aria-describedby": shown ? `${id}-tip` : undefined,
     onPointerEnter: (e: React.PointerEvent) => {
       if (e.pointerType === "touch") return
       change(true, recent.open || performance.now() - recent.closedAt < 300 ? 0 : delay)
@@ -69,7 +73,7 @@ export function Tooltip({
     },
     onBlur: () => change(false, 0),
     onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key !== "Escape" || !open) return
+      if (e.key !== "Escape" || !shown) return
       e.stopPropagation()
       e.preventDefault()
       change(false, 0)
@@ -87,7 +91,7 @@ export function Tooltip({
         onPointerEnter={() => change(true, 0)}
         onPointerLeave={() => change(false, 80)}
         className={cn(
-          "group/tip inset-auto m-0 [&:not(:popover-open)]:hidden max-w-64 overflow-visible border-0 bg-foreground px-2.5 py-1.5 text-[13px] font-medium text-background shadow-md",
+          "group/tip inset-auto m-0 h-auto [&:not(:popover-open)]:hidden max-w-64 overflow-visible border-0 bg-foreground px-2.5 py-1.5 text-[13px] font-medium text-background shadow-md",
           round.small === "rounded-full" ? "rounded-[16px]" : round.small,
           className
         )}

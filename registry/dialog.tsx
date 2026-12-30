@@ -256,7 +256,7 @@ export function DialogContent({
           "relative w-full overflow-y-auto border-border bg-background p-6 shadow-2xl",
           widths[size],
           places[placement].panel,
-          canDrag && "touch-none pt-9",
+          canDrag && "touch-none pt-9 select-none",
           (placement === "center" || round === shapes.sharp) && round.panel,
           className
         )}

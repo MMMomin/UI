@@ -47,11 +47,13 @@ export function Stepper({ value, onValueChange, orientation = "horizontal", size
 export type StepProps = Omit<React.ComponentProps<"li">, "title"> & {
   title: React.ReactNode
   description?: React.ReactNode
+  /** Replaces the number. Finished steps still show a check. */
+  icon?: React.ReactNode
   /** For the current step: work under way, or something to fix. */
   status?: "loading" | "error"
 }
 
-export function Step({ title, description, status, className, ...props }: StepProps) {
+export function Step({ title, description, icon, status, className, ...props }: StepProps) {
   const step = React.useContext(StepContext)
   if (!step) throw new Error("<Step> must be used inside <Stepper>.")
   const { i, value, last, vertical, size, corner, pick } = step
@@ -105,7 +107,7 @@ export function Step({ title, description, status, className, ...props }: StepPr
           mark === "error" && "border-destructive bg-destructive text-white"
         )}
       >
-        {mark ? <StatusIcon key={mark} status={mark} className="size-4" /> : i + 1}
+        {mark ? <StatusIcon key={mark} status={mark} className="size-4" /> : (icon ?? i + 1)}
       </span>
       <span className={cn("grid min-w-0 gap-0.5 text-left", vertical ? (small ? "pt-0.5" : "pt-1.5") : "pt-2 pr-2")}>
         <span className={cn("leading-snug font-semibold", small ? "text-xs" : "text-sm", !done && !current && "text-muted-foreground")}>{title}</span>

@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils"
 import { prefersReducedMotion, useShape, useSpring, type ShapeName } from "@/lib/feel"
 
 const heights = { sm: "h-1.5", md: "h-2.5", lg: "h-4" }
+const tones = { primary: "bg-primary", success: "bg-emerald-600", warning: "bg-amber-500", danger: "bg-destructive" }
+const strokes = { primary: "stroke-primary", success: "stroke-emerald-600", warning: "stroke-amber-500", danger: "stroke-destructive" }
 const part = (value: number | null | undefined, max: number) =>
   value === null || value === undefined ? null : Math.max(0, Math.min(1, value / max))
 
@@ -13,11 +15,15 @@ export type ProgressProps = Omit<React.ComponentProps<"div">, "children"> & {
   value?: number | null
   max?: number
   size?: keyof typeof heights
+  /** The color. */
+  tone?: keyof typeof tones
+  /** Cuts the bar into this many equal parts, for a few clear steps. */
+  segments?: number
   shape?: ShapeName
 }
 
 /** A bar that springs to its new value. Give it a name with aria-label or aria-labelledby. */
-export function Progress({ value, max = 100, size = "md", shape, className, ...props }: ProgressProps) {
+export function Progress({ value, max = 100, size = "md", tone = "primary", segments, shape, className, ...props }: ProgressProps) {
   const round = useShape(shape)
   const bar = React.useRef<HTMLDivElement>(null)
   const done = part(value, max)
@@ -57,8 +63,12 @@ export function Progress({ value, max = 100, size = "md", shape, className, ...p
       <div
         ref={bar}
         style={{ translate: `${((done ?? 0) - 1) * 100}%` }}
-        className={cn("size-full origin-left bg-primary", round.small)}
+        className={cn("size-full origin-left transition-colors", tones[tone], !segments && round.small)}
       />
+      {/* Gaps in the color of the page. */}
+      {Array.from({ length: Math.max(0, (segments ?? 1) - 1) }, (_, i) => (
+        <span key={i} aria-hidden="true" style={{ left: `${((i + 1) / segments!) * 100}%` }} className="absolute inset-y-0 w-1 -translate-x-1/2 bg-background" />
+      ))}
     </div>
   )
 }
@@ -69,10 +79,12 @@ export type ProgressCircleProps = React.ComponentProps<"div"> & {
   /** Width and height in pixels. */
   size?: number
   thickness?: number
+  /** The color. */
+  tone?: keyof typeof tones
 }
 
 /** The same as a ring. Anything inside it sits in the middle, for example the number. */
-export function ProgressCircle({ value, max = 100, size = 48, thickness = 5, className, children, ...props }: ProgressCircleProps) {
+export function ProgressCircle({ value, max = 100, size = 48, thickness = 5, tone = "primary", className, children, ...props }: ProgressCircleProps) {
   const ring = React.useRef<SVGCircleElement>(null)
   const svg = React.useRef<SVGSVGElement>(null)
   const done = part(value, max)
@@ -111,10 +123,39 @@ export function ProgressCircle({ value, max = 100, size = 48, thickness = 5, cla
           strokeLinecap="round"
           strokeDasharray={length}
           style={{ strokeDashoffset: draw(done ?? 0.25) }}
-          className="stroke-primary"
+          className={cn("transition-colors", strokes[tone])}
         />
       </svg>
       {children !== undefined && <span className="relative">{children}</span>}
     </div>
   )
+}
+
+export type ProgressPart = { label: string; value: number; /** A color class, for example "bg-emerald-600". */ className: string }
+
+/** Several amounts in one bar, such as what takes up a disk. */
+export function ProgressParts({
+  parts,
+  max = 100,
+  size = "md",
+  shape,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & { parts: ProgressPart[]; max?: number; size?: keyof typeof heights; shape?: ShapeName }) {
+  const round = useShape(shape)
+  return (
+    <div {...props} role="img" className={cn("flex w-full gap-0.5 overflow-hidden bg-muted", heights[size], round.small, className)}>
+      {parts.map((item) => <Portion key={item.label} share={item.value / max} className={item.className} />)}
+    </div>
+  )
+}
+
+function Portion({ share, className }: { share: number; className: string }) {
+  const el = React.useRef<HTMLSpanElement>(null)
+  const width = useSpring(share, (v) => {
+    if (el.current) el.current.style.width = `${Math.max(0, v) * 100}%`
+  })
+  React.useEffect(() => width.to(share), [share, width])
+  const [start] = React.useState(share)
+  return <span ref={el} style={{ width: `${start * 100}%` }} className={cn("block h-full shrink-0", className)} />
 }

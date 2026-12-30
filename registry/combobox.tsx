@@ -13,6 +13,10 @@ export type ComboboxOption = {
   label: string
   /** Smaller text after the label. It can be searched too. */
   hint?: string
+  /** Before the label. */
+  icon?: React.ReactNode
+  /** Options with the same group stand together under this heading. Keep them next to each other. */
+  group?: string
   disabled?: boolean
 }
 
@@ -29,6 +33,8 @@ type Base = {
   emptyText?: string
   /** Runs as people type. With it, `options` are shown as they are, so you can search on a server. */
   onSearch?: (query: string) => void
+  /** Offers to add what was typed when it isn't in the list. Return the new option. */
+  onCreate?: (text: string) => ComboboxOption
   loading?: boolean
   /** Sent with a form under this name. */
   name?: string
@@ -36,7 +42,7 @@ type Base = {
   shape?: ShapeName
   disabled?: boolean
   /** Names for screen readers. */
-  labels?: { clear: string; remove: (label: string) => string }
+  labels?: { clear: string; remove: (label: string) => string; create?: (text: string) => string }
   className?: string
   "aria-label"?: string
   "aria-invalid"?: boolean
@@ -56,6 +62,7 @@ export function Combobox(props: ComboboxProps) {
     placeholder = "Search",
     emptyText = "Nothing found",
     onSearch,
+    onCreate,
     loading = false,
     name,
     size = "md",
@@ -119,6 +126,16 @@ export function Combobox(props: ComboboxProps) {
   const shown = options
     .map((option, i) => ({ ...option, key: `${id}-o${i}` }))
     .filter((option) => onSearch || !query || matches(query, `${option.label} ${option.hint ?? ""}`))
+
+  // Neighbors with the same group, under one heading.
+  const groups: { name?: string; options: typeof shown }[] = []
+  for (const option of shown) {
+    const last = groups.at(-1)
+    if (last && last.name === option.group) last.options.push(option)
+    else groups.push({ name: option.group, options: [option] })
+  }
+  const fresh = query?.trim() ?? ""
+  const canCreate = !!onCreate && !!fresh && !options.some((option) => option.label.toLowerCase() === fresh.toLowerCase())
 
   const show = () => {
     if (open || disabled) return
@@ -196,10 +213,9 @@ export function Combobox(props: ComboboxProps) {
             list.setActive(null) // back to the first match
             search(e.target.value)
           }}
-          onFocus={(e) => {
-            ring.to(1, 1.6)
-            e.target.select()
-          }}
+          onFocus={() => ring.to(1, 1.6)}
+          // On click, not on focus: Safari drops a selection made while the mouse is still down.
+          onClick={(e) => { if (query === null) e.currentTarget.select() }}
           onBlur={() => {
             ring.to(0, 2.5)
             close()
@@ -212,7 +228,7 @@ export function Combobox(props: ComboboxProps) {
               else show()
             } else if (e.key === "Enter" && open) {
               e.preventDefault()
-              if (shown.length) list.press()
+              if (shown.length || canCreate) list.press()
             } else if (e.key === "Escape" && open) {
               e.preventDefault()
               e.stopPropagation()
@@ -221,7 +237,7 @@ export function Combobox(props: ComboboxProps) {
               set(chosen.slice(0, -1))
             }
           }}
-          className="min-w-16 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
+          className="w-16 min-w-16 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
         />
         <span className="ml-auto flex shrink-0 items-center gap-1 text-muted-foreground">
           {loading && <StatusIcon status="loading" className="size-4" />}
@@ -250,7 +266,7 @@ export function Combobox(props: ComboboxProps) {
         popover="manual"
         onMouseDown={(e) => e.preventDefault()} // keeps the cursor in the box
         className={cn(
-          "inset-auto m-0 [&:not(:popover-open)]:hidden max-h-[min(18rem,calc(100dvh-1rem))] overflow-x-hidden overflow-y-auto border border-border bg-background text-foreground shadow-lg",
+          "inset-auto m-0 h-auto [&:not(:popover-open)]:hidden max-h-[min(18rem,calc(100dvh-1rem))] overflow-x-hidden overflow-y-auto border border-border bg-background text-foreground shadow-lg",
           round.card
         )}
       >
@@ -263,7 +279,10 @@ export function Combobox(props: ComboboxProps) {
               round.small
             )}
           />
-          {shown.map((option) => {
+          {groups.map((group, g) => (
+            <div key={group.name ?? g} role={group.name ? "group" : undefined} aria-labelledby={group.name ? `${id}-g${g}` : undefined}>
+              {group.name && <div id={`${id}-g${g}`} className="relative px-2.5 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{group.name}</div>}
+              {group.options.map((option) => {
             const on = chosen.includes(option.value)
             return (
               <div
@@ -276,6 +295,7 @@ export function Combobox(props: ComboboxProps) {
                 onClick={() => { if (!option.disabled) pick(option) }}
                 className="relative flex cursor-pointer items-center gap-2.5 px-2.5 py-1.5 text-sm select-none aria-disabled:cursor-default aria-disabled:opacity-45"
               >
+                {option.icon && <span className="grid size-4 shrink-0 place-items-center">{option.icon}</span>}
                 <span className="min-w-0 flex-1 truncate">
                   {option.label}
                   {option.hint && <span className="ml-2 text-xs text-muted-foreground">{option.hint}</span>}
@@ -283,10 +303,25 @@ export function Combobox(props: ComboboxProps) {
                 {on && <StatusIcon status="success" className="size-4" />}
               </div>
             )
-          })}
+              })}
+            </div>
+          ))}
+          {canCreate && (
+            <div
+              id={`${id}-create`}
+              role="option"
+              aria-selected={false}
+              onPointerMove={() => { if (list.active !== `${id}-create`) list.setActive(`${id}-create`) }}
+              onClick={() => pick(onCreate!(fresh))}
+              className="relative flex cursor-pointer items-center gap-2.5 px-2.5 py-1.5 text-sm select-none"
+            >
+              <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
+              <span className="min-w-0 flex-1 truncate">{labels.create ? labels.create(fresh) : `Add "${fresh}"`}</span>
+            </div>
+          )}
         </div>
-        <p role="status" className={cn("px-3 text-center text-sm text-muted-foreground", !shown.length && "pt-3 pb-5")}>
-          {open && !shown.length ? (loading ? "…" : emptyText) : null}
+        <p role="status" className={cn("px-3 text-center text-sm text-muted-foreground", !shown.length && !canCreate && "pt-3 pb-5")}>
+          {open && !shown.length && !canCreate ? (loading ? "…" : emptyText) : null}
         </p>
       </div>
     </>
@@ -311,7 +346,7 @@ function Tag({ corner, removeLabel, onRemove, children }: { corner: string; remo
         tabIndex={-1}
         aria-label={removeLabel}
         onClick={(e) => { e.stopPropagation(); onRemove() }}
-        className={cn("grid size-5 shrink-0 cursor-pointer place-items-center text-muted-foreground hover:bg-foreground/10 hover:text-foreground", corner)}
+        className={cn("relative grid size-5 shrink-0 cursor-pointer place-items-center text-muted-foreground before:absolute before:-inset-1 hover:bg-foreground/10 hover:text-foreground", corner)}
       >
         <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
       </button>

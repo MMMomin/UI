@@ -2,12 +2,11 @@
 
 import * as React from "react"
 
-/** response: seconds per swing, bounce: 0-0.7, squash: 0-1 */
+/** response: seconds per swing, bounce: 0-0.7, squash: 0-1. Pass your own numbers to FeelProvider for anything in between. */
 export type Feel = { response: number; bounce: number; squash: number }
 
 export const feels = {
   bouncy: { response: 0.38, bounce: 0.45, squash: 0.7 },
-  soft: { response: 0.5, bounce: 0, squash: 0 },
   crisp: { response: 0.22, bounce: 0, squash: 0 },
 } satisfies Record<string, Feel>
 
@@ -36,12 +35,6 @@ export function useShape(own?: ShapeName) {
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-let pace = 1
-/** Slows every spring down or speeds it up, for demos and debugging. 0.25 is quarter speed. */
-export function setSpringPace(value: number) {
-  pace = Number.isFinite(value) ? Math.max(0.05, value) : 1
-}
 
 /** Keeps custom numbers inside the range where springs settle. */
 export function safeFeel({ response, bounce, squash }: Feel): Feel {
@@ -110,7 +103,7 @@ export class Spring {
     const { response, bounce } = this.feel
     const k = ((2 * Math.PI) / response) ** 2 * this.stiffness
     const c = ((4 * Math.PI * (1 - bounce)) / response) * Math.sqrt(this.stiffness)
-    const elapsed = Math.min(0.064, Math.max(0, now - this.last) / 1000) * pace
+    const elapsed = Math.min(0.064, Math.max(0, now - this.last) / 1000)
     this.last = now
     const steps = Math.max(1, Math.ceil(elapsed / 0.004))
     const dt = elapsed / steps
@@ -139,4 +132,25 @@ export function useSpring(initial: number, draw: Draw, precision = 0.001) {
   React.useLayoutEffect(() => spring.configure(feel, draw))
   React.useEffect(() => () => spring.stop(), [spring])
   return spring
+}
+
+/** The same spring as a CSS timing function, for transition or element.animate(). */
+export function springCurve(feel: Feel) {
+  const { response, bounce } = safeFeel(feel)
+  const k = ((2 * Math.PI) / response) ** 2
+  const c = (4 * Math.PI * (1 - bounce)) / response
+  const points = [0]
+  let [x, v] = [0, 0]
+  let settled = 0
+  // Follow it in steps of 1 ms until it rests, at most three seconds.
+  for (let i = 1; i <= 3000; i++) {
+    v += (-k * (x - 1) - c * v) * 0.001
+    x += v * 0.001
+    points.push(x)
+    if (Math.abs(x - 1) > 0.002) settled = i
+  }
+  const duration = Math.min(3000, settled + 10)
+  const steps = 40
+  const at = Array.from({ length: steps + 1 }, (_, i) => (i === steps ? 1 : Number(points[Math.round((i / steps) * duration)].toFixed(3))))
+  return { duration, easing: `linear(${at.join(", ")})` }
 }

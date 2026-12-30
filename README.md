@@ -1,8 +1,8 @@
 # MMMomin UI
 
-React components that move like something you could squeeze. Pick a feel once and every component follows it.
+66 free React components with natural spring motion, for shadcn/ui projects. Every state is finished, and one command adds the code to your project.
 
-**[See them move, with docs and code for each one](https://mmmomin.github.io/UI/)**
+**[See every component, with docs and code](https://mmmomin.github.io/UI/)**
 
 ## Install
 
@@ -18,17 +18,30 @@ Several at once work too:
 npx shadcn@latest add MMMomin/ui/dialog MMMomin/ui/table MMMomin/ui/toast
 ```
 
-There are 41 components:
+There are 66 components:
 
 | Group | Names |
 | --- | --- |
-| Forms | `button`, `button-group`, `input`, `number-input`, `input-otp`, `select`, `combobox`, `checkbox`, `radio-group`, `switch`, `toggle-group`, `slider`, `date-picker`, `file-upload` |
-| Content | `table`, `card`, `carousel`, `avatar`, `badge`, `accordion`, `collapsible`, `kbd`, `separator` |
-| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper` |
-| Feedback | `alert`, `toast`, `progress`, `spinner`, `skeleton`, `empty` |
-| Popups | `dropdown-menu`, `context-menu`, `popover`, `hover-card`, `dialog`, `drawer`, `tooltip` |
+| Buttons | `button`, `button-group`, `copy-button`, `hold-button`, `toggle-group`, `theme-switcher` |
+| Forms | `input`, `number-input`, `input-otp`, `tag-input`, `inline-edit`, `select`, `combobox`, `checkbox`, `radio-group`, `switch`, `slider`, `rating`, `date-picker`, `time-picker`, `color-picker`, `file-upload`, `signature-pad` |
+| Content | `table`, `card`, `carousel`, `avatar`, `badge`, `accordion`, `collapsible`, `timeline`, `code-block`, `kbd`, `separator` |
+| Text and numbers | `animated-number`, `text-effect`, `expandable-text` |
+| Gestures | `sortable-list`, `swipe-actions`, `pull-to-refresh`, `image-compare`, `resizable` |
+| Navigation | `navbar`, `sidebar`, `bottom-nav`, `command`, `tabs`, `breadcrumb`, `pagination`, `stepper`, `tree-view` |
+| Feedback | `alert`, `toast`, `progress`, `spinner`, `skeleton`, `empty`, `reactions` |
+| Popups | `dropdown-menu`, `context-menu`, `popover`, `hover-card`, `dialog`, `drawer`, `action-sheet`, `tooltip` |
 
 The code lands in your project, uses your theme colors, and is yours to edit. If you already have a shadcn component with the same name, the CLI asks before replacing it.
+
+## Pick a color
+
+One command changes every color in your `globals.css`, for light and dark:
+
+```bash
+npx shadcn@latest add MMMomin/ui/theme-violet
+```
+
+There is one for each kind of product: `theme-blue` (tech), `theme-navy` (finance), `theme-violet` (AI), `theme-teal` (health), `theme-green` (nature), `theme-orange` (food), `theme-red` (shops), `theme-pink` (beauty) and `theme-black` (fashion). For your own brand color, use the [Color themes page](https://mmmomin.github.io/UI/#theme) and copy the result.
 
 ## Pick a feel
 
@@ -37,7 +50,7 @@ Components are bouncy by default. To change all of them, wrap your app once:
 ```tsx
 import { FeelProvider } from "@/components/ui/feel-provider"
 
-<FeelProvider feel="soft">
+<FeelProvider feel="crisp">
   <App />
 </FeelProvider>
 ```
@@ -45,7 +58,6 @@ import { FeelProvider } from "@/components/ui/feel-provider"
 | Feel | How it moves |
 | --- | --- |
 | `bouncy` | Squashes, stretches and overshoots a little. The default. |
-| `soft` | Slow to settle, with no bounce. |
 | `crisp` | Fast and flat, for tools people use all day. |
 
 The same provider sets the corners of every component:

@@ -20,6 +20,8 @@ export type SwitchProps = Omit<React.ComponentProps<"button">, "onChange"> & {
   shape?: ShapeName
   /** Shows a spinner in the thumb and ignores clicks until the change is saved. */
   loading?: boolean
+  /** Small pictures inside the thumb, for example a sun and a moon. */
+  icons?: { on?: React.ReactNode; off?: React.ReactNode }
 }
 
 export function Switch({
@@ -29,6 +31,7 @@ export function Switch({
   size = "md",
   shape,
   loading = false,
+  icons,
   name,
   value = "on",
   onClick,
@@ -108,7 +111,17 @@ export function Switch({
         }}
         className={cn("grid place-items-center bg-background text-[11px] text-primary shadow-sm", round.knob)}
       >
-        {loading && <StatusIcon status="loading" />}
+        {loading ? (
+          <StatusIcon status="loading" />
+        ) : (
+          icons && (
+            // Both stay in place and trade sizes as the thumb travels.
+            <span aria-hidden="true" className="grid place-items-center [&>span]:col-start-1 [&>span]:row-start-1 [&_svg]:size-[1.1em]">
+              <span style={{ scale: "clamp(0, var(--p), 1)", rotate: "calc((var(--p) - 1) * 90deg)" }}>{icons.on}</span>
+              <span style={{ scale: "clamp(0, 1 - var(--p), 1)", rotate: "calc(var(--p) * 90deg)" }} className="text-muted-foreground">{icons.off}</span>
+            </span>
+          )
+        )}
       </span>
     </button>
     </>

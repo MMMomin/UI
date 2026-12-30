@@ -4,7 +4,8 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useShape, useSpring, type ShapeName } from "@/lib/feel"
 
-type Look = { variant: "lines" | "cards"; corner: string }
+type Level = 2 | 3 | 4 | 5 | 6
+type Look = { variant: "lines" | "cards"; corner: string; level: Level; indicator: "chevron" | "plus" }
 type AccordionState = Look & { id: string; open: string[]; toggle: (value: string) => void }
 
 const AccordionContext = React.createContext<AccordionState | null>(null)
@@ -24,6 +25,8 @@ export function Accordion({
   multiple = false,
   keepOne = false,
   variant = "lines",
+  level = 3,
+  indicator = "chevron",
   shape,
   className,
   ...props
@@ -37,6 +40,10 @@ export function Accordion({
   /** Doesn't let the last open item close. */
   keepOne?: boolean
   variant?: "lines" | "cards"
+  /** Where the titles sit in the page's outline. It doesn't change how they look. */
+  level?: Level
+  /** The sign at the end of each title. A plus turns into a minus. */
+  indicator?: "chevron" | "plus"
   shape?: ShapeName
 }) {
   const id = React.useId()
@@ -51,7 +58,7 @@ export function Accordion({
     onValueChange?.(next)
   }
   return (
-    <AccordionContext.Provider value={{ id, open, toggle, variant, corner: round.card }}>
+    <AccordionContext.Provider value={{ id, open, toggle, variant, level, indicator, corner: round.card }}>
       <div
         {...props}
         data-accordion=""
@@ -80,17 +87,33 @@ export function AccordionItem({
   )
 }
 
-export function AccordionTrigger({ className, children, onClick, onKeyDown, ...props }: React.ComponentProps<"button">) {
-  const { key, isOpen, disabled, toggle, value, variant, corner } = useItem()
+export function AccordionTrigger({
+  icon,
+  description,
+  className,
+  children,
+  onClick,
+  onKeyDown,
+  ...props
+}: React.ComponentProps<"button"> & {
+  /** Before the title. */
+  icon?: React.ReactNode
+  /** A smaller line under the title. */
+  description?: React.ReactNode
+}) {
+  const { key, isOpen, disabled, toggle, value, variant, level, indicator, corner } = useItem()
+  const upright = React.useRef<SVGPathElement>(null)
+  const Heading = `h${level}` as const
   const arrow = React.useRef<SVGSVGElement>(null)
   const [start] = React.useState(isOpen ? 1 : 0)
   const turn = useSpring(start, (v) => {
     if (arrow.current) arrow.current.style.rotate = `${v * 180}deg`
+    if (upright.current) upright.current.style.scale = `1 ${Math.max(0, Math.min(1, 1 - v))}`
   })
   React.useEffect(() => turn.to(isOpen ? 1 : 0), [isOpen, turn])
 
   return (
-    <h3 className="flex">
+    <Heading className="flex">
       <button
         type="button"
         {...props}
@@ -116,12 +139,16 @@ export function AccordionTrigger({ className, children, onClick, onKeyDown, ...p
           className
         )}
       >
-        {children}
+        {icon && <span className="grid shrink-0 place-items-center text-muted-foreground">{icon}</span>}
+        <span className="min-w-0 flex-1">
+          {children}
+          {description && <span className="mt-0.5 block text-[13px] font-normal text-muted-foreground">{description}</span>}
+        </span>
         <svg ref={arrow} style={{ rotate: `${start * 180}deg` }} viewBox="0 0 16 16" className="size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 6l4 4 4-4" />
+          {indicator === "plus" ? <><path d="M3.5 8h9" /><path ref={upright} style={{ scale: `1 ${1 - start}` }} className="origin-center" d="M8 3.5v9" /></> : <path d="M4 6l4 4 4-4" />}
         </svg>
       </button>
-    </h3>
+    </Heading>
   )
 }
 

@@ -19,10 +19,18 @@ export type BadgeProps = React.ComponentProps<"span"> & {
   size?: keyof typeof sizes
   /** A small dot before the words, for a status. */
   dot?: boolean
+  /** The dot sends out a slow ring, for something that is happening now. */
+  live?: boolean
+  /** Before the words. */
+  icon?: React.ReactNode
+  /** Adds a small cross. */
+  onRemove?: () => void
+  /** Name of the cross, for screen readers. */
+  removeLabel?: string
   shape?: ShapeName
 }
 
-export function Badge({ variant = "neutral", size = "md", dot = false, shape, className, children, ...props }: BadgeProps) {
+export function Badge({ variant = "neutral", size = "md", dot = false, live = false, icon, onRemove, removeLabel = "Remove", shape, className, children, ...props }: BadgeProps) {
   const round = useShape(shape)
   const el = React.useRef<HTMLSpanElement>(null)
   const pop = useSpring(1, (v) => {
@@ -51,8 +59,23 @@ export function Badge({ variant = "neutral", size = "md", dot = false, shape, cl
         className
       )}
     >
-      {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
+      {(dot || live) && (
+        <span aria-hidden="true" className="relative size-1.5 rounded-full bg-current">
+          {live && <span className="absolute inset-0 animate-ping rounded-full bg-current motion-reduce:hidden" />}
+        </span>
+      )}
+      {icon && <span aria-hidden="true" className="grid shrink-0 place-items-center [&>svg]:size-[1.15em]">{icon}</span>}
       {children}
+      {onRemove && (
+        <button
+          type="button"
+          aria-label={removeLabel}
+          onClick={onRemove}
+          className="relative -mr-1 grid size-4 cursor-pointer place-items-center rounded-sm opacity-70 outline-none before:absolute before:-inset-1 hover:bg-current/15 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+        </button>
+      )}
     </span>
   )
 }

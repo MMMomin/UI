@@ -80,8 +80,10 @@ export function CardHeader({ className, ...props }: React.ComponentProps<"div">)
   return <div {...props} className={cn("flex flex-col gap-1.5 p-5", className)} />
 }
 
-export function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
-  return <h3 {...props} className={cn("leading-snug font-semibold text-balance", className)} />
+/** `level` is its place in the page's outline. It doesn't change how it looks. */
+export function CardTitle({ level = 3, className, ...props }: React.ComponentProps<"h3"> & { level?: 2 | 3 | 4 | 5 | 6 }) {
+  const Heading = `h${level}` as const
+  return <Heading {...props} className={cn("leading-snug font-semibold text-balance", className)} />
 }
 
 export function CardDescription({ className, ...props }: React.ComponentProps<"p">) {

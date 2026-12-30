@@ -32,9 +32,11 @@ export type AvatarProps = Omit<React.ComponentProps<"span">, "children"> &
     /** The person's name. It is read out, and its initials are the fallback. */
     name?: string
     status?: keyof typeof dots
+    /** A small picture at the corner, for example a check for a verified person. Say what it means in name. */
+    badge?: React.ReactNode
   }
 
-export function Avatar({ src, name, size, shape, status, className, ...props }: AvatarProps) {
+export function Avatar({ src, name, size, shape, status, badge, className, ...props }: AvatarProps) {
   const group = React.useContext(GroupContext)
   const corner = useCorner(shape, group?.shape)
   const el = React.useRef<HTMLSpanElement>(null)
@@ -85,7 +87,8 @@ export function Avatar({ src, name, size, shape, status, className, ...props }: 
           className={cn("absolute inset-0 size-full object-cover", corner)}
         />
       )}
-      {status && (
+      {badge && <span aria-hidden="true" className="absolute -right-0.5 -bottom-0.5 grid size-[42%] min-w-3.5 place-items-center rounded-full bg-background [&>svg]:size-full">{badge}</span>}
+      {status && !badge && (
         <span aria-hidden="true" className={cn("absolute right-0 bottom-0 size-[28%] min-w-2 rounded-full ring-2 ring-background", dots[status])} />
       )}
     </span>

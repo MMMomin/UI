@@ -14,7 +14,7 @@ type SelectState = {
 }
 const SelectContext = React.createContext<SelectState | null>(null)
 
-type ItemLike = { value?: string; children?: React.ReactNode }
+type ItemLike = { value?: string; icon?: React.ReactNode; children?: React.ReactNode }
 
 /** The words to show for a value, found by looking through the items. */
 function labelOf(children: React.ReactNode, value: string): React.ReactNode {
@@ -22,7 +22,8 @@ function labelOf(children: React.ReactNode, value: string): React.ReactNode {
   React.Children.forEach(children, (child) => {
     if (found !== undefined || !React.isValidElement<ItemLike>(child)) return
     if (child.type === SelectItem) {
-      if (child.props.value === value) found = child.props.children
+      if (child.props.value === value)
+        found = child.props.icon ? <span className="flex min-w-0 items-center gap-2.5"><span className="grid size-4 shrink-0 place-items-center">{child.props.icon}</span><span className="truncate">{child.props.children}</span></span> : child.props.children
     } else found = labelOf(child.props.children, value)
   })
   return found
@@ -236,7 +237,7 @@ export function Select({
         onMouseDown={(e) => e.preventDefault()}
         onPointerLeave={() => setActive(null)}
         className={cn(
-          "inset-auto m-0 [&:not(:popover-open)]:hidden max-h-[min(20rem,calc(100dvh-1rem))] overflow-x-hidden overflow-y-auto border border-border bg-background p-1 text-foreground shadow-lg",
+          "inset-auto m-0 h-auto [&:not(:popover-open)]:hidden max-h-[min(20rem,calc(100dvh-1rem))] overflow-x-hidden overflow-y-auto border border-border bg-background p-1 text-foreground shadow-lg",
           round.card
         )}
       >
@@ -254,9 +255,16 @@ export function Select({
   )
 }
 
-export type SelectItemProps = Omit<React.ComponentProps<"div">, "value"> & { value: string; disabled?: boolean }
+export type SelectItemProps = Omit<React.ComponentProps<"div">, "value"> & {
+  value: string
+  disabled?: boolean
+  /** Before the text, here and on the button once it is chosen. */
+  icon?: React.ReactNode
+  /** A smaller second line, only in the list. */
+  description?: React.ReactNode
+}
 
-export function SelectItem({ value, disabled, className, children, ...props }: SelectItemProps) {
+export function SelectItem({ value, disabled, icon, description, className, children, ...props }: SelectItemProps) {
   const select = React.useContext(SelectContext)
   if (!select) throw new Error("<SelectItem> must be used inside <Select>.")
   const id = React.useId()
@@ -276,7 +284,11 @@ export function SelectItem({ value, disabled, className, children, ...props }: S
         className
       )}
     >
-      <span className="flex-1">{children}</span>
+      {icon && <span className="grid size-4 shrink-0 place-items-center">{icon}</span>}
+      <span className="flex-1">
+        {children}
+        {description && <span className="block text-xs text-muted-foreground">{description}</span>}
+      </span>
       <svg viewBox="0 0 16 16" className={cn("size-4 shrink-0", !chosen && "invisible")} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3.75 8.5l2.75 2.75 5.75-6.25" />
       </svg>

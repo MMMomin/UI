@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { useShape, useSpring, type ShapeName } from "@/lib/feel"
+import { prefersReducedMotion, useShape, useSpring, type ShapeName } from "@/lib/feel"
 
 export type CarouselProps = Omit<React.ComponentProps<"section">, "onChange"> & {
   /** The slide in view, starting at 0. */
@@ -16,9 +16,11 @@ export type CarouselProps = Omit<React.ComponentProps<"section">, "onChange"> & 
   gap?: number
   arrows?: boolean
   dots?: boolean
+  /** Milliseconds on each slide before moving on. Adds a pause button. It waits while someone hovers, drags or tabs into it. */
+  autoPlay?: number
   shape?: ShapeName
   /** Names for screen readers. */
-  labels?: { previous: string; next: string; slide: (n: number, count: number) => string }
+  labels?: { previous: string; next: string; slide: (n: number, count: number) => string; play?: string; pause?: string }
 }
 
 /** Each child is a slide. Drag it, flick it, or use the arrows. Give it a name with aria-label. */
@@ -31,6 +33,7 @@ export function Carousel({
   gap = 16,
   arrows = true,
   dots = true,
+  autoPlay,
   shape,
   labels = { previous: "Previous slide", next: "Next slide", slide: (n, count) => `Slide ${n} of ${count}` },
   className,
@@ -118,6 +121,19 @@ export function Carousel({
     }
   }, [])
 
+  // With reduced motion on, it only plays when someone asks for it.
+  const [playing, setPlaying] = React.useState(() => !!autoPlay && !prefersReducedMotion())
+  const [held, setHeld] = React.useState(false)
+  const advance = React.useRef(() => {})
+  React.useEffect(() => {
+    advance.current = () => go(at + 1 >= stops ? 0 : at + 1)
+  })
+  React.useEffect(() => {
+    if (!autoPlay || !playing || held || stops < 2) return
+    const timer = setInterval(() => { if (!document.hidden && !drag.current) advance.current() }, autoPlay)
+    return () => clearInterval(timer)
+  }, [autoPlay, playing, held, stops, at])
+
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current
     if (!d) return
@@ -177,7 +193,15 @@ export function Carousel({
   )
 
   return (
-    <section {...props} aria-roledescription="carousel" className={cn("grid w-full min-w-0 gap-4", className)}>
+    <section
+      {...props}
+      aria-roledescription="carousel"
+      onPointerEnter={(e) => { props.onPointerEnter?.(e); if (e.pointerType === "mouse") setHeld(true) }}
+      onPointerLeave={(e) => { props.onPointerLeave?.(e); setHeld(false) }}
+      onFocus={(e) => { props.onFocus?.(e); if (e.target.matches(":focus-visible")) setHeld(true) }}
+      onBlur={(e) => { props.onBlur?.(e); setHeld(false) }}
+      className={cn("grid w-full min-w-0 gap-4", className)}
+    >
       <div
         ref={view}
         tabIndex={0}
@@ -251,6 +275,18 @@ export function Carousel({
             </div>
           )}
           {arrows && arrow(1)}
+          {autoPlay && (
+            <button
+              type="button"
+              aria-label={playing ? (labels.pause ?? "Pause") : (labels.play ?? "Play")}
+              onClick={() => setPlaying(!playing)}
+              className={cn("grid size-9 cursor-pointer place-items-center text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring", round.small)}
+            >
+              <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+                {playing ? <path d="M4.5 3h2.25v10H4.5zM9.25 3h2.25v10H9.25z" /> : <path d="M5 2.75v10.5L13 8z" />}
+              </svg>
+            </button>
+          )}
         </div>
       )}
     </section>

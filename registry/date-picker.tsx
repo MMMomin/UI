@@ -17,6 +17,8 @@ type SharedProps = CalendarOptions & {
   /** How the date is written on the button. */
   format?: Intl.DateTimeFormatOptions
   clearLabel?: string
+  /** Name of the list of ready choices, for screen readers. */
+  presetsLabel?: string
   className?: string
   id?: string
   "aria-label"?: string
@@ -25,8 +27,13 @@ type SharedProps = CalendarOptions & {
 
 const sizes = { sm: "h-8 px-2.5 text-xs", md: "h-10 px-3 text-sm", lg: "h-12 px-4 text-base" }
 
-const iso = (d: Date) =>
-  [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-")
+const two = (n: number) => String(n).padStart(2, "0")
+const iso = (d: Date) => [d.getFullYear(), two(d.getMonth() + 1), two(d.getDate())].join("-")
+const clock = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`
+
+/** Ready choices beside the calendar. value can be a function, so "Today" is right when it is pressed. */
+export type DatePreset<T> = { label: string; value: T | (() => T) }
+const valueOf = <T,>(preset: DatePreset<T>) => (typeof preset.value === "function" ? (preset.value as () => T)() : preset.value)
 
 function Shell({
   text,
@@ -39,20 +46,28 @@ function Shell({
   dates,
   clearable,
   clearLabel = "Clear",
+  presetsLabel = "Quick choices",
   className,
   id,
   open,
   setOpen,
   onClear,
+  presets,
+  extra,
+  withTime,
   children,
   ...props
-}: Pick<SharedProps, "placeholder" | "size" | "shape" | "align" | "disabled" | "name" | "clearLabel" | "className" | "id" | "aria-label" | "aria-invalid"> & {
+}: Pick<SharedProps, "placeholder" | "size" | "shape" | "align" | "disabled" | "name" | "clearLabel" | "presetsLabel" | "className" | "id" | "aria-label" | "aria-invalid"> & {
   text: string
   dates: Date[]
   clearable: boolean
   open: boolean
   setOpen: (open: boolean) => void
   onClear: () => void
+  presets?: { label: string; pick: () => void }[]
+  /** Beside the clear button. */
+  extra?: React.ReactNode
+  withTime?: boolean
   children: React.ReactNode
 }) {
   const anchor = React.useId()
@@ -121,7 +136,7 @@ function Shell({
           <path d="M2.5 6.75h11M5.25 1.75v2.5M10.75 1.75v2.5" />
         </svg>
       </button>
-      {name && dates.map((d, i) => <input key={i} type="hidden" name={name} value={iso(d)} disabled={disabled} />)}
+      {name && dates.map((d, i) => <input key={i} type="hidden" name={name} value={withTime ? `${iso(d)}T${clock(d)}` : iso(d)} disabled={disabled} />)}
       <div
         ref={popup}
         id={`${anchor}-popup`}
@@ -139,15 +154,34 @@ function Shell({
           const next = e.relatedTarget as Node | null
           if (open && next && !e.currentTarget.contains(next) && !button.current?.contains(next)) setOpen(false)
         }}
-        className={cn("inset-auto m-0 [&:not(:popover-open)]:hidden border border-border bg-background p-3 text-foreground shadow-lg outline-none", round.panel)}
+        className={cn("inset-auto m-0 h-auto [&:not(:popover-open)]:hidden max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-auto border border-border bg-background p-3 text-foreground shadow-lg outline-none", round.panel)}
       >
-        {shown && children}
-        {clearable && (
-          <div className="mt-2 flex justify-end border-t border-border pt-2">
+        {shown && (
+          <div className={cn(presets && "flex flex-col gap-3 sm:flex-row")}>
+            {presets && (
+              <div role="group" aria-label={presetsLabel} className="flex shrink-0 gap-1 overflow-x-auto border-border max-sm:max-w-[252px] max-sm:border-b max-sm:pb-2 sm:flex-col sm:border-r sm:pr-2">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={preset.pick}
+                    className={cn("cursor-pointer px-2.5 py-1.5 text-left text-[13px] font-medium whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset", round.small)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div>{children}</div>
+          </div>
+        )}
+        {(clearable || extra) && (
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-2">
+            <span>{extra}</span>
             <button
               type="button"
               onClick={() => { onClear(); close() }}
-              className={cn("cursor-pointer px-2.5 py-1 text-xs font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", round.small)}
+              className={cn(!clearable && "invisible", "cursor-pointer px-2.5 py-1 text-xs font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", round.small)}
             >
               {clearLabel}
             </button>
@@ -182,7 +216,10 @@ export function DatePicker({
   defaultValue = null,
   onValueChange,
   placeholder = "Pick a date",
-  format = { dateStyle: "medium" },
+  time = false,
+  timeLabel = "Time",
+  presets,
+  format = time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
   min,
   max,
   isDisabled,
@@ -193,6 +230,10 @@ export function DatePicker({
   value?: Date | null
   defaultValue?: Date | null
   onValueChange?: (value: Date | null) => void
+  /** Adds a time field. The calendar then stays open after a day is picked. */
+  time?: boolean
+  timeLabel?: string
+  presets?: DatePreset<Date>[]
 }) {
   const [open, setOpen, closeIn] = useOpen()
   const [inner, setInner] = React.useState(defaultValue)
@@ -211,12 +252,40 @@ export function DatePicker({
       open={open}
       setOpen={setOpen}
       onClear={() => set(null)}
+      withTime={time}
+      presets={presets?.map((preset) => ({
+        label: preset.label,
+        pick: () => {
+          set(valueOf(preset))
+          if (!time) closeIn(180)
+        },
+      }))}
+      extra={
+        time && (
+          <label className="flex items-center gap-2 text-xs font-semibold">
+            {timeLabel}
+            <input
+              type="time"
+              disabled={!current}
+              value={current ? clock(current) : ""}
+              onChange={(e) => {
+                if (!current || !e.target.value) return
+                const [hours, minutes] = e.target.value.split(":").map(Number)
+                set(new Date(current.getFullYear(), current.getMonth(), current.getDate(), hours, minutes))
+              }}
+              className="h-8 rounded-md border border-input bg-background px-2 text-sm font-normal tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 dark:scheme-dark"
+            />
+          </label>
+        )
+      }
     >
       <Calendar
         autoFocus
         {...{ min, max, isDisabled, locale, weekStartsOn, shape: props.shape }}
         value={current}
         onValueChange={(next) => {
+          // A new day keeps the time. The first one starts at nine in the morning.
+          if (time) return set(new Date(next.getFullYear(), next.getMonth(), next.getDate(), current?.getHours() ?? 9, current?.getMinutes() ?? 0))
           set(next)
           closeIn(180) // long enough to see where it landed
         }}
@@ -232,6 +301,7 @@ export function DateRangePicker({
   defaultValue = empty,
   onValueChange,
   placeholder = "Pick dates",
+  presets,
   format = { dateStyle: "medium" },
   min,
   max,
@@ -243,6 +313,7 @@ export function DateRangePicker({
   value?: DateRange
   defaultValue?: DateRange
   onValueChange?: (value: DateRange) => void
+  presets?: DatePreset<DateRange>[]
 }) {
   const [open, setOpen, closeIn] = useOpen()
   const [inner, setInner] = React.useState(defaultValue)
@@ -263,6 +334,13 @@ export function DateRangePicker({
       open={open}
       setOpen={setOpen}
       onClear={() => set(empty)}
+      presets={presets?.map((preset) => ({
+        label: preset.label,
+        pick: () => {
+          set(valueOf(preset))
+          closeIn(260)
+        },
+      }))}
     >
       <Calendar
         autoFocus

@@ -65,7 +65,7 @@ export function HoverCard({ content, side = "bottom", align = "center", delay = 
         {...hover}
         onFocus={() => change(true, 0)}
         className={cn(
-          "inset-auto m-0 [&:not(:popover-open)]:hidden w-72 max-w-[calc(100vw-1rem)] overflow-visible border border-border bg-background p-4 text-left text-sm text-foreground shadow-lg",
+          "inset-auto m-0 h-auto [&:not(:popover-open)]:hidden w-72 max-w-[calc(100vw-1rem)] overflow-visible border border-border bg-background p-4 text-left text-sm text-foreground shadow-lg",
           round.card,
           className
         )}
