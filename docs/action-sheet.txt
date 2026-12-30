@@ -1,0 +1,138 @@
+# Action sheet
+
+A list of actions from the bottom of the screen.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/action-sheet
+```
+
+## When to use
+
+- Two to six actions for one thing on a phone.
+- Actions that deserve a moment of thought, such as deleting.
+
+## When not to use
+
+- Menus on a computer. Use Dropdown menu.
+- Forms or long content. Use Drawer.
+
+## Usage
+
+```tsx
+import { ActionSheet, ActionSheetContent, ActionSheetItem, ActionSheetTrigger } from "@/components/ui/action-sheet"
+import { Button } from "@/components/ui/button"
+
+export function PhotoMenu({ share, remove }: { share: () => void; remove: () => void }) {
+  return (
+    <ActionSheet>
+      <ActionSheetTrigger><Button>Options</Button></ActionSheetTrigger>
+      <ActionSheetContent title="Photo">
+        <ActionSheetItem onSelect={share}>Share</ActionSheetItem>
+        <ActionSheetItem destructive onSelect={remove}>Delete</ActionSheetItem>
+      </ActionSheetContent>
+    </ActionSheet>
+  )
+}
+```
+
+## Examples
+
+### Choosing one
+
+Use aria-pressed to mark the current choice.
+
+```tsx
+import { useState } from "react"
+import { ActionSheet, ActionSheetContent, ActionSheetItem, ActionSheetTrigger } from "@/components/ui/action-sheet"
+import { Button } from "@/components/ui/button"
+
+const orders = ["Newest first", "Oldest first", "Most liked"]
+
+export default function Example() {
+  const [order, setOrder] = useState(orders[0])
+  return (
+    <ActionSheet>
+      <ActionSheetTrigger><Button variant="outline">Sort: {order}</Button></ActionSheetTrigger>
+      <ActionSheetContent title="Sort comments by">
+        {orders.map((name) => (
+          <ActionSheetItem key={name} aria-pressed={name === order} onSelect={() => setOrder(name)} className="aria-pressed:font-semibold aria-pressed:text-primary">{name}</ActionSheetItem>
+        ))}
+      </ActionSheetContent>
+    </ActionSheet>
+  )
+}
+```
+
+### Not available
+
+Say why in the description.
+
+```tsx
+import { ActionSheet, ActionSheetContent, ActionSheetItem, ActionSheetTrigger } from "@/components/ui/action-sheet"
+import { Button } from "@/components/ui/button"
+
+export default function Example() {
+  return (
+    <ActionSheet>
+      <ActionSheetTrigger><Button variant="outline">Message options</Button></ActionSheetTrigger>
+      <ActionSheetContent title="Message from Ravi" description="Sent more than an hour ago, so it can't be edited." cancelLabel="Close">
+        <ActionSheetItem>Reply</ActionSheetItem>
+        <ActionSheetItem>Copy text</ActionSheetItem>
+        <ActionSheetItem disabled>Edit</ActionSheetItem>
+      </ActionSheetContent>
+    </ActionSheet>
+  )
+}
+```
+
+## API reference
+
+### ActionSheet, ActionSheetTrigger
+
+The same as Dialog and DialogTrigger.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| open | boolean |  | Controls it from outside. |
+| onOpenChange | (open: boolean) => void |  | Runs when it opens or closes. |
+
+### ActionSheetContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| title | ReactNode | required | What the actions are about. |
+| description | ReactNode |  | One line of detail. |
+| cancelLabel | string | "Cancel" | Words on the last button. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### ActionSheetItem
+
+Also takes native button props.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onSelect | () => void |  | Runs, and then the sheet closes. |
+| icon | ReactNode |  | An icon in front. |
+| destructive | boolean | false | Red, for something that is lost for good. |
+| disabled | boolean | false | Greys it out. |
+
+## Keyboard
+
+- Up and Down: Move between the actions.
+- Enter or Space: Runs the action and closes the sheet.
+- Escape: Closes it without doing anything.
+
+## Accessibility
+
+- The title is read first, so people know what they are about to change.
+- Focus returns to the button that opened it.
+
+## Motion
+
+- Slides up on a spring. Drag it down to put it away, or flick it.
+
+## Notes for AI
+
+- Put the destructive action last, and never add your own Cancel.

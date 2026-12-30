@@ -1,0 +1,109 @@
+# Tag input
+
+Turns typed text into a list of tags.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/tag-input
+```
+
+## When to use
+
+- Skills, topics and labels people make up themselves.
+- Lists of email addresses.
+
+## When not to use
+
+- Picking from a known list. Use Combobox with multiple.
+- One value. Use Input.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { TagInput } from "@/components/ui/tag-input"
+
+export function Skills() {
+  const [skills, setSkills] = useState<string[]>([])
+  return (
+    <Field label="Skills" hint="Press Enter after each one.">
+      <TagInput value={skills} onValueChange={setSkills} />
+    </Field>
+  )
+}
+```
+
+## Examples
+
+### Checking each one
+
+check returns a message for a tag that is not allowed. Try a word that is not an address.
+
+```tsx
+import { Field } from "@/components/ui/input"
+import { TagInput } from "@/components/ui/tag-input"
+
+const isEmail = (text: string) => (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(text) ? undefined : `"${text}" isn't an email address.`)
+
+export default function Example() {
+  return (
+    <Field label="Invite" hint="Paste a whole list at once." className="max-w-sm">
+      <TagInput check={isEmail} defaultValue={["mina@example.com"]} placeholder="name@example.com" />
+    </Field>
+  )
+}
+```
+
+### A limit
+
+What doesn't fit stays in the field.
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { TagInput } from "@/components/ui/tag-input"
+
+export default function Example() {
+  const [topics, setTopics] = useState(["Travel", "Food"])
+  return (
+    <Field label="Topics" hint={`${topics.length} of 3`} className="max-w-sm">
+      <TagInput max={3} value={topics} onValueChange={setTopics} />
+    </Field>
+  )
+}
+```
+
+## API reference
+
+### TagInput
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string[] |  | Controls it from outside. |
+| defaultValue | string[] | [] | Where it starts. |
+| onValueChange | (tags: string[]) => void |  | Runs when a tag is added or removed. |
+| check | (tag: string) => string \| undefined |  | Return a message to refuse a tag. |
+| max | number |  | No more tags than this. |
+| name | string |  | Sent with a form, once for each tag. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Enter or comma: Adds the tag.
+- Backspace: In an empty field, removes the last tag.
+
+## Accessibility
+
+- Adding and removing is announced.
+- Typing Chinese or Japanese works: Enter only adds a tag once the characters are chosen.
+
+## Motion
+
+- New tags pop in.
+- A tag that is already there hops, so you see where it is.
+
+## Notes for AI
+
+- Put rules in check, not in onValueChange.

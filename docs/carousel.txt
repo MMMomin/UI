@@ -1,6 +1,6 @@
 # Carousel
 
-Drag it, flick it, and it springs to the nearest slide.
+Browses a row of slides by dragging, arrows or keys.
 
 ## Installation
 
@@ -35,6 +35,74 @@ export function Photos({ photos }: { photos: { src: string; alt: string }[] }) {
 ```
 
 ## Examples
+
+### With thumbnails
+
+Small pictures below drive the large one.
+
+```tsx
+import { useState } from "react"
+import { Carousel } from "@/components/ui/carousel"
+
+const views = [
+  { name: "Front", className: "bg-linear-135 from-blue-700 to-sky-300" },
+  { name: "Side", className: "bg-linear-135 from-emerald-700 to-lime-300" },
+  { name: "Back", className: "bg-linear-135 from-orange-700 to-amber-300" },
+  { name: "Detail", className: "bg-linear-135 from-fuchsia-800 to-pink-300" },
+]
+
+export default function Example() {
+  const [index, setIndex] = useState(0)
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <Carousel index={index} onIndexChange={setIndex} arrows={false} dots={false} aria-label="Product pictures">
+        {views.map((view) => <div key={view.name} className={`grid h-48 place-items-end p-3 ${view.className}`}><span className="rounded-md bg-black/60 px-2 py-0.5 text-sm font-semibold text-white">{view.name}</span></div>)}
+      </Carousel>
+      <div className="grid grid-cols-4 gap-2">
+        {views.map((view, i) => (
+          <button
+            key={view.name}
+            type="button"
+            aria-label={`Show ${view.name}`}
+            aria-current={i === index || undefined}
+            onClick={() => setIndex(i)}
+            className={`h-14 cursor-pointer rounded-md opacity-60 ring-offset-2 ring-offset-background transition-[opacity,scale] duration-300 ease-[cubic-bezier(.3,1.9,.5,1)] outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-current:opacity-100 aria-current:ring-2 aria-current:ring-primary ${view.className}`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+### Plays by itself
+
+It waits while you hover, drag or tab into it, and has a pause button.
+
+```tsx
+import { Carousel } from "@/components/ui/carousel"
+
+const quotes = [
+  { text: "We moved in a week early and nobody noticed the switch.", who: "Priya, studio lead" },
+  { text: "The first tool my whole team opened without being asked.", who: "Marcus, operations" },
+  { text: "It does three things, and it does them well.", who: "Lena, founder" },
+]
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-md">
+      <Carousel autoPlay={4000} arrows={false} aria-label="What customers say">
+        {quotes.map((quote) => (
+          <figure key={quote.who} className="grid h-40 content-center gap-3 rounded-lg border border-border bg-background px-8 text-center">
+            <blockquote className="text-balance">{quote.text}</blockquote>
+            <figcaption className="text-sm text-muted-foreground">{quote.who}</figcaption>
+          </figure>
+        ))}
+      </Carousel>
+    </div>
+  )
+}
+```
 
 ### Several at once
 
@@ -97,6 +165,7 @@ Each child is one slide. Also takes the props of a section.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | index | number |  | The slide in view, starting at 0, when you control it. |
+| autoPlay | number |  | Milliseconds on each slide. Adds a pause button. |
 | defaultIndex | number | 0 | The slide to start on. |
 | onIndexChange | (index: number) => void |  | Runs when another slide comes into view. |
 | perView | number | 1 | Slides side by side. |

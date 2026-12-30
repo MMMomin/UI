@@ -1,6 +1,6 @@
 # Badge
 
-A small label for a status or a count. It pops when its number changes.
+Marks a status, a category or a count.
 
 ## Installation
 
@@ -31,6 +31,55 @@ export function BuildStatus({ failed }: { failed: boolean }) {
 ```
 
 ## Examples
+
+### Icons and live
+
+live sends out a slow ring from the dot.
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+export default function Example() {
+  return (
+    <>
+      <Badge variant="danger" live>Recording</Badge>
+      <Badge variant="success" live>3 people here</Badge>
+      <Badge variant="success" icon={<Icon d="M3.5 8.5l3 3 6-7" />}>Paid</Badge>
+      <Badge variant="warning" icon={<Icon d="M8 4.5V8l2.25 1.5M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z" />}>Due today</Badge>
+      <Badge variant="primary" icon={<Icon d="M8 13V3.5M4 7l4-4 4 4" />}>12%</Badge>
+    </>
+  )
+}
+```
+
+### Removable
+
+For filters and tags.
+
+```tsx
+import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+
+const all = ["Penang", "Under $120", "Pool", "Free parking"]
+
+export default function Example() {
+  const [filters, setFilters] = useState(all)
+  return (
+    <div className="flex min-h-8 flex-wrap items-center justify-center gap-2">
+      {filters.map((filter) => (
+        <Badge key={filter} variant="outline" removeLabel={`Remove ${filter}`} onRemove={() => setFilters(filters.filter((one) => one !== filter))}>{filter}</Badge>
+      ))}
+      <Button size="sm" variant="ghost" onClick={() => setFilters(filters.length ? [] : all)}>{filters.length ? "Clear all" : "Bring them back"}</Button>
+    </div>
+  )
+}
+```
 
 ### Variants
 
@@ -114,6 +163,9 @@ Also takes the props of a span.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | variant | "neutral" \| "primary" \| "outline" \| "success" \| "warning" \| "danger" | "neutral" | The color. |
+| icon | ReactNode |  | Before the words. |
+| live | boolean | false | A dot with a slow ring around it. |
+| onRemove | () => void |  | Adds a small cross. |
 | size | "sm" \| "md" | "md" | 20 or 24 pixels tall. |
 | dot | boolean | false | A small dot before the words. |
 | shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |

@@ -1,6 +1,6 @@
 # Button
 
-Squashes when you press it, and shows how the work is going.
+Starts an action, with loading, success and error states built in.
 
 ## Installation
 
@@ -35,6 +35,36 @@ export function SaveBar({ saving, save }: { saving: boolean; save: () => void })
 ```
 
 ## Examples
+
+### Count, keys and arrow
+
+Badge and Kbd fit inside.
+
+```tsx
+import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
+
+export default function Example() {
+  const [likes, setLikes] = useState(128)
+  const liked = likes === 129
+  return (
+    <>
+      <Button variant="outline" aria-pressed={liked} onClick={() => setLikes(liked ? 128 : 129)}>
+        <svg viewBox="0 0 16 16" className={`size-4 ${liked ? "fill-red-600 text-red-600" : "fill-none"}`} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M8 13.5S2.25 10 2.25 6.25A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.75 1.25C13.75 10 8 13.5 8 13.5z" /></svg>
+        Like
+        <Badge size="sm">{likes}</Badge>
+      </Button>
+      <Button variant="secondary">Search <Kbd keys="mod+k" /></Button>
+      <Button>
+        Next step
+        <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+      </Button>
+    </>
+  )
+}
+```
 
 ### Variants
 

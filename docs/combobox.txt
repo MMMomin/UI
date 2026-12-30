@@ -1,6 +1,6 @@
 # Combobox
 
-A select you can type in. Choices can stack up as tags that pop in.
+A searchable select for one choice or many.
 
 ## Installation
 
@@ -38,6 +38,64 @@ export function Assignee() {
 ```
 
 ## Examples
+
+### Groups and icons
+
+Headings stay while you search, as long as something under them matches.
+
+```tsx
+import { Combobox } from "@/components/ui/combobox"
+import { Field } from "@/components/ui/input"
+
+const Dot = ({ color }: { color: string }) => <span className={`size-2.5 rounded-full ${color}`} />
+
+const people = [
+  { value: "mina", label: "Mina Tan", hint: "Design", group: "Your team", icon: <Dot color="bg-emerald-500" /> },
+  { value: "ravi", label: "Ravi Kumar", hint: "Engineering", group: "Your team", icon: <Dot color="bg-emerald-500" /> },
+  { value: "sofia", label: "Sofia Reyes", hint: "Product", group: "Your team", icon: <Dot color="bg-amber-400" /> },
+  { value: "tom", label: "Tom Becker", hint: "Northwind", group: "Guests", icon: <Dot color="bg-muted-foreground/50" /> },
+  { value: "yuki", label: "Yuki Mori", hint: "Contoso", group: "Guests", icon: <Dot color="bg-emerald-500" /> },
+]
+
+export default function Example() {
+  return (
+    <Field label="Assign to" className="max-w-xs">
+      <Combobox options={people} placeholder="Find someone" />
+    </Field>
+  )
+}
+```
+
+### Add a new one
+
+When nothing matches, offer to add what was typed.
+
+```tsx
+import { useState } from "react"
+import { Combobox, type ComboboxOption } from "@/components/ui/combobox"
+import { Field } from "@/components/ui/input"
+
+const first = ["Bug", "Idea", "Question"].map((label) => ({ value: label.toLowerCase(), label }))
+
+export default function Example() {
+  const [options, setOptions] = useState<ComboboxOption[]>(first)
+  return (
+    <Field label="Labels" hint="Type a word that isn't there, then press Enter." className="max-w-sm">
+      <Combobox
+        multiple
+        options={options}
+        defaultValue={["idea"]}
+        placeholder="Add a label"
+        onCreate={(text) => {
+          const option = { value: text.toLowerCase(), label: text }
+          setOptions((all) => [...all, option])
+          return option
+        }}
+      />
+    </Field>
+  )
+}
+```
 
 ### Several
 
@@ -151,7 +209,8 @@ export default function Example() {
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| options | { value, label, hint?, disabled? }[] | required | What can be picked. |
+| options | { value, label, hint?, icon?, group?, disabled? }[] | required | What can be picked. |
+| onCreate | (text: string) => option |  | Offers to add what was typed. Return the new option. |
 | value | string \| null, or string[] |  | The choice, when you control it. A list with multiple. |
 | defaultValue | string \| null, or string[] |  | The choice to start with. |
 | onValueChange | (value) => void |  | Runs when the choice changes. |
@@ -168,7 +227,7 @@ export default function Example() {
 
 ## Keyboard
 
-- Type: Filters the list.
+- Typing: Filters the list.
 - Up and Down: Open the list and move the highlight.
 - Enter: Picks the highlighted option.
 - Backspace: With multiple and an empty box, removes the last tag.

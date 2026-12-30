@@ -1,6 +1,6 @@
 # Slider
 
-The thumb stretches as it moves, and its bubble sways behind.
+Picks a value or a range by dragging.
 
 ## Installation
 
@@ -32,6 +32,177 @@ export function Volume() {
 ```
 
 ## Examples
+
+### Large
+
+A thick bar with the icon and the value inside. Good for touch screens.
+
+```tsx
+import { useState } from "react"
+import { Slider } from "@/components/ui/slider"
+
+const Sun = () => (
+  <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <circle cx="8" cy="8" r="2.75" /><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1" />
+  </svg>
+)
+const Heat = () => (
+  <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <path d="M6 9.25V3.5a2 2 0 0 1 4 0v5.75a3.25 3.25 0 1 1-4 0zM8 7v4.5" />
+  </svg>
+)
+
+export default function Example() {
+  const [light, setLight] = useState([70])
+  const [heat, setHeat] = useState([21])
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <Slider size="lg" value={light} onValueChange={setLight} start={<Sun />} end={`${light[0]}%`} labels={["Brightness"]} formatValue={(v) => `${v}%`} bubble="never" />
+      <Slider size="lg" min={16} max={28} step={0.5} value={heat} onValueChange={setHeat} start={<Heat />} end={`${heat[0]}°`} labels={["Temperature"]} formatValue={(v) => `${v} degrees`} bubble="never" />
+    </div>
+  )
+}
+```
+
+### Price with a chart
+
+The bars show where most homes are. minGap keeps the two thumbs apart.
+
+```tsx
+import { useState } from "react"
+import { Slider } from "@/components/ui/slider"
+
+// How many homes there are at each price.
+const homes = [2, 4, 7, 12, 18, 25, 31, 28, 22, 19, 14, 11, 9, 6, 5, 3, 3, 2, 1, 1]
+const step = 20
+
+export default function Example() {
+  const [price, setPrice] = useState([80, 240])
+  const inside = (i: number) => i * step >= price[0] && (i + 1) * step <= price[1]
+  const found = homes.reduce((sum, count, i) => sum + (inside(i) ? count : 0), 0)
+  return (
+    <div className="w-full max-w-sm">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="font-semibold">Price per night</span>
+        <span className="tabular-nums">${price[0]} to ${price[1]}</span>
+      </div>
+      <div aria-hidden="true" className="mx-2.5 mt-4 -mb-3.5 flex h-16 items-end gap-0.5">
+        {homes.map((count, i) => (
+          <span key={i} style={{ height: `${(count / 31) * 100}%` }} className={`flex-1 rounded-t-xs transition-colors ${inside(i) ? "bg-primary/70" : "bg-muted"}`} />
+        ))}
+      </div>
+      <Slider max={400} step={step} minGap={40} value={price} onValueChange={setPrice} labels={["Lowest price", "Highest price"]} formatValue={(v) => `$${v}`} />
+      <p aria-live="polite" className="mt-1 text-center text-sm text-muted-foreground">{found} homes</p>
+    </div>
+  )
+}
+```
+
+### Vertical
+
+An equalizer. Each fill starts at zero and goes up or down.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
+
+const bands = ["60", "250", "1k", "4k", "12k"]
+const flat = [0, 0, 0, 0, 0]
+
+export default function Example() {
+  const [levels, setLevels] = useState([6, 3, -2, 2, 5])
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div className="flex gap-6 sm:gap-9">
+        {bands.map((band, i) => (
+          <div key={band} className="grid justify-items-center gap-2 text-xs text-muted-foreground tabular-nums">
+            <Slider
+              orientation="vertical"
+              min={-12}
+              max={12}
+              origin={0}
+              value={[levels[i]]}
+              onValueChange={([next]) => setLevels((all) => all.map((level, n) => (n === i ? next : level)))}
+              labels={[`${band} hertz`]}
+              formatValue={(v) => `${v > 0 ? "+" : ""}${v} dB`}
+            />
+            {band}
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setLevels([9, 5, 0, -2, -4])}>More bass</Button>
+        <Button size="sm" variant="ghost" onClick={() => setLevels(flat)}>Flat</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### With an exact number
+
+Drag for a rough value, or type the exact one.
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  const [seats, setSeats] = useState(24)
+  return (
+    <Field label="Seats" hint={`$${seats * 12} per month`} className="max-w-sm">
+      <div className="flex items-center gap-3">
+        <Slider min={1} max={100} value={[seats]} onValueChange={([next]) => setSeats(next)} />
+        <NumberInput controls="stacked" min={1} max={100} value={seats} onValueChange={(next) => setSeats(next ?? 1)} aria-label="Seats, exact number" className="w-24 shrink-0" />
+      </div>
+    </Field>
+  )
+}
+```
+
+### From the middle
+
+origin sets where the fill starts. Press a label to jump there.
+
+```tsx
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider
+        min={-50}
+        max={50}
+        step={5}
+        origin={0}
+        defaultValue={[20]}
+        marks={[{ value: -50, label: "Left" }, { value: 0, label: "Center" }, { value: 50, label: "Right" }]}
+        labels={["Balance"]}
+        formatValue={(v) => (v === 0 ? "Center" : `${Math.abs(v)} ${v < 0 ? "left" : "right"}`)}
+      />
+    </div>
+  )
+}
+```
+
+### Bubbles that stay
+
+For when the value should always be in view.
+
+```tsx
+import { Slider } from "@/components/ui/slider"
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-sm pt-8">
+      <Slider bubble="always" defaultValue={[25, 75]} minGap={15} labels={["From", "To"]} formatValue={(v) => `${v}%`} />
+    </div>
+  )
+}
+```
 
 ### Range
 
@@ -151,6 +322,11 @@ export default function Example() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | value | number[] |  | Controls it from outside. One number per thumb. |
+| orientation | "horizontal" \| "vertical" | "horizontal" | A vertical one is 192 pixels tall. Change it with className. |
+| origin | number |  | Where the fill starts, for example 0 on a scale from -50 to 50. |
+| minGap | number | 0 | For a range: the smallest distance between the two thumbs. |
+| bubble | "active" \| "always" \| "never" | "active" | When the bubble shows. Active means while dragging or using the keyboard. |
+| start, end | ReactNode |  | An icon or a short text at each end. |
 | defaultValue | number[] | [0] | Where it starts if you don't control it. |
 | onValueChange | (value: number[]) => void |  | Runs while it moves. |
 | onValueCommit | (value: number[]) => void |  | Runs when a drag or key press ends. Good for saving. |
@@ -159,7 +335,7 @@ export default function Example() {
 | formatValue | (value: number) => string | String | Text in the bubble and for screen readers. |
 | labels | string[] | from Field | A name for each thumb. |
 | name | string |  | Sends the values with a form. |
-| size | "sm" \| "md" | "md" | Size of the thumb and track. |
+| size | "sm" \| "md" \| "lg" | "md" | Size of the thumb and track. Large is a thick bar. |
 | disabled | boolean | false | Stops all input. |
 | shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
 
@@ -178,6 +354,7 @@ export default function Example() {
 
 ## Motion
 
+- While it is held, a soft ring grows around the thumb.
 - Click the track: the thumb springs there and stretches on the way.
 - Drag: it stays close to your finger while the bubble leans back.
 - The bubble pops in on drag or keyboard focus.

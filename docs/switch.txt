@@ -1,6 +1,6 @@
 # Switch
 
-A toggle whose thumb leans, stretches and snaps into place.
+Turns a setting on or off right away.
 
 ## Installation
 
@@ -36,6 +36,38 @@ export function SummarySetting() {
 ```
 
 ## Examples
+
+### Icons in the thumb
+
+They turn and trade places as the thumb travels.
+
+```tsx
+import { useState } from "react"
+import { Switch } from "@/components/ui/switch"
+
+const Sun = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><circle cx="8" cy="8" r="2.75" /><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9" /></svg>
+)
+const Moon = () => (
+  <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 9.75A6 6 0 0 1 6.25 2.5a6 6 0 1 0 7.25 7.25z" /></svg>
+)
+const Yes = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+)
+const No = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+)
+
+export default function Example() {
+  const [dark, setDark] = useState(false)
+  return (
+    <div className="flex flex-wrap items-center gap-8 text-sm font-semibold">
+      <label className="flex cursor-pointer items-center gap-3"><Switch checked={dark} onCheckedChange={setDark} icons={{ on: <Moon />, off: <Sun /> }} />{dark ? "Dark" : "Light"}</label>
+      <label className="flex cursor-pointer items-center gap-3"><Switch defaultChecked icons={{ on: <Yes />, off: <No /> }} />Send receipts</label>
+    </div>
+  )
+}
+```
 
 ### States
 
@@ -244,6 +276,7 @@ Also takes native button props, including disabled and aria-invalid.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | checked | boolean |  | Controls it from outside. Use with onCheckedChange. |
+| icons | { on, off } |  | Small pictures inside the thumb. |
 | defaultChecked | boolean | false | Where it starts if you don't control it. |
 | onCheckedChange | (checked: boolean) => void |  | Runs with the new value. |
 | size | "sm" \| "md" | "md" | Size of the track and thumb. |

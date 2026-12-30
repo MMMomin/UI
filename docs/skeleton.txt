@@ -1,6 +1,6 @@
 # Skeleton
 
-Grey shapes that hold a place, then let the real content spring in.
+Holds the layout in place while content loads.
 
 ## Installation
 

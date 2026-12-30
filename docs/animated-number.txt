@@ -1,0 +1,122 @@
+# Animated number
+
+Rolls digits to each new value.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/animated-number
+```
+
+## When to use
+
+- Totals, balances and counters that change while you watch.
+- Numbers that follow a filter or a tab.
+
+## When not to use
+
+- Numbers that never change.
+- Several times a second, such as a stopwatch.
+
+## Usage
+
+```tsx
+import { AnimatedNumber } from "@/components/ui/animated-number"
+
+export function Total({ amount }: { amount: number }) {
+  return <AnimatedNumber value={amount} format={{ style: "currency", currency: "USD" }} />
+}
+```
+
+## Examples
+
+### Countdown
+
+One number for each part, always with two digits.
+
+```tsx
+import { useEffect, useState } from "react"
+import { AnimatedNumber } from "@/components/ui/animated-number"
+
+const two = { minimumIntegerDigits: 2 }
+
+export default function Example() {
+  const [left, setLeft] = useState(3 * 3600 + 24 * 60 + 9)
+  useEffect(() => {
+    const timer = setInterval(() => setLeft((now) => Math.max(0, now - 1)), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const parts = [["Hours", Math.floor(left / 3600)], ["Minutes", Math.floor(left / 60) % 60], ["Seconds", left % 60]] as const
+  return (
+    <div role="timer" aria-label="Sale ends in" className="flex gap-3">
+      {parts.map(([name, value]) => (
+        <div key={name} className="grid min-w-20 justify-items-center gap-1 rounded-lg border border-border bg-background py-3">
+          <AnimatedNumber value={value} format={two} className="text-3xl font-semibold" />
+          <span className="text-xs text-muted-foreground">{name}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+### Figures that switch
+
+Percent, decimals and thousands all work.
+
+```tsx
+import { useState } from "react"
+import { AnimatedNumber } from "@/components/ui/animated-number"
+import { Card, CardContent } from "@/components/ui/card"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const data = { week: { visits: 8420, rate: 0.032, time: 2.4 }, month: { visits: 36190, rate: 0.041, time: 2.9 } }
+
+export default function Example() {
+  const [span, setSpan] = useState<keyof typeof data>("week")
+  const now = data[span]
+  return (
+    <div className="grid w-full max-w-lg justify-items-center gap-4">
+      <Tabs value={span} onValueChange={(next) => setSpan(next as keyof typeof data)}>
+        <TabsList size="sm" aria-label="Period"><TabsTrigger value="week">Week</TabsTrigger><TabsTrigger value="month">Month</TabsTrigger></TabsList>
+      </Tabs>
+      <div className="grid w-full gap-3 sm:grid-cols-3">
+        <Card><CardContent className="grid gap-1.5 pt-5"><p className="text-sm text-muted-foreground">Visits</p><AnimatedNumber value={now.visits} className="text-2xl font-semibold" /></CardContent></Card>
+        <Card><CardContent className="grid gap-1.5 pt-5"><p className="text-sm text-muted-foreground">Sign-ups</p><AnimatedNumber value={now.rate} format={{ style: "percent", minimumFractionDigits: 1 }} className="text-2xl font-semibold" /></CardContent></Card>
+        <Card><CardContent className="grid gap-1.5 pt-5"><p className="text-sm text-muted-foreground">Minutes each</p><AnimatedNumber value={now.time} format={{ minimumFractionDigits: 1 }} className="text-2xl font-semibold" /></CardContent></Card>
+      </div>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### AnimatedNumber
+
+Also takes the props of a span.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number | required | The number. |
+| format | Intl.NumberFormatOptions |  | How to write it. |
+| locale | string | "en-US" | Language of the format. |
+| announce | boolean | false | Reads changes out loud. |
+
+## Keyboard
+
+- None: It isn't a control.
+
+## Accessibility
+
+- Screen readers get the whole number, not the rolling digits.
+- Turn announce on for one important number, never for a clock.
+
+## Motion
+
+- Each digit has its own spring, so they settle one after another.
+- From 9 to 10 it rolls on instead of going back.
+
+## Notes for AI
+
+- Pass the raw number and set format, never a string.

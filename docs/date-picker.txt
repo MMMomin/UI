@@ -1,6 +1,6 @@
 # Date picker
 
-A calendar where the chosen day slides to the next one you pick.
+Picks a day or a range from a calendar.
 
 ## Installation
 
@@ -10,15 +10,15 @@ npx shadcn@latest add MMMomin/ui/date-picker
 
 ## When to use
 
+- A date far back, such as a date of birth.
 - A date near today: due dates, bookings, deliveries.
 - A stay or a period, with a start and an end.
 - Dates with limits, such as weekdays only.
 
 ## When not to use
 
-- Birthdays and other dates far back. Three short inputs are quicker.
 - A rough time such as this month. Offer a few choices.
-- Times of day. This picks dates only.
+- A time without a date. Use an input with type time.
 
 ## Usage
 
@@ -33,6 +33,76 @@ export function DueDate() {
 ```
 
 ## Examples
+
+### Quick choices
+
+Beside the calendar, or above it on a phone.
+
+```tsx
+import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
+
+const inDays = (n: number) => () => {
+  const now = new Date()
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)
+}
+const past = (days: number) => () => ({ from: inDays(1 - days)(), to: inDays(0)() })
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-lg gap-4 sm:grid-cols-2">
+      <DatePicker
+        aria-label="Remind me"
+        placeholder="Remind me on"
+        presets={[{ label: "Today", value: inDays(0) }, { label: "Tomorrow", value: inDays(1) }, { label: "In a week", value: inDays(7) }, { label: "In a month", value: inDays(30) }]}
+      />
+      <DateRangePicker
+        aria-label="Report"
+        placeholder="Report period"
+        align="end"
+        presets={[{ label: "Last 7 days", value: past(7) }, { label: "Last 30 days", value: past(30) }, { label: "Last 90 days", value: past(90) }]}
+      />
+    </div>
+  )
+}
+```
+
+### Date and time
+
+The calendar stays open so both can be set.
+
+```tsx
+import { useState } from "react"
+import { DatePicker } from "@/components/ui/date-picker"
+import { Field } from "@/components/ui/input"
+
+export default function Example() {
+  const [date, setDate] = useState<Date | null>(new Date(2027, 2, 18, 14, 30))
+  return (
+    <Field label="Publish at" className="max-w-xs">
+      <DatePicker time value={date} onValueChange={setDate} placeholder="Pick a day and a time" />
+    </Field>
+  )
+}
+```
+
+### Date of birth
+
+From days to months to years in two presses.
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+import { Field } from "@/components/ui/input"
+
+const today = new Date()
+
+export default function Example() {
+  return (
+    <Field label="Date of birth" hint="Press the month to jump to a month, and once more for a year." className="max-w-xs">
+      <DatePicker defaultValue={new Date(1994, 5, 12)} min={new Date(1920, 0, 1)} max={today} format={{ dateStyle: "long" }} />
+    </Field>
+  )
+}
+```
 
 ### Range
 
@@ -194,6 +264,8 @@ export default function Example() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | value | Date \| null |  | Controls it from outside. |
+| time | boolean | false | Adds a time field. A form then gets YYYY-MM-DDTHH:MM. |
+| presets | { label, value }[] |  | Quick choices. value can be a function, so Today is always right. |
 | defaultValue | Date \| null | null | Where it starts if you don't control it. |
 | onValueChange | (value: Date \| null) => void |  | Runs when a day is picked or cleared. |
 | placeholder | string | "Pick a date" | Text while it's empty. |
@@ -218,6 +290,7 @@ The month view on its own. The pickers take these props too, except mode.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | mode | "single" \| "range" | "single" | One day, or a start and an end. |
+| presets | { label, value }[] |  | Quick choices, each with a from and a to. |
 | min, max | Date |  | First and last day that can be picked. |
 | isDisabled | (date: Date) => boolean |  | Return true to block a day. |
 | locale | string | "en-US" | Language of the names. |

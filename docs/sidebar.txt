@@ -1,0 +1,247 @@
+# Sidebar
+
+Navigation at the side of an app. It folds to icons, and becomes a sheet on phones.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/sidebar
+```
+
+## When to use
+
+- Tools and dashboards with many sections.
+- Apps people keep open all day.
+
+## When not to use
+
+- Websites with a few pages. Use Navbar.
+- Phone apps with three to five places. Use Bottom nav.
+
+## Usage
+
+```tsx
+import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem, SidebarLabel, SidebarLayout, SidebarToggle } from "@/components/ui/sidebar"
+
+export function AppLayout({ path, children }: { path: string; children: React.ReactNode }) {
+  return (
+    <SidebarLayout className="h-dvh">
+      <Sidebar>
+        <SidebarHeader><Logo /><SidebarLabel>Northside</SidebarLabel></SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup label="Shop">
+            <SidebarItem href="/orders" label="Orders" icon={<OrdersIcon />} badge={4} current={path === "/orders"} />
+            <SidebarItem href="/products" label="Products" icon={<ProductsIcon />} current={path === "/products"} />
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <main className="min-w-0 flex-1 overflow-y-auto"><SidebarToggle />{children}</main>
+    </SidebarLayout>
+  )
+}
+```
+
+## Examples
+
+### Icons only
+
+Names become tooltips, and counts become dots.
+
+```tsx
+import { useState } from "react"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarLayout, SidebarToggle } from "@/components/ui/sidebar"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+const links: [name: string, icon: string, badge?: number][] = [
+  ["Home", "M3 8.5L10 3l7 5.5M4.500 7.500V16.500h11V7.500M8 16.500v-4.500h4v4.500"],
+  ["Inbox", "M3 11l2.500-6.500h9L17 11v5H3zM3 11h4l1 2h4l1-2h4", 4],
+  ["Reports", "M3.500 16.500h13M5.500 13.500v-4M10 13.500V4.500M14.500 13.500V7.500"],
+]
+
+export default function Example() {
+  const [page, setPage] = useState("Home")
+  return (
+    <SidebarLayout defaultCollapsed shortcut={null} className="h-72 max-w-xl overflow-hidden rounded-xl border border-border bg-background">
+      <Sidebar aria-label="Shop" width={200}>
+        <SidebarContent>
+          <SidebarGroup label="Shop">
+            {links.map(([name, icon, badge]) => <SidebarItem key={name} label={name} badge={badge} current={page === name} onClick={() => setPage(name)} icon={<Icon d={icon} />} />)}
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <div className="min-w-0 flex-1 p-3">
+        <SidebarToggle />
+        <p className="p-2 text-sm text-muted-foreground">Point at an icon to see its name. A count becomes a dot.</p>
+      </div>
+    </SidebarLayout>
+  )
+}
+```
+
+### On the right
+
+For details that belong to the page.
+
+```tsx
+import { useState } from "react"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarLayout, SidebarToggle } from "@/components/ui/sidebar"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+const links: [name: string, icon: string, badge?: number][] = [
+  ["Home", "M3 8.5L10 3l7 5.5M4.500 7.500V16.500h11V7.500M8 16.500v-4.500h4v4.500"],
+  ["Inbox", "M3 11l2.500-6.500h9L17 11v5H3zM3 11h4l1 2h4l1-2h4", 4],
+  ["Reports", "M3.500 16.500h13M5.500 13.500v-4M10 13.500V4.500M14.500 13.500V7.500"],
+]
+
+export default function Example() {
+  const [page, setPage] = useState("Home")
+  return (
+    <SidebarLayout side="right" shortcut={null} className="h-72 max-w-xl overflow-hidden rounded-xl border border-border bg-background">
+      <Sidebar aria-label="Details" width={200}>
+        <SidebarContent>
+          <SidebarGroup label="Shop">
+            {links.map(([name, icon, badge]) => <SidebarItem key={name} label={name} badge={badge} current={page === name} onClick={() => setPage(name)} icon={<Icon d={icon} />} />)}
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <div className="min-w-0 flex-1 p-3">
+        <SidebarToggle />
+        <p className="p-2 text-sm text-muted-foreground">For details about what is on the page.</p>
+      </div>
+    </SidebarLayout>
+  )
+}
+```
+
+### Remember the choice
+
+Save collapsed yourself, so it is still folded next time.
+
+```tsx
+import { useState } from "react"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarLayout, SidebarToggle } from "@/components/ui/sidebar"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+const KEY = "example-sidebar"
+function saved() {
+  try {
+    return localStorage.getItem(KEY) === "folded"
+  } catch {
+    return false // storage can be blocked
+  }
+}
+
+export default function Example() {
+  const [collapsed, setCollapsed] = useState(saved)
+  const change = (next: boolean) => {
+    setCollapsed(next)
+    try {
+      localStorage.setItem(KEY, next ? "folded" : "open")
+    } catch { /* storage can be blocked */ }
+  }
+  return (
+    <SidebarLayout collapsed={collapsed} onCollapsedChange={change} shortcut={null} className="h-60 max-w-xl overflow-hidden rounded-xl border border-border bg-background">
+      <Sidebar aria-label="Account" width={200}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarItem label="Profile" current icon={<Icon d="M10 10a3.250 3.250 0 1 0 0-6.500 3.250 3.250 0 0 0 0 6.500zM3.750 17c.4-3 2.700-4.500 6.250-4.500s5.850 1.500 6.250 4.500" />} />
+            <SidebarItem label="Password" icon={<Icon d="M5 9h10v8H5zM7 9V6.500a3 3 0 0 1 6 0V9" />} />
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <div className="min-w-0 flex-1 p-3"><SidebarToggle /><p className="p-2 text-sm text-muted-foreground">Fold it, then reload the page.</p></div>
+    </SidebarLayout>
+  )
+}
+```
+
+## API reference
+
+### SidebarLayout
+
+Goes around the sidebar and the page. Give it a height.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| collapsed | boolean |  | Whether it is folded, when you control it. |
+| defaultCollapsed | boolean | false | Whether it starts folded. |
+| onCollapsedChange | (collapsed: boolean) => void |  | Runs when it folds or opens. |
+| side | "left" \| "right" | "left" | Which side it is on. |
+| breakpoint | number | 768 | Below this screen width it becomes a sheet. |
+| shortcut | string \| null | "b" | Folds it together with Ctrl or ⌘. |
+
+### Sidebar
+
+Also takes the props of a nav.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| width | number | 256 | Width in pixels when open. |
+| aria-label | string | "Main" | Name of the navigation. |
+
+### SidebarItem
+
+Also takes the props of a link. Without href it is a button.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | string | required | The name, and the tooltip when folded. |
+| icon | ReactNode |  | An icon 20 pixels wide. |
+| current | boolean | false | Marks the page people are on. |
+| badge | ReactNode |  | A count or a word at the end. |
+
+### SidebarSub
+
+Holds more items that fold out.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | string | required | The name of the set. |
+| icon | ReactNode |  | An icon 20 pixels wide. |
+| defaultOpen | boolean | false | Whether it starts open. |
+
+### SidebarGroup, SidebarHeader, SidebarContent, SidebarFooter, SidebarLabel, SidebarToggle
+
+Parts to arrange the sidebar. SidebarLabel is text that fades when it folds.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | string |  | On SidebarGroup: a heading above the items. |
+| labels | { open, close } | English | On SidebarToggle: names of the button. |
+
+## Keyboard
+
+- Ctrl B or ⌘ B: Folds or opens the sidebar.
+- Enter or Space: Follows a link, or opens a set.
+- Escape: Closes the sheet on a phone.
+
+## Accessibility
+
+- Folded items keep their names for screen readers.
+- The current page is marked, not only colored.
+- On phones it is a real dialog that keeps the focus inside.
+
+## Motion
+
+- The width springs, while the icons stay exactly where they are.
+- One highlight glides between items, also across groups.
+
+## Notes for AI
+
+- Put SidebarToggle in the page, so it can still be reached on a phone.
+- Always give items an icon, except inside SidebarSub.

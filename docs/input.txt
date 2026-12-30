@@ -1,6 +1,6 @@
 # Input
 
-Text fields with a springy focus ring, plus a label, hint and error.
+Text fields with a label, a hint and an error message.
 
 ## Installation
 
@@ -35,6 +35,131 @@ export function EmailField({ error }: { error?: string }) {
 ```
 
 ## Examples
+
+### New password
+
+PasswordStrength shows a meter and ticks off each rule. Pass your own rules if you like.
+
+```tsx
+import { useState } from "react"
+import { Field, PasswordInput, PasswordStrength } from "@/components/ui/input"
+
+export default function Example() {
+  const [password, setPassword] = useState("Squish")
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <Field label="New password">
+        <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      </Field>
+      <PasswordStrength value={password} />
+    </div>
+  )
+}
+```
+
+### Clearable search
+
+A cross pops in when there is text. Escape clears it too.
+
+```tsx
+import { useState } from "react"
+import { Input } from "@/components/ui/input"
+
+const projects = ["Website redesign", "Launch film", "Winter campaign", "Hiring plan"]
+
+export default function Example() {
+  const [query, setQuery] = useState("la")
+  const found = projects.filter((name) => name.toLowerCase().includes(query.toLowerCase()))
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <Input
+        type="search"
+        clearable
+        aria-label="Search projects"
+        placeholder="Search projects"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        start={
+          <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" />
+          </svg>
+        }
+      />
+      <ul className="grid h-24 content-start gap-1 px-1 text-sm text-muted-foreground">
+        {found.length ? found.map((name) => <li key={name}>{name}</li>) : <li>Nothing found</li>}
+      </ul>
+    </div>
+  )
+}
+```
+
+### Joined with a choice
+
+A country code in front, and a fixed ending with a counter.
+
+```tsx
+import { useState } from "react"
+import { Field, Input } from "@/components/ui/input"
+
+const codes = { MY: "+60", SG: "+65", US: "+1", GB: "+44" }
+
+export default function Example() {
+  const [country, setCountry] = useState<keyof typeof codes>("MY")
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      <Field label="Phone">
+        <Input
+          type="tel"
+          autoComplete="tel-national"
+          placeholder="12 345 6789"
+          start={
+            <span className="relative flex items-center gap-1 rounded-sm pr-2 text-foreground outline-none focus-within:ring-2 focus-within:ring-ring">
+              <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value as keyof typeof codes)} className="absolute inset-0 cursor-pointer opacity-0">
+                {Object.entries(codes).map(([name, code]) => <option key={name} value={name}>{name} {code}</option>)}
+              </select>
+              {country} {codes[country]}
+              <svg viewBox="0 0 16 16" className="size-3.5 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+            </span>
+          }
+        />
+      </Field>
+      <Field label="Your address">
+        <Input placeholder="studio" maxLength={16} count end=".example.com" />
+      </Field>
+    </div>
+  )
+}
+```
+
+### Copy a link
+
+A read-only field with a button that says when it is done.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Field, Input } from "@/components/ui/input"
+
+export default function Example() {
+  const [copied, setCopied] = useState(false)
+  const link = "https://example.com/i/7Qk2pX"
+  const copy = async () => {
+    await navigator.clipboard?.writeText(link).catch(() => {})
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1600)
+  }
+  return (
+    <Field label="Invite link" className="max-w-sm">
+      <Input
+        readOnly
+        value={link}
+        onFocus={(e) => e.target.select()}
+        end={<Button size="sm" variant="ghost" status={copied ? "success" : "idle"} onClick={copy} className="-mr-2">{copied ? "Copied" : "Copy"}</Button>}
+      />
+    </Field>
+  )
+}
+```
 
 ### States
 
@@ -117,31 +242,15 @@ export default function Example() {
 
 ### Password
 
-Put a small button in end to show the text.
+The eye shows or hides what was typed, and blinks as it changes.
 
 ```tsx
-import { useState } from "react"
-import { Field, Input } from "@/components/ui/input"
+import { Field, PasswordInput } from "@/components/ui/input"
 
 export default function Example() {
-  const [shown, setShown] = useState(false)
   return (
-    <Field label="Password" hint="At least 8 characters." className="max-w-xs">
-      <Input
-        type={shown ? "text" : "password"}
-        defaultValue="squeeze me"
-        autoComplete="new-password"
-        end={
-          <button
-            type="button"
-            aria-pressed={shown}
-            onClick={() => setShown(!shown)}
-            className="cursor-pointer rounded-sm text-xs font-semibold text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {shown ? "Hide" : "Show"}
-          </button>
-        }
-      />
+    <Field label="Password" hint="Press the eye to check what you typed." className="max-w-xs">
+      <PasswordInput defaultValue="squeeze me" />
     </Field>
   )
 }
@@ -152,16 +261,12 @@ export default function Example() {
 Grows with the text, and can count what's left.
 
 ```tsx
-import { useState } from "react"
 import { Field, Textarea } from "@/components/ui/input"
 
-const LIMIT = 160
-
 export default function Example() {
-  const [text, setText] = useState("Press Enter a few times and the box springs to fit.")
   return (
-    <Field label="About you" optional={`${text.length} of ${LIMIT}`} className="max-w-sm">
-      <Textarea value={text} maxLength={LIMIT} onChange={(e) => setText(e.target.value)} />
+    <Field label="About you" className="max-w-sm">
+      <Textarea count maxLength={160} maxRows={6} defaultValue="Press Enter a few times and the box springs to fit." />
     </Field>
   )
 }
@@ -194,6 +299,8 @@ Also takes every native input prop, including type, disabled, readOnly and maxLe
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | size | "sm" \| "md" \| "lg" | "md" | Height and text size. |
+| clearable | boolean | false | Adds a cross that empties the field. |
+| count | boolean | false | Counts the characters, next to maxLength if you set it. |
 | status | "idle" \| "loading" \| "success" | "idle" | Shows a spinner or a check at the end. |
 | start, end | ReactNode |  | Content before and after the text. |
 | aria-invalid | boolean | from Field | Turns it red and shakes it once. |
@@ -216,7 +323,26 @@ Also takes every native textarea prop.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | rows | number | 3 | Smallest height, in lines. |
+| maxRows | number |  | It stops growing here and scrolls. |
+| count | boolean | false | Counts the characters, next to maxLength if you set it. |
 | shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### PasswordInput
+
+Takes the props of Input. It hides the text again when the form is sent, and shows a sign while Caps Lock is on.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| labels | { show, hide, capsLock } | English | Words for screen readers. |
+
+### PasswordStrength
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | The password so far. |
+| rules | { label, test }[] | four usual rules | What a good password needs. Each one fills a part of the meter. |
+| words | string[] | Weak to Strong | Names for the levels, weakest first. |
+| checklist | boolean | true | Shows the rules under the meter. |
 
 ## Keyboard
 
@@ -232,7 +358,7 @@ Also takes every native textarea prop.
 ## Motion
 
 - Focus: the ring springs open.
-- Error: the box shakes once and the message pushes the form down softly.
+- Error: the box shakes once and the message pushes the form down.
 - Textarea: the height springs to each new line.
 
 ## Notes for AI

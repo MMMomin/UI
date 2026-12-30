@@ -1,6 +1,6 @@
 # Collapsible
 
-One part of the page that springs open and shut.
+Shows or hides one part of the page.
 
 ## Installation
 
@@ -35,6 +35,47 @@ export function Details() {
 ```
 
 ## Examples
+
+### File tree
+
+One inside another, as deep as you need.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+
+type Entry = { name: string; inside?: Entry[]; open?: boolean }
+const files: Entry[] = [
+  { name: "app", open: true, inside: [{ name: "page.tsx" }, { name: "layout.tsx" }] },
+  { name: "components", open: true, inside: [{ name: "ui", inside: [{ name: "button.tsx" }, { name: "slider.tsx" }] }, { name: "header.tsx" }] },
+  { name: "package.json" },
+]
+
+const Icon = ({ d, className = "" }: { d: string; className?: string }) => (
+  <svg viewBox="0 0 16 16" className={`size-4 shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+
+function Item({ name, inside, open }: Entry) {
+  if (!inside)
+    return <div className="flex h-8 items-center gap-2 pl-8 text-sm text-muted-foreground"><Icon d="M4 2.5h5l3 3v8H4zM9 2.5v3h3" />{name}</div>
+  return (
+    <Collapsible defaultOpen={open}>
+      <CollapsibleTrigger>
+        <Button size="sm" variant="ghost" className="w-full justify-start gap-2 px-2 text-sm">
+          <Icon d="M6 4l4 4-4 4" className="text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(.3,1.7,.5,1)] in-aria-expanded:rotate-90" />
+          <Icon d="M2 4h4l1.5 1.5H14V13H2z" className="text-primary" />
+          {name}
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="ml-4 border-l border-border pl-1">{inside.map((entry) => <Item key={entry.name} {...entry} />)}</CollapsibleContent>
+    </Collapsible>
+  )
+}
+
+export default function Example() {
+  return <div className="w-full max-w-64">{files.map((entry) => <Item key={entry.name} {...entry} />)}</div>
+}
+```
 
 ### Opened by something else
 

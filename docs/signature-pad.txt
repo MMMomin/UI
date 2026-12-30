@@ -1,0 +1,106 @@
+# Signature pad
+
+Captures a handwritten signature.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/signature-pad
+```
+
+## When to use
+
+- Agreements and deliveries.
+- A quick sketch.
+
+## When not to use
+
+- Where typing a name is enough.
+- Real drawing tools.
+
+## Usage
+
+```tsx
+import { SignaturePad } from "@/components/ui/signature-pad"
+
+export function Sign({ save }: { save: (image: string) => void }) {
+  return <SignaturePad aria-label="Your signature" onValueChange={(image) => image && save(image)} />
+}
+```
+
+## Examples
+
+### In a form
+
+Ask for it like any other field.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Field } from "@/components/ui/input"
+import { SignaturePad } from "@/components/ui/signature-pad"
+
+export default function Example() {
+  const [image, setImage] = useState<string | null>(null)
+  const [error, setError] = useState("")
+  const [sent, setSent] = useState(false)
+  return (
+    <form className="grid w-full max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); setError(image ? "" : "Please sign first."); setSent(!!image) }}>
+      <Field label="Signature" error={error}>
+        <SignaturePad name="signature" onValueChange={(next) => { setImage(next); setSent(false); if (next) setError("") }} />
+      </Field>
+      <div><Button type="submit" status={sent ? "success" : "idle"}>{sent ? "Agreed" : "Agree"}</Button></div>
+    </form>
+  )
+}
+```
+
+### As a picture
+
+You get an SVG, sharp at any size.
+
+```tsx
+import { useState } from "react"
+import { SignaturePad } from "@/components/ui/signature-pad"
+
+export default function Example() {
+  const [image, setImage] = useState<string | null>(null)
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <SignaturePad onValueChange={setImage} labels={{ pad: "Drawing", hint: "Draw something", undo: "Undo", clear: "Clear", empty: "Nothing drawn yet", signed: "Your drawing" }} />
+      <div className="flex h-16 items-center gap-3 text-sm text-muted-foreground">
+        {image ? <><img src={image} alt="What you drew" className="h-16 rounded-md bg-white" /> A picture you can store</> : "The picture shows up here."}
+      </div>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### SignaturePad
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onValueChange | (image: string \| null) => void |  | Gets an SVG image address after every stroke, or null when it is empty. |
+| name | string |  | Sent with a form. |
+| disabled | boolean | false | No drawing. |
+| labels | { pad, hint, undo, clear, empty, signed } | English | The words. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Reaches Undo and Clear.
+
+## Accessibility
+
+- Drawing can't be done with a keyboard. Always offer to type a name instead.
+- It says whether something has been signed.
+
+## Motion
+
+- Clear makes the ink shrink and fade.
+
+## Notes for AI
+
+- Store the string you get. It is a complete image address that also works in an img tag.

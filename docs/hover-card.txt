@@ -1,6 +1,6 @@
 # Hover card
 
-A preview that springs out of a link, before you follow it.
+Previews a link before it is opened.
 
 ## Installation
 

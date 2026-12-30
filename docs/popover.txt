@@ -1,6 +1,6 @@
 # Popover
 
-A small panel that springs out of a button and holds anything.
+Opens a small panel next to a button.
 
 ## Installation
 

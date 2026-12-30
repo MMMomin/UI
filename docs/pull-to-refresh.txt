@@ -1,0 +1,121 @@
+# Pull to refresh
+
+Pulls a list down from the top to load what is new.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/pull-to-refresh
+```
+
+## When to use
+
+- Feeds, inboxes and scores on a phone.
+- Content that changes often but does not update by itself.
+
+## When not to use
+
+- Content that already updates by itself.
+- Loading older items. Load them when people reach the end.
+
+## Usage
+
+```tsx
+import { PullToRefresh } from "@/components/ui/pull-to-refresh"
+
+export function Inbox({ mail, reload }: { mail: Mail[]; reload: () => Promise<void> }) {
+  return (
+    <PullToRefresh onRefresh={reload} className="h-dvh">
+      {mail.map((one) => <MailRow key={one.id} {...one} />)}
+    </PullToRefresh>
+  )
+}
+```
+
+## Examples
+
+### With words
+
+Say what is being loaded, in your own words.
+
+```tsx
+import { PullToRefresh } from "@/components/ui/pull-to-refresh"
+
+export default function Example() {
+  return (
+    <PullToRefresh
+      showLabel
+      threshold={88}
+      labels={{ pull: "Pull for new scores", release: "Let go", busy: "Getting scores", done: "All caught up" }}
+      onRefresh={() => new Promise((done) => setTimeout(done, 1000))}
+      role="region" aria-label="Scores" tabIndex={0}
+      className="h-64 w-full max-w-80 rounded-2xl border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <ul className="divide-y divide-border bg-background text-sm">
+        {[["Reds", 3, "Blues", 1], ["Lions", 0, "Bears", 0], ["North", 2, "South", 4], ["Eagles", 1, "Wolves", 2], ["Kings", 5, "Stars", 3]].map(([a, x, b, y]) => (
+          <li key={a} className="flex justify-between px-4 py-3.5"><span>{a} and {b}</span><span className="font-semibold tabular-nums">{x} : {y}</span></li>
+        ))}
+      </ul>
+    </PullToRefresh>
+  )
+}
+```
+
+### When it fails
+
+Reject the promise, and it says so before going back.
+
+```tsx
+import { useState } from "react"
+import { PullToRefresh } from "@/components/ui/pull-to-refresh"
+
+export default function Example() {
+  const [tries, setTries] = useState(0)
+  const refresh = async () => {
+    await new Promise((done) => setTimeout(done, 700))
+    setTries(tries + 1)
+    if (tries % 2 === 0) throw new Error("No connection")
+  }
+  return (
+    <PullToRefresh showLabel onRefresh={refresh} role="region" aria-label="Weather" tabIndex={0} className="h-52 w-full max-w-80 rounded-2xl border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <div className="grid h-52 content-center justify-items-center gap-1 bg-background">
+        <p className="text-4xl font-semibold">31°</p>
+        <p className="text-sm text-muted-foreground">Every other try fails here</p>
+      </div>
+    </PullToRefresh>
+  )
+}
+```
+
+## API reference
+
+### PullToRefresh
+
+Also takes the props of a div. It is the part that scrolls.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onRefresh | () => Promise<unknown> | required | Loads the new content. The circle turns until it settles. |
+| threshold | number | 72 | How far to pull, in pixels. |
+| showLabel | boolean | false | Shows words next to the circle. |
+| labels | { pull, release, busy, done, failed, button } | English | All the words, also for screen readers. |
+| disabled | boolean | false | Turns it off. |
+
+## Keyboard
+
+- Tab: Shows a Refresh button at the top.
+- Enter or Space: Refreshes, when that button has focus.
+
+## Accessibility
+
+- A Refresh button appears for keyboards, so pulling is never required.
+- The start, the end and a failure are read out.
+
+## Motion
+
+- The list gets heavier as you pull. The circle pops when you can let go.
+
+## Notes for AI
+
+- Give it a height, because it is the part that scrolls.
+- Return the promise from onRefresh.

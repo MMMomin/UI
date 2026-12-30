@@ -1,0 +1,115 @@
+# Color picker
+
+Picks a color by dragging, by code or from presets.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/color-picker
+```
+
+## When to use
+
+- Brand colors, labels and drawing tools.
+- Anywhere people need an exact code.
+
+## When not to use
+
+- A few fixed choices. Show the colors as radio buttons.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { ColorPicker } from "@/components/ui/color-picker"
+import { Field } from "@/components/ui/input"
+
+export function LabelColor() {
+  const [color, setColor] = useState("#2443e0")
+  return (
+    <Field label="Label color">
+      <ColorPicker value={color} onValueChange={setColor} swatches={["#2443e0", "#15803d", "#c2410c"]} />
+    </Field>
+  )
+}
+```
+
+## Examples
+
+### In a form
+
+ColorPicker is a field that opens the panel.
+
+```tsx
+import { ColorPicker } from "@/components/ui/color-picker"
+import { Field } from "@/components/ui/input"
+
+export default function Example() {
+  return (
+    <Field label="Label color" className="max-w-44">
+      <ColorPicker name="color" defaultValue="#c2410c" swatches={["#2443e0", "#15803d", "#c2410c", "#a21caf"]} />
+    </Field>
+  )
+}
+```
+
+### Live
+
+onValueChange runs on every move.
+
+```tsx
+import { useState } from "react"
+import { ColorPicker } from "@/components/ui/color-picker"
+
+export default function Example() {
+  const [paper, setPaper] = useState("#fde68a")
+  const [ink, setInk] = useState("#7c2d12")
+  return (
+    <div className="grid w-full max-w-sm gap-4 sm:grid-cols-2">
+      <div style={{ background: paper, color: ink }} className="grid min-h-28 place-items-center rounded-lg text-xl font-semibold sm:row-span-2">Good morning</div>
+      <ColorPicker aria-label="Paper" value={paper} onValueChange={setPaper} />
+      <ColorPicker aria-label="Ink" value={ink} onValueChange={setInk} />
+    </div>
+  )
+}
+```
+
+## API reference
+
+### ColorPicker
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string |  | A code such as #2443e0. |
+| defaultValue | string | "#2443e0" | Where it starts. |
+| onValueChange | (color: string) => void |  | Runs on every change. |
+| swatches | string[] |  | Ready colors under the picker. |
+| name | string |  | Sent with a form. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### ColorPanel
+
+The picker without a field, to place anywhere. Same value and swatches.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| className | string |  | Extra classes for the outer element. |
+
+## Keyboard
+
+- Arrow keys: Move one percent. With Shift, ten.
+- Escape: Closes it.
+
+## Accessibility
+
+- Both controls are sliders that say their value.
+- The code field means nobody has to drag.
+
+## Motion
+
+- The knob swells while you hold it.
+- The popup springs out of its field.
+
+## Notes for AI
+
+- Check contrast yourself when people pick text and background colors.

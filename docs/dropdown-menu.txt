@@ -1,6 +1,6 @@
 # Dropdown menu
 
-One highlight stretches from item to item as you move.
+Opens a menu of actions from a button.
 
 ## Installation
 
@@ -43,6 +43,91 @@ export function ProjectMenu({ rename, remove }: { rename: () => void; remove: ()
 ```
 
 ## Examples
+
+### Menus inside
+
+Hover, press, or use the right arrow. There is time to cross over at an angle.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+export default function Example() {
+  const [last, setLast] = useState("Nothing chosen yet")
+  const pick = (text: string) => () => setLast(text)
+  return (
+    <div className="grid justify-items-center gap-3">
+      <DropdownMenu>
+        <DropdownMenuTrigger><Button variant="outline">File</Button></DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem icon={<Icon d="M8 3.5v9M3.5 8h9" />} shortcut="⌘N" onSelect={pick("New")}>New</DropdownMenuItem>
+          <DropdownMenuSub label="Share" icon={<Icon d="M8 10V3M5 5.5L8 2.5l3 3M3 10v3h10v-3" />}>
+            <DropdownMenuItem onSelect={pick("Email")}>Email</DropdownMenuItem>
+            <DropdownMenuItem onSelect={pick("Copy link")}>Copy link</DropdownMenuItem>
+            <DropdownMenuSub label="Send to a person">
+              <DropdownMenuItem onSelect={pick("Mina")}>Mina</DropdownMenuItem>
+              <DropdownMenuItem onSelect={pick("Ravi")}>Ravi</DropdownMenuItem>
+            </DropdownMenuSub>
+          </DropdownMenuSub>
+          <DropdownMenuSub label="Export as" icon={<Icon d="M4 2.5h5l3 3v8H4zM9 2.5v3h3" />}>
+            <DropdownMenuItem onSelect={pick("PDF")}>PDF</DropdownMenuItem>
+            <DropdownMenuItem onSelect={pick("PNG")}>PNG</DropdownMenuItem>
+          </DropdownMenuSub>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={pick("Print")} shortcut="⌘P">Print</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <p aria-live="polite" className="text-sm text-muted-foreground">{last}</p>
+    </div>
+  )
+}
+```
+
+### Account
+
+The trigger can be anything that is one button. Items can have a second line.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+export default function Example() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <button type="button" className="flex cursor-pointer items-center gap-2.5 rounded-lg p-1.5 pr-3 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+          <Avatar name="Mina Tan" status="online" />
+          <span><span className="block font-semibold">Mina Tan</span><span className="block text-xs text-muted-foreground">Acme</span></span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-64">
+        <DropdownMenuGroup label="Workspaces">
+          <DropdownMenuItem icon={<b className="text-xs">A</b>} description="12 people">Acme</DropdownMenuItem>
+          <DropdownMenuItem icon={<b className="text-xs">N</b>} description="Just you">Notes</DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem icon={<Icon d="M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 13.5c.3-2.5 2-4 5-4s4.7 1.5 5 4" />}>Profile</DropdownMenuItem>
+        <DropdownMenuItem icon={<Icon d="M9.5 3H3v10h6.5M7 8h7M11.5 5.5L14 8l-2.5 2.5" />}>Sign out</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
 
 ### Every kind of item
 
@@ -213,6 +298,7 @@ Checkbox and radio items take shortcut, keepOpen and disabled too.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | onSelect | () => void |  | Runs when it's chosen. |
+| description | ReactNode |  | A smaller second line. |
 | icon | ReactNode |  | Goes before the text. |
 | shortcut | string |  | A key hint. It doesn't set up the key. |
 | destructive | boolean | false | Red, for deleting. |
@@ -236,8 +322,19 @@ Holds DropdownMenuRadioItem parts, each with a value.
 | onValueChange | (value: string) => void | required | Runs with the new choice. |
 | label | string |  | A small title above the group. |
 
+### DropdownMenuSub
+
+Holds the same parts as the menu.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | ReactNode | required | The item that opens it. |
+| icon | ReactNode |  | Goes before the text. |
+| disabled | boolean | false | Can't be opened. |
+
 ## Keyboard
 
+- Right, Left: Opens a submenu, or goes back.
 - Enter, Space or Down: Opens it on the first item. Up opens it on the last.
 - Up, Down: Moves through the items.
 - Home, End: Goes to the first or last item.
@@ -260,5 +357,5 @@ Holds DropdownMenuRadioItem parts, each with a value.
 ## Notes for AI
 
 - Use onSelect on items, not onClick.
-- Submenus aren't supported. Use groups with labels.
+- Use DropdownMenuSub for a second level, and avoid a third.
 - To open a dialog from an item, set the dialog's open state in onSelect.

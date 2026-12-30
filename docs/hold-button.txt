@@ -1,0 +1,107 @@
+# Hold button
+
+Asks for a long press before it runs an important action.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/hold-button
+```
+
+## When to use
+
+- Things that can't be undone, when a dialog would be too much.
+- Actions that are easy to press by accident on a phone.
+- Stopping something that is running.
+
+## When not to use
+
+- Everyday actions. Use Button.
+- Large losses, such as a whole account. Use Dialog and ask to type a word.
+- Things that can be undone. Do them at once, and offer Undo in a toast.
+
+## Usage
+
+```tsx
+import { HoldButton } from "@/components/ui/hold-button"
+
+export function EmptyTrash({ empty }: { empty: () => void }) {
+  return (
+    <HoldButton onConfirm={empty} doneLabel="Emptied">
+      Hold to empty
+    </HoldButton>
+  )
+}
+```
+
+## Examples
+
+### Two colors
+
+Red for losing something, and your main color for sending it.
+
+```tsx
+import { HoldButton } from "@/components/ui/hold-button"
+
+export default function Example() {
+  return (
+    <>
+      <HoldButton tone="primary" doneLabel="Sent" onConfirm={() => {}}>Hold to send</HoldButton>
+      <HoldButton doneLabel="Stopped" onConfirm={() => {}}>Hold to stop</HoldButton>
+    </>
+  )
+}
+```
+
+### How long
+
+About one second is enough for most things. Let go early to see it spring back.
+
+```tsx
+import { HoldButton } from "@/components/ui/hold-button"
+
+export default function Example() {
+  return (
+    <>
+      <HoldButton size="sm" duration={450} onConfirm={() => {}}>Short</HoldButton>
+      <HoldButton duration={2000} onConfirm={() => {}}>Two seconds</HoldButton>
+      <HoldButton size="lg" disabled onConfirm={() => {}}>Disabled</HoldButton>
+    </>
+  )
+}
+```
+
+## API reference
+
+### HoldButton
+
+Also takes native button props.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| onConfirm | () => void | required | Runs once it has been held long enough. |
+| duration | number | 900 | Milliseconds to hold. |
+| doneLabel | ReactNode | "Done" | Shown for a moment afterwards. |
+| againLabel | string | "Press again to confirm" | Shown when it is pressed without holding. |
+| tone | "primary" \| "destructive" | "destructive" | The color it fills with. |
+| size | "sm" \| "md" \| "lg" | "md" | Height and padding. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Hold Enter or Space: Fills it, the same as holding a finger on it.
+- Let go: Cancels, unless it is full.
+
+## Accessibility
+
+- Screen readers press without holding. They hear "Press again to confirm", and the second press does it.
+- The result is announced.
+
+## Motion
+
+- The color fills at an even speed, so people can tell how long is left.
+- Let go early and it springs back. Finish and it bounces.
+
+## Notes for AI
+
+- Start the label with Hold, so people know what to do.

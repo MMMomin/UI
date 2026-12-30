@@ -1,6 +1,6 @@
 # Drawer
 
-A sheet from the bottom of the screen. Drag it down to put it away.
+Opens a panel from the edge of the screen.
 
 ## Installation
 

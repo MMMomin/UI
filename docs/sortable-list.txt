@@ -1,0 +1,104 @@
+# Sortable list
+
+Reorders a list by dragging or with the keyboard.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/sortable-list
+```
+
+## When to use
+
+- Tasks, playlists and steps where the order matters.
+- Choosing what comes first on a dashboard.
+
+## When not to use
+
+- Sorting by name or date. Use a button that sorts.
+- Hundreds of rows. Let people type a position.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { SortableList } from "@/components/ui/sortable-list"
+
+export function Playlist({ songs }: { songs: { id: string; title: string }[] }) {
+  const [list, setList] = useState(songs)
+  return (
+    <SortableList items={list} onItemsChange={setList} itemLabel={(song) => song.title}>
+      {(song) => song.title}
+    </SortableList>
+  )
+}
+```
+
+## Examples
+
+### More in a row
+
+Only the handle drags, so buttons and switches keep working.
+
+```tsx
+import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { SortableList } from "@/components/ui/sortable-list"
+import { Switch } from "@/components/ui/switch"
+
+const first = [
+  { id: "revenue", name: "Revenue", text: "Last 30 days", on: true },
+  { id: "visits", name: "Visits", text: "By country", on: true },
+  { id: "tickets", name: "Open tickets", text: "Oldest first", on: false },
+]
+
+export default function Example() {
+  const [cards, setCards] = useState(first)
+  return (
+    <SortableList aria-label="Dashboard cards" items={cards} onItemsChange={setCards} itemLabel={(card) => card.name} className="max-w-sm">
+      {(card, i) => (
+        <div className="flex items-center gap-3">
+          <Badge size="sm">{i + 1}</Badge>
+          <div className="flex-1"><p className="font-semibold">{card.name}</p><p className="text-muted-foreground">{card.text}</p></div>
+          <Switch size="sm" aria-label={`Show ${card.name}`} checked={card.on} onCheckedChange={(on) => setCards(cards.map((one) => (one.id === card.id ? { ...one, on } : one)))} />
+        </div>
+      )}
+    </SortableList>
+  )
+}
+```
+
+## API reference
+
+### SortableList
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| items | { id: string }[] | required | The rows, in order. |
+| onItemsChange | (items) => void | required | Gets the list in its new order, also while dragging. |
+| children | (item, index) => ReactNode | required | What a row shows. |
+| itemLabel | (item) => string | the id | The name for screen readers. |
+| disabled | boolean | false | Locks the order. |
+| labels | { handle, lifted, moved, dropped, cancelled } | English | What is announced. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Enter or Space: Picks a row up, and drops it.
+- Up and Down: Move the row you picked up.
+- Escape: Puts everything back.
+
+## Accessibility
+
+- Everything works without dragging.
+- Each step is announced with the new position.
+
+## Motion
+
+- A row lifts and grows a shadow, and follows your finger.
+- The others spring to their new places.
+
+## Notes for AI
+
+- Give each item an id from the data, never its index.
+- Save when dragging ends, not on every change.

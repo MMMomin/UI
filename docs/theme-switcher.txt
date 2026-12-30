@@ -1,0 +1,107 @@
+# Theme switcher
+
+Switches between light, dark and the device setting.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/theme-switcher
+```
+
+## When to use
+
+- The top bar or the settings of any site with a dark mode.
+
+## When not to use
+
+- A page with only one look.
+
+## Usage
+
+```tsx
+import { ThemeSwitcher } from "@/components/ui/theme-switcher"
+
+export function TopBar() {
+  return (
+    <header className="flex items-center justify-between p-4">
+      <b>Acme</b>
+      <ThemeSwitcher variant="button" />
+    </header>
+  )
+}
+```
+
+## Examples
+
+### With words
+
+For a settings page.
+
+```tsx
+import { ThemeSwitcher } from "@/components/ui/theme-switcher"
+
+export default function Example() {
+  return (
+    <ThemeSwitcher showLabels />
+  )
+}
+```
+
+### Your own control
+
+useTheme tells you what was picked and what is on the page.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { useTheme } from "@/lib/theme"
+
+export default function Example() {
+  const { theme, shown, setTheme } = useTheme()
+  return (
+    <div className="grid justify-items-center gap-3 text-sm">
+      <p>Picked: <b>{theme}</b>, on the page: <b>{shown}</b></p>
+      <Button size="sm" variant="outline" onClick={() => setTheme("system")}>Follow my device</Button>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### ThemeSwitcher
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "tabs" \| "button" | "tabs" | Three choices, or one button that turns. |
+| showLabels | boolean | false | Words next to the pictures. |
+| size | "sm" \| "md" | "md" | Height. |
+| labels | { light, dark, system, group, flip } | English | The words. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### useTheme
+
+From lib/theme.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| theme | "light" \| "dark" \| "system" |  | What was picked. |
+| shown | "light" \| "dark" |  | What is on the page now. |
+| setTheme | (theme) => void |  | Changes it and remembers it. |
+
+## Keyboard
+
+- Arrow keys: Move between the three choices.
+- Enter or Space: Turns the single button.
+
+## Accessibility
+
+- Each picture has a name.
+- It sets color-scheme, so scroll bars and fields change too.
+
+## Motion
+
+- The rays pull in while a shadow slides over the sun.
+
+## Notes for AI
+
+- Add the small script from the Color themes page to the head, so a dark page never flashes white.

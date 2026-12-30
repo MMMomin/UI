@@ -1,0 +1,192 @@
+# Navbar
+
+The bar at the top of a site, with links, menus and actions.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/navbar
+```
+
+## When to use
+
+- Websites with three to seven main pages.
+- Marketing pages, shops and documentation.
+
+## When not to use
+
+- Tools with many sections. Use Sidebar.
+- Switching views inside one page. Use Tabs.
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu, NavbarMenuItem } from "@/components/ui/navbar"
+
+export function SiteHeader({ path }: { path: string }) {
+  return (
+    <Navbar>
+      <NavbarBrand href="/">Northside</NavbarBrand>
+      <NavbarLinks>
+        <NavbarLink href="/" current={path === "/"}>Home</NavbarLink>
+        <NavbarMenu label="Products">
+          <NavbarMenuItem href="/payments" title="Payments" description="Take cards and wallets" />
+          <NavbarMenuItem href="/reports" title="Reports" description="See what sells" />
+        </NavbarMenu>
+        <NavbarLink href="/pricing" current={path === "/pricing"}>Pricing</NavbarLink>
+      </NavbarLinks>
+      <NavbarActions><Button size="sm">Start free</Button></NavbarActions>
+    </Navbar>
+  )
+}
+```
+
+## Examples
+
+### On a narrow screen
+
+The links fold behind a button, and menus open in place.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu, NavbarMenuItem } from "@/components/ui/navbar"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+export default function Example() {
+  return (
+    <div className="h-[420px] w-full max-w-sm overflow-y-auto rounded-xl border border-border bg-background">
+      <Navbar>
+        <NavbarBrand href="#navbar"><span className="size-6 rounded-md bg-primary" />Northside</NavbarBrand>
+        <NavbarLinks>
+          <NavbarLink href="#navbar" current>Home</NavbarLink>
+          <NavbarMenu label="Products" columns={2}>
+            <NavbarMenuItem href="#navbar" title="Payments" description="Take cards and wallets" icon={<Icon d="M11 2.500L4.500 11.500H9.500L9 17.500l6.500-9H10.500z" />} />
+            <NavbarMenuItem href="#navbar" title="Reports" description="See what sells, day by day" icon={<Icon d="M3.500 16.500h13M5.500 13.500v-4M10 13.500V4.500M14.500 13.500V7.500" />} />
+            <NavbarMenuItem href="#navbar" title="Team" description="Give each person a role" icon={<Icon d="M7.500 9.500a2.750 2.750 0 1 0 0-5.500 2.750 2.750 0 0 0 0 5.500zM2.500 16c.300-2.700 2.100-4 5-4s4.700 1.300 5 4M13 4.300a2.750 2.750 0 0 1 0 5M14.500 12.300c1.800.500 2.800 1.800 3 3.700" />} />
+            <NavbarMenuItem href="#navbar" title="Security" description="Sign-in rules and logs" icon={<Icon d="M5 9h10v8H5zM7 9V6.500a3 3 0 0 1 6 0V9" />} />
+          </NavbarMenu>
+          <NavbarLink href="#navbar">Pricing</NavbarLink>
+        </NavbarLinks>
+        <NavbarActions><Button size="sm">Start free</Button></NavbarActions>
+      </Navbar>
+      <p className="p-5 text-sm text-muted-foreground">The bar folds by its own width, not the screen's. It works in a split view too.</p>
+    </div>
+  )
+}
+```
+
+### Floating, and out of the way
+
+A rounded bar that hides while you scroll down.
+
+```tsx
+import { useRef } from "react"
+import { Button } from "@/components/ui/button"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks } from "@/components/ui/navbar"
+
+export default function Example() {
+  const page = useRef<HTMLDivElement>(null)
+  return (
+    <div ref={page} tabIndex={0} role="region" aria-label="Page" className="h-72 w-full overflow-y-auto rounded-xl border border-border bg-stage outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Navbar variant="floating" shape="full" hideOnScroll scroller={page}>
+        <NavbarBrand href="#navbar"><span className="size-6 rounded-full bg-primary" />Northside</NavbarBrand>
+        <NavbarLinks>
+          <NavbarLink href="#navbar" current>Rooms</NavbarLink>
+          <NavbarLink href="#navbar">Food</NavbarLink>
+          <NavbarLink href="#navbar">Find us</NavbarLink>
+        </NavbarLinks>
+        <NavbarActions><Button size="sm">Book</Button></NavbarActions>
+      </Navbar>
+      <div className="grid gap-4 px-6 pt-2 pb-8 text-sm text-muted-foreground">
+        {Array.from({ length: 9 }, (_, i) => <p key={i}>Scroll down and the bar makes room. Turn back a little and it returns, wherever you are on the page.</p>)}
+      </div>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Navbar
+
+Also takes the props of a header.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| variant | "bar" \| "floating" | "bar" | A full bar, or a rounded one with room around it. |
+| sticky | boolean | true | Stays at the top while the page scrolls. |
+| hideOnScroll | boolean | false | Hides while scrolling down and returns when scrolling up. |
+| scroller | RefObject<HTMLElement> | the page | What scrolls, if it is not the page. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### NavbarBrand, NavbarActions
+
+The two ends of the bar. NavbarBrand is a link.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| href | string |  | Where the brand leads. |
+
+### NavbarLinks
+
+Holds the links and menus.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| aria-label | string | "Main" | Name of the navigation. |
+| labels | { open, close } | English | Names of the button on a narrow bar. |
+
+### NavbarLink
+
+Also takes the props of a link.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| current | boolean | false | Marks the page people are on. |
+
+### NavbarMenu
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| label | string | required | The name in the bar. |
+| columns | 1 \| 2 | 1 | Two columns suit four links or more. |
+
+### NavbarMenuItem
+
+Also takes the props of a link.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| title | ReactNode | required | Name of the page. |
+| description | ReactNode |  | A short line below it. |
+| icon | ReactNode |  | A small icon in front. |
+| current | boolean | false | Marks the page people are on. |
+
+## Keyboard
+
+- Enter or Space: Follows a link, or opens a menu.
+- Down: Opens a menu and moves into it.
+- Up and Down: Move between the links of a menu.
+- Escape: Closes the menu.
+
+## Accessibility
+
+- Links stay links, so they can be opened in a new tab.
+- The current page is marked for screen readers.
+- A hidden bar returns as soon as something in it gets focus.
+
+## Motion
+
+- One highlight stretches to the link under the pointer, then goes back to the current page.
+- The lines of the menu button turn into a cross.
+
+## Notes for AI
+
+- Set current from the path of the page. Do not use Tabs for pages.
+- Keep NavbarActions to one or two buttons. They stay on phones.

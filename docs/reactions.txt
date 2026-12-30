@@ -1,0 +1,93 @@
+# Reactions
+
+Lets people respond with an emoji, with counts.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/reactions
+```
+
+## When to use
+
+- Comments, messages and posts.
+- Quick answers that need no words.
+
+## When not to use
+
+- Votes that count for something. Use Radio group.
+- A single like. Use Button with a count.
+
+## Usage
+
+```tsx
+import { Reactions, type Reaction } from "@/components/ui/reactions"
+
+export function Post({ reactions, toggle }: { reactions: Reaction[]; toggle: (emoji: string) => void }) {
+  return <Reactions items={reactions} onToggle={toggle} />
+}
+```
+
+## Examples
+
+### Capsules
+
+With the full shape.
+
+```tsx
+import { useState } from "react"
+import { Reactions, type Reaction } from "@/components/ui/reactions"
+
+const first: Reaction[] = [
+  { emoji: "👍", label: "Thumbs up", count: 4 },
+  { emoji: "🎉", label: "Party", count: 2, mine: true },
+  { emoji: "❤️", label: "Heart", count: 0 },
+  { emoji: "😂", label: "Laughing", count: 0 },
+  { emoji: "👀", label: "Looking", count: 1 },
+]
+const flip = (items: Reaction[], emoji: string) =>
+  items.map((item) => (item.emoji === emoji ? { ...item, mine: !item.mine, count: item.count + (item.mine ? -1 : 1) } : item))
+
+export default function Example() {
+  const [items, setItems] = useState(first)
+  return <Reactions shape="full" items={items} onToggle={(emoji) => setItems(flip(items, emoji))} />
+}
+```
+
+## API reference
+
+### Reactions
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| items | Reaction[] | required | All that can be picked. Those above zero are shown. |
+| onToggle | (emoji: string) => void | required | Change the count and pass the new items. |
+| addLabel | string | "Add a reaction" | Name of the plus button. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### Reaction
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| emoji | string | required | The emoji. |
+| label | string | required | What it means. |
+| count | number | required | How many people. |
+| mine | boolean | false | You are one of them. |
+
+## Keyboard
+
+- Enter or Space: Adds or takes back your reaction.
+- Escape: Closes the picker.
+
+## Accessibility
+
+- Each one says its meaning, its count, and whether it is yours.
+
+## Motion
+
+- The emoji hops, copies fly up, and the count rolls.
+- In the picker they arrive one after the other.
+
+## Notes for AI
+
+- Keep the choice to about six emoji.

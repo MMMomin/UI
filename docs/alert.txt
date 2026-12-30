@@ -1,6 +1,6 @@
 # Alert
 
-A message that stays on the page. It opens and closes on a spring, pushing the page gently.
+Shows an important message that stays on the page.
 
 ## Installation
 

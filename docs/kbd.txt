@@ -1,6 +1,6 @@
 # Kbd
 
-Shows a shortcut. The keys sink when you press the real ones.
+Shows a keyboard shortcut for the user's system.
 
 ## Installation
 

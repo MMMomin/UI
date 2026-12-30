@@ -1,0 +1,95 @@
+# Timeline
+
+Lists events in the order they happened.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/timeline
+```
+
+## When to use
+
+- Orders, activity and history.
+- Release notes.
+
+## When not to use
+
+- Steps people go through now. Use Stepper.
+- Many events with the same details. Use Table.
+
+## Usage
+
+```tsx
+import { Timeline, TimelineItem } from "@/components/ui/timeline"
+
+export function Parcel() {
+  return (
+    <Timeline>
+      <TimelineItem title="Packed" time="Monday" />
+      <TimelineItem title="On its way" time="Today" status="current" />
+      <TimelineItem title="Delivered" status="next" />
+    </Timeline>
+  )
+}
+```
+
+## Examples
+
+### Activity
+
+A picture in place of the dot, and anything below the title.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+import { Timeline, TimelineItem } from "@/components/ui/timeline"
+
+export default function Example() {
+  return (
+    <Timeline aria-label="Activity" className="max-w-md">
+      <TimelineItem icon={<Avatar size="xs" name="Mina Tan" />} title="Mina left a comment" time="2 min ago">
+        <p className="rounded-lg border border-border bg-background p-3 text-foreground">Could the second photo go first? It shows the view.</p>
+      </TimelineItem>
+      <TimelineItem icon={<Avatar size="xs" name="Ravi Kumar" />} title="Ravi uploaded 3 photos" time="1 hour ago" />
+      <TimelineItem status="failed" title="Export failed" time="Yesterday">The file was larger than 20 MB.</TimelineItem>
+    </Timeline>
+  )
+}
+```
+
+## API reference
+
+### Timeline
+
+Takes the props of an ordered list.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| animated | boolean | true | Dots pop in when they are first seen. |
+
+### TimelineItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| title | ReactNode | required | What happened. |
+| time | ReactNode |  | When. |
+| icon | ReactNode |  | Replaces the dot. |
+| status | "done" \| "current" \| "next" \| "failed" | "done" | Changes the dot and the line. |
+| children | ReactNode |  | More about it. |
+
+## Keyboard
+
+- Tab: Reaches links and buttons inside.
+
+## Accessibility
+
+- A real ordered list. The current step is marked.
+- Say failed in words as well. The color alone is not read.
+
+## Motion
+
+- Dots pop in one by one, and each line grows down to the next.
+
+## Notes for AI
+
+- Put the newest first for activity, and the oldest first for a process.

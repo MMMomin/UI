@@ -1,0 +1,92 @@
+# Swipe actions
+
+Reveals actions behind a row when it is swiped.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/swipe-actions
+```
+
+## When to use
+
+- Mail, messages and tasks on phones.
+- One to three quick actions for each row.
+
+## When not to use
+
+- The only way to do something. Offer it in a menu as well.
+- Tables on a computer. Use Dropdown menu.
+
+## Usage
+
+```tsx
+import { SwipeActions } from "@/components/ui/swipe-actions"
+
+export function Message({ text, archive, remove }: { text: string; archive: () => void; remove: () => void }) {
+  return (
+    <SwipeActions
+      actions={[
+        { label: "Archive", tone: "primary", onSelect: archive },
+        { label: "Delete", tone: "danger", onSelect: remove },
+      ]}
+    >
+      <p className="p-4">{text}</p>
+    </SwipeActions>
+  )
+}
+```
+
+## Examples
+
+### All the way
+
+With full, a long swipe runs the last action at once.
+
+```tsx
+import { useState } from "react"
+import { SwipeActions } from "@/components/ui/swipe-actions"
+
+export default function Example() {
+  const [done, setDone] = useState(0)
+  return (
+    <div className="grid w-full max-w-sm gap-2 text-sm">
+      <SwipeActions full className="border border-border" actions={[{ label: "Done", tone: "primary", onSelect: () => setDone(done + 1) }]}>
+        <p className="px-4 py-4 font-medium">Swipe me all the way to the left</p>
+      </SwipeActions>
+      <p aria-live="polite" className="text-center text-muted-foreground">Done {done} times</p>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### SwipeActions
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| actions | { label, icon?, onSelect, tone? }[] | required | The buttons, from left to right. |
+| full | boolean | false | A long swipe runs the last one. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Reaches the buttons, and opens the row by itself.
+- Escape: Closes the row.
+
+## Accessibility
+
+- The buttons are real and always reachable.
+- Sideways and up-and-down movement are told apart, so scrolling works.
+
+## Motion
+
+- The row follows your finger, resists past its end, and springs open or shut.
+- A flick is enough. Its speed carries on into the spring.
+
+## Notes for AI
+
+- Keep one or two actions, and put the most serious one last.

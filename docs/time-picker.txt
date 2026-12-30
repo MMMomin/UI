@@ -1,0 +1,113 @@
+# Time picker
+
+Picks a time from lists of hours and minutes.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/time-picker
+```
+
+## When to use
+
+- Reminders, meetings and opening hours.
+- Times that fall on round minutes.
+
+## When not to use
+
+- A day and a time together. Use Date picker with time.
+- How long something takes. Use Number input.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { TimePicker } from "@/components/ui/time-picker"
+
+export function Reminder() {
+  const [time, setTime] = useState("09:00")
+  return (
+    <Field label="Remind me at">
+      <TimePicker value={time} onValueChange={setTime} />
+    </Field>
+  )
+}
+```
+
+## Examples
+
+### From and to
+
+Two pickers, and a message when they are the wrong way round.
+
+```tsx
+import { useState } from "react"
+import { Field } from "@/components/ui/input"
+import { TimePicker } from "@/components/ui/time-picker"
+
+const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+
+export default function Example() {
+  const [from, setFrom] = useState("10:00")
+  const [to, setTo] = useState("11:30")
+  const late = minutes(to) <= minutes(from)
+  return (
+    <div className="grid w-full max-w-sm gap-4 sm:grid-cols-2">
+      <Field label="Starts"><TimePicker step={15} value={from} onValueChange={setFrom} /></Field>
+      <Field label="Ends" error={late && "Pick a later time."}><TimePicker step={15} value={to} onValueChange={setTo} /></Field>
+    </div>
+  )
+}
+```
+
+### 24 hours, every minute
+
+Set hour12 to false, and step to one.
+
+```tsx
+import { Field } from "@/components/ui/input"
+import { TimePicker } from "@/components/ui/time-picker"
+
+export default function Example() {
+  return (
+    <Field label="Departure" className="max-w-52">
+      <TimePicker hour12={false} step={1} defaultValue="17:42" />
+    </Field>
+  )
+}
+```
+
+## API reference
+
+### TimePicker
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string |  | 24-hour time, such as "14:30". Empty means nothing is picked. |
+| defaultValue | string | "" | Where it starts. |
+| onValueChange | (time: string) => void |  | Runs on every change. |
+| step | number | 5 | Minutes between two choices. |
+| hour12 | boolean | true | AM and PM, or 24 hours. |
+| name | string |  | Sent with a form as HH:MM. |
+| labels | { hour, minute, half, am, pm } | English | The words. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Up and Down: Change the hour or the minute.
+- Left and Right: Move to the other list.
+- Enter or Escape: Close it.
+
+## Accessibility
+
+- Each column is a list box with a name.
+- The field says its label and the time.
+
+## Motion
+
+- The highlight stretches as it springs to the next choice.
+
+## Notes for AI
+
+- Values are always 24-hour strings, whatever is shown.

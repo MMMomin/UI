@@ -1,6 +1,6 @@
 # Accordion
 
-Sections that open on a spring and push the rest down.
+Stacks sections that open and close.
 
 ## Installation
 
@@ -38,6 +38,38 @@ export function Questions() {
 ```
 
 ## Examples
+
+### Icons and a plus
+
+indicator changes the arrow to a plus that turns into a minus.
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+export default function Example() {
+  return (
+    <Accordion indicator="plus" variant="cards" defaultValue={["ship"]} className="max-w-md">
+      <AccordionItem value="ship">
+        <AccordionTrigger icon={<Icon d="M1.75 4h7.5v7h-7.5zM9.25 6.5h2.75l2.25 2.25V11h-5zM4.5 13a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5zM11.5 13a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5z" />} description="2 to 4 working days">Delivery</AccordionTrigger>
+        <AccordionContent>Orders before noon leave the same day. You get a link to follow the parcel.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="back">
+        <AccordionTrigger icon={<Icon d="M5.5 3L2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H6" />} description="Free for 30 days">Returns</AccordionTrigger>
+        <AccordionContent>Send it back in the same box. The money returns to your card within a week.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="care">
+        <AccordionTrigger icon={<Icon d="M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z" />} description="Two years">Guarantee</AccordionTrigger>
+        <AccordionContent>If a part fails, we repair it or send a new one.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )
+}
+```
 
 ### Cards
 
@@ -154,9 +186,11 @@ export default function Example() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | value | string[] |  | Controls the open items from outside. |
+| indicator | "chevron" \| "plus" | "chevron" | The sign at the end of each title. |
 | defaultValue | string[] | [] | Items that start open. |
 | onValueChange | (value: string[]) => void |  | Runs when an item opens or closes. |
 | multiple | boolean | false | Lets several stay open. |
+| level | 2 to 6 | 3 | Heading level of the titles, to fit the page's outline. |
 | keepOne | boolean | false | Keeps the last open item open. |
 | variant | "lines" \| "cards" | "lines" | Lines between items, or a box for each. |
 | shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
@@ -168,6 +202,15 @@ export default function Example() {
 | value | string | required | Identifies the item. |
 | disabled | boolean | false | Can't be opened or closed. |
 
+### AccordionTrigger
+
+Also takes the props of a button.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| icon | ReactNode |  | Before the title. |
+| description | ReactNode |  | A smaller line under the title. |
+
 ## Keyboard
 
 - Enter or Space: Opens or closes the item.
@@ -178,7 +221,7 @@ export default function Example() {
 
 - Each title is a button inside a heading, and says whether it's open.
 - Closed content can't be reached with Tab.
-- Titles are level 3 headings. Fit them under a level 2 heading.
+- Titles are h3 headings. Set level when your page needs another one.
 
 ## Motion
 

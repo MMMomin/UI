@@ -1,6 +1,6 @@
 # Button group
 
-Buttons that belong together, joined into one.
+Joins related buttons into a single control.
 
 ## Installation
 

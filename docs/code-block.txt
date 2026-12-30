@@ -1,0 +1,115 @@
+# Code block
+
+Shows code with highlighting, line numbers and copying.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/code-block
+```
+
+## When to use
+
+- Docs, guides and changelogs.
+- Install commands for several tools.
+
+## When not to use
+
+- A single word of code in a sentence. Use a code tag.
+- Code people edit.
+
+## Usage
+
+```tsx
+import { CodeBlock } from "@/components/ui/code-block"
+
+export function Setup() {
+  return <CodeBlock title="terminal" code="npm install && npm run dev" />
+}
+```
+
+## Examples
+
+### Several files
+
+Pass a list and they become tabs.
+
+```tsx
+import { CodeBlock } from "@/components/ui/code-block"
+
+const files = [
+  { name: "npm", code: "npx shadcn@latest add MMMomin/ui/button" },
+  { name: "pnpm", code: "pnpm dlx shadcn@latest add MMMomin/ui/button" },
+  { name: "bun", code: "bunx --bun shadcn@latest add MMMomin/ui/button" },
+]
+
+export default function Example() {
+  return <CodeBlock code={files} className="max-w-xl" />
+}
+```
+
+### Pointing at a line
+
+Lines count from one.
+
+```tsx
+import { CodeBlock } from "@/components/ui/code-block"
+
+const code = `def total(prices, discount=0.1):
+    """Adds the prices and takes the discount off."""
+    amount = sum(prices)
+    return round(amount * (1 - discount), 2)
+
+print(total([12, 30, 8.5]))  # 45.45`
+
+export default function Example() {
+  return <CodeBlock title="total.py" code={code} lineNumbers highlight={[4]} className="max-w-xl" />
+}
+```
+
+### Without a title
+
+The copy button sits in the corner.
+
+```tsx
+import { CodeBlock } from "@/components/ui/code-block"
+
+export default function Example() {
+  return (
+    <CodeBlock code={'{\n  "name": "mmmomin",\n  "private": false\n}'} className="max-w-sm" />
+  )
+}
+```
+
+## API reference
+
+### CodeBlock
+
+Also takes the props of a figure.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| code | string \| { name, code }[] | required | The code, or several files. |
+| title | string |  | A file name. |
+| lineNumbers | boolean | false | Counts the lines. |
+| highlight | number[] | [] | Lines to point at. |
+| maxHeight | number |  | Scrolls when it is taller. |
+| children | ReactNode |  | Your own highlighted nodes. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Tab: Reaches the code, so arrow keys can scroll it.
+
+## Accessibility
+
+- Line numbers aren't read or copied.
+- Colors keep enough contrast in light and dark.
+
+## Motion
+
+- The copy button is the same springy one.
+
+## Notes for AI
+
+- Pass the code as a plain string, with no HTML in it.

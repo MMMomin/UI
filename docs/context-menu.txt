@@ -1,6 +1,6 @@
 # Context menu
 
-The menu you get by right-clicking. It springs out from the pointer.
+Opens a menu of actions with a right-click.
 
 ## Installation
 
@@ -36,6 +36,36 @@ export function FileRow({ name, rename }: { name: string; rename: () => void }) 
 ```
 
 ## Examples
+
+### Menus inside
+
+ContextMenuSub works like DropdownMenuSub.
+
+```tsx
+import { useState } from "react"
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuTrigger } from "@/components/ui/context-menu"
+
+const folders = ["Work", "Travel", "Receipts"]
+
+export default function Example() {
+  const [folder, setFolder] = useState("Inbox")
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger className="grid h-28 w-full max-w-xs cursor-default place-items-center rounded-lg border border-border text-center text-sm">
+        <span><b className="block font-semibold">Boarding pass.pdf</b><span aria-live="polite" className="text-muted-foreground">In {folder}</span></span>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>Open</ContextMenuItem>
+        <ContextMenuSub label="Move to">
+          {folders.map((name) => <ContextMenuItem key={name} onSelect={() => setFolder(name)}>{name}</ContextMenuItem>)}
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuItem destructive>Delete</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
+```
 
 ### On each row
 

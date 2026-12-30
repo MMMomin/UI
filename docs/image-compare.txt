@@ -1,0 +1,100 @@
+# Image compare
+
+Compares two pictures with a movable divider.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/image-compare
+```
+
+## When to use
+
+- Before and after: photos, rooms and designs.
+- Two versions of the same view.
+
+## When not to use
+
+- Pictures that show different things. Put them side by side.
+
+## Usage
+
+```tsx
+import { ImageCompare } from "@/components/ui/image-compare"
+
+export function Restored() {
+  return (
+    <ImageCompare
+      before={<img src="/before.jpg" alt="The faded photo" />}
+      after={<img src="/after.jpg" alt="The same photo with its colors back" />}
+      beforeLabel="Before"
+      afterLabel="After"
+    />
+  )
+}
+```
+
+## Examples
+
+### Up and down
+
+For tall pictures, or when the change is at the top or bottom.
+
+```tsx
+import { ImageCompare } from "@/components/ui/image-compare"
+
+const Hill = ({ sky, sun, near, far }: { sky: string; sun: string; near: string; far: string }) => (
+  <svg viewBox="0 0 480 270" className="block size-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="480" height="270" fill={sky} /><circle cx="340" cy="90" r="34" fill={sun} />
+    <path d="M0 190c80-60 150-50 230-10s170 30 250-20v110H0z" fill={far} /><path d="M0 230c110-40 200-20 290 0s130 10 190-10v50H0z" fill={near} />
+  </svg>
+)
+
+export default function Example() {
+  return (
+    <ImageCompare
+      orientation="vertical"
+      defaultValue={35}
+      className="max-w-sm"
+      label="Compare spring and autumn"
+      beforeLabel="Spring"
+      afterLabel="Autumn"
+      before={<Hill sky="#d9f3ff" sun="#ffe27a" far="#a5d86e" near="#5fae3e" />}
+      after={<Hill sky="#ffe3c2" sun="#ff9d5c" far="#d98a3d" near="#a4511f" />}
+    />
+  )
+}
+```
+
+## API reference
+
+### ImageCompare
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| before, after | ReactNode | required | Two pictures of the same size. |
+| beforeLabel, afterLabel | string |  | Small words in the corners. |
+| defaultValue | number | 50 | Where the line starts, in percent. |
+| orientation | "horizontal" \| "vertical" | "horizontal" | Which way to drag. |
+| label | string | "Compare" | Name of the handle. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Arrow keys: Move the line by five percent. With Shift, twenty.
+- Home and End: Show one picture whole.
+
+## Accessibility
+
+- The handle is a slider with a name and a value.
+- Describe the difference in the alt text.
+
+## Motion
+
+- Press anywhere and the line springs there. Drag and it stays with your finger.
+
+## Notes for AI
+
+- Use pictures with the same size and framing.

@@ -1,6 +1,6 @@
 # Spinner
 
-A ring or three bouncing dots, for short waits.
+Shows that something is loading.
 
 ## Installation
 

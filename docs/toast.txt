@@ -1,6 +1,6 @@
 # Toast
 
-Notifications you can stack, undo and flick away.
+Shows short notifications that can be undone or dismissed.
 
 ## Installation
 

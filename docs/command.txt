@@ -1,6 +1,6 @@
 # Command
 
-Search for anything and run it from the keyboard. The list springs to fit its results.
+Finds pages and runs actions from the keyboard.
 
 ## Installation
 

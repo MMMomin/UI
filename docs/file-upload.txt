@@ -1,6 +1,6 @@
 # File upload
 
-Drop files in and watch the box swell to catch them.
+Takes files by drag and drop, with progress and errors.
 
 ## Installation
 
@@ -37,6 +37,37 @@ export function Attachments() {
 ```
 
 ## Examples
+
+### Pictures in a grid
+
+Each picture pops in as a tile, with its progress on top.
+
+```tsx
+import { FileUpload } from "@/components/ui/file-upload"
+
+// Stands in for your server.
+const send = (_file: File, { onProgress, signal }: { onProgress: (part: number) => void; signal: AbortSignal }) =>
+  new Promise<void>((done) => {
+    let part = 0
+    const timer = setInterval(() => {
+      part += 0.1
+      onProgress(part)
+      if (part >= 1) {
+        clearInterval(timer)
+        done()
+      }
+    }, 140)
+    signal.addEventListener("abort", () => clearInterval(timer))
+  })
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-md">
+      <FileUpload multiple layout="grid" maxFiles={8} accept="image/*" hint="Up to 8 pictures. Nothing leaves this page." upload={send} aria-label="Photos" />
+    </div>
+  )
+}
+```
 
 ### One picture
 
@@ -110,6 +141,7 @@ export default function Example() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | multiple | boolean | false | Allows more than one file. |
+| layout | "list" \| "grid" | "list" | Rows with names, or square previews. |
 | accept | string |  | Types it takes, for example image/*,.pdf. |
 | maxFiles | number | 1, or no limit | How many files at most. |
 | maxSize | number | no limit | Largest size of one file, in bytes. |

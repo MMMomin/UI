@@ -1,6 +1,6 @@
 # Number input
 
-Plus and minus buttons around a number that rolls as it changes.
+A number field with step buttons, limits and units.
 
 ## Installation
 
@@ -33,6 +33,31 @@ export function Quantity() {
 ```
 
 ## Examples
+
+### Money, weight and percent
+
+format writes the number with its unit. The two small buttons are stacked at the end.
+
+```tsx
+import { Field } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md gap-4 sm:grid-cols-3">
+      <Field label="Budget">
+        <NumberInput controls="stacked" min={0} step={50} defaultValue={1200} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />
+      </Field>
+      <Field label="Weight">
+        <NumberInput controls="stacked" min={0} step={0.5} defaultValue={2.5} format={{ style: "unit", unit: "kilogram" }} />
+      </Field>
+      <Field label="Discount">
+        <NumberInput controls="stacked" min={0} max={1} step={0.05} defaultValue={0.15} format={{ style: "percent" }} />
+      </Field>
+    </div>
+  )
+}
+```
 
 ### Sizes
 
@@ -124,6 +149,9 @@ Also takes the props of an input.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | value | number \| null |  | The number, when you control it. null means empty. |
+| format | Intl.NumberFormatOptions |  | How it is written while nobody types. A form still gets the plain number. |
+| locale | string | "en-US" | Language of the format. |
+| controls | "sides" \| "stacked" | "sides" | Buttons on both sides, or two small ones at the end. |
 | defaultValue | number \| null | null | The number to start with. |
 | onValueChange | (value: number \| null) => void |  | Runs when the number changes. |
 | min | number |  | The lowest number allowed. |

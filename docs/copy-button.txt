@@ -1,0 +1,123 @@
+# Copy button
+
+Copies text and confirms the result in place.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/copy-button
+```
+
+## When to use
+
+- Keys, codes and links people take somewhere else.
+- Commands and code samples.
+- Next to a read-only field.
+
+## When not to use
+
+- Text that is easy to select, such as one word in a sentence.
+- Several things at once. Offer one button for each.
+
+## Usage
+
+```tsx
+import { CopyButton } from "@/components/ui/copy-button"
+
+export function Invite({ link }: { link: string }) {
+  return <CopyButton value={link} labels={{ copy: "Copy link", copied: "Link copied", failed: "Couldn't copy" }} />
+}
+```
+
+## Examples
+
+### Inside a field
+
+The small icon button fits at the end of an input.
+
+```tsx
+import { CopyButton } from "@/components/ui/copy-button"
+import { Field, Input } from "@/components/ui/input"
+
+export default function Example() {
+  return (
+    <Field label="API key" hint="A made-up key." className="max-w-sm">
+      <Input readOnly value="mk_live_7Qk2pX9aLd" end={<CopyButton value="mk_live_7Qk2pX9aLd" size="icon-sm" variant="ghost" className="-mr-2" />} />
+    </Field>
+  )
+}
+```
+
+### In a line of text
+
+Give the icon a name that says what it copies.
+
+```tsx
+import { CopyButton } from "@/components/ui/copy-button"
+
+export default function Example() {
+  return (
+    <p className="flex items-center gap-1 text-sm">
+      Your order number is <b className="font-mono">MM-20418</b>
+      <CopyButton value="MM-20418" size="icon-sm" variant="ghost" labels={{ copy: "Copy the order number", copied: "Copied", failed: "Couldn't copy" }} />
+    </p>
+  )
+}
+```
+
+### Looks and words
+
+It takes the variants and sizes of Button.
+
+```tsx
+import { CopyButton } from "@/components/ui/copy-button"
+
+export default function Example() {
+  return (
+    <>
+      <CopyButton value="Hello" variant="primary" />
+      <CopyButton value="Hello" variant="secondary" />
+      <CopyButton value="Hello" size="sm" labels={{ copy: "Copy link", copied: "Link copied", failed: "Couldn't copy" }} />
+    </>
+  )
+}
+```
+
+## API reference
+
+### CopyButton
+
+Also takes the props of Button, except status.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string \| (() => string) | required | The text to copy. A function runs when it is pressed. |
+| labels | { copy, copied, failed } | English | The words, also used as the name of an icon button. |
+| onCopied | () => void |  | Runs after it worked. |
+
+### useCopy
+
+From lib/copy. For your own button.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| state | "idle" \| "copied" \| "failed" |  | What just happened. It goes back to idle by itself. |
+| copy | (text: string) => Promise<boolean> |  | Copies, and tells you whether it worked. |
+
+## Keyboard
+
+- Enter or Space: Copies the text.
+
+## Accessibility
+
+- The result is announced, not only shown.
+- An icon button has a name that changes to Copied.
+
+## Motion
+
+- The button squashes, the icon turns into a check, and the width springs to the new word.
+- A failed copy shakes once.
+
+## Notes for AI
+
+- Use copyText from lib/copy when there is no button, for example after a shortcut.

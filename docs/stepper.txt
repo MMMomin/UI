@@ -1,6 +1,6 @@
 # Stepper
 
-Shows where you are in a process. The line fills and the next circle swells.
+Shows progress through a process with several steps.
 
 ## Installation
 
@@ -36,6 +36,39 @@ export function CheckoutSteps({ step, goTo }: { step: number; goTo: (step: numbe
 ```
 
 ## Examples
+
+### Icons
+
+Icons instead of numbers. Finished steps still get a check.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Step, Stepper } from "@/components/ui/stepper"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+export default function Example() {
+  const [step, setStep] = useState(1)
+  return (
+    <div className="grid w-full max-w-md gap-6">
+      <Stepper value={step} onValueChange={setStep} aria-label="Order">
+        <Step title="Paid" icon={<Icon d="M1.75 4h12.5v8.5H1.75zM1.75 6.75h12.5" />} />
+        <Step title="Packed" icon={<Icon d="M8 2l5.5 3v6L8 14l-5.5-3V5zM2.5 5L8 8l5.5-3M8 8v6" />} />
+        <Step title="On its way" icon={<Icon d="M1.75 4h7.5v7h-7.5zM9.25 6.5H12l2.25 2.25V11h-5z" />} />
+        <Step title="Home" icon={<Icon d="M2.5 7.5L8 3l5.5 4.5M4 6.5V13h8V6.5" />} />
+      </Stepper>
+      <div className="flex justify-center gap-2">
+        <Button size="sm" variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</Button>
+        <Button size="sm" disabled={step === 4} onClick={() => setStep(step + 1)}>Next</Button>
+      </div>
+    </div>
+  )
+}
+```
 
 ### Vertical
 
@@ -128,6 +161,7 @@ Also takes the props of a list.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | title | ReactNode | required | One or two words. |
+| icon | ReactNode |  | Replaces the number. |
 | description | ReactNode |  | A smaller second line. |
 | status | "loading" \| "error" |  | For the current step. |
 

@@ -1,6 +1,6 @@
 # Pagination
 
-Page numbers with a highlight that stretches to the page you pick.
+Moves through pages of results.
 
 ## Installation
 
@@ -33,6 +33,48 @@ export function OrdersFooter({ pages }: { pages: number }) {
 ```
 
 ## Examples
+
+### With rows per page
+
+Changing the number keeps you near the same row.
+
+```tsx
+import { useState } from "react"
+import { Pagination } from "@/components/ui/pagination"
+import { Select, SelectItem } from "@/components/ui/select"
+
+const total = 248
+
+export default function Example() {
+  const [page, setPage] = useState(3)
+  const [size, setSize] = useState(20)
+  const count = Math.ceil(total / size)
+  return (
+    <div className="flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2">
+        <span id="rows-label">Rows</span>
+        <Select
+          size="sm"
+          aria-labelledby="rows-label"
+          className="w-20"
+          value={String(size)}
+          onValueChange={(next) => {
+            // Stay near the row that was at the top.
+            setPage(Math.floor(((page - 1) * size) / Number(next)) + 1)
+            setSize(Number(next))
+          }}
+        >
+          <SelectItem value="10">10</SelectItem>
+          <SelectItem value="20">20</SelectItem>
+          <SelectItem value="50">50</SelectItem>
+        </Select>
+        <span aria-live="polite" className="tabular-nums">{(page - 1) * size + 1}–{Math.min(total, page * size)} of {total}</span>
+      </div>
+      <Pagination size="sm" count={count} page={page} onPageChange={setPage} />
+    </div>
+  )
+}
+```
 
 ### Sizes
 

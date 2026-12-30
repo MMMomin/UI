@@ -1,0 +1,104 @@
+# Tree view
+
+Browses nested folders and files.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/tree-view
+```
+
+## When to use
+
+- Files, categories and departments.
+- Three or more levels.
+
+## When not to use
+
+- One level. Use a list.
+- The main menu of a site. Use links.
+
+## Usage
+
+```tsx
+import { TreeView, type TreeItem } from "@/components/ui/tree-view"
+
+const files: TreeItem[] = [
+  { id: "src", label: "src", children: [{ id: "app", label: "app.tsx" }] },
+  { id: "readme", label: "README.md" },
+]
+
+export function Files({ open }: { open: (id: string) => void }) {
+  return <TreeView aria-label="Files" items={files} defaultOpen={["src"]} onValueChange={open} />
+}
+```
+
+## Examples
+
+### Controlled
+
+Show something else for the chosen item.
+
+```tsx
+import { useState } from "react"
+import { TreeView, type TreeItem } from "@/components/ui/tree-view"
+
+const areas: TreeItem[] = [
+  { id: "Kitchen", label: "Kitchen", children: [{ id: "Pans", label: "Pans" }, { id: "Knives", label: "Knives" }, { id: "Ovens", label: "Ovens", disabled: true }] },
+  { id: "Garden", label: "Garden", children: [{ id: "Seeds", label: "Seeds" }, { id: "Tools", label: "Tools" }] },
+]
+
+export default function Example() {
+  const [area, setArea] = useState("Seeds")
+  return (
+    <div className="grid w-full max-w-md gap-6 sm:grid-cols-2">
+      <TreeView aria-label="Departments" items={areas} defaultOpen={["Kitchen", "Garden"]} value={area} onValueChange={setArea} />
+      <p aria-live="polite" className="self-center text-sm text-muted-foreground">Showing <b className="text-foreground">{area}</b></p>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### TreeView
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| items | TreeItem[] | required | The tree. |
+| value | string |  | The chosen id. |
+| defaultValue | string |  | Chosen at the start. |
+| onValueChange | (id: string) => void |  | Runs when an item is picked. |
+| defaultOpen | string[] | [] | Branches that start open. |
+| emptyLabel | string | "Empty" | Shown in a branch with nothing in it. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### TreeItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| id | string | required | Different for every item. |
+| label | string | required | The text. |
+| icon | ReactNode |  | Before the text. |
+| children | TreeItem[] |  | Makes it a branch. |
+| disabled | boolean | false | Can't be picked. |
+
+## Keyboard
+
+- Up and Down: Move between the rows you can see.
+- Right: Opens a branch, then goes into it.
+- Left: Closes a branch, or goes to its parent.
+- Letters: Jump to an item that starts with them.
+
+## Accessibility
+
+- Follows the tree pattern, with levels and open state.
+- Tab stops once, on the row you used last.
+
+## Motion
+
+- Branches spring open, and the arrow swings past and back.
+
+## Notes for AI
+
+- Pass data, not elements. ids must be unique across the whole tree.

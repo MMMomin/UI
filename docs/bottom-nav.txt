@@ -1,0 +1,185 @@
+# Bottom nav
+
+The main places of a phone app, at the bottom of the screen.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/bottom-nav
+```
+
+## When to use
+
+- Phone apps with three to five main places.
+- Places people switch between often.
+
+## When not to use
+
+- More than five places. Use Sidebar.
+- Actions such as Save or Share. Use buttons or an Action sheet.
+- Wide screens. Use Navbar or Sidebar there.
+
+## Usage
+
+```tsx
+import { BottomNav, BottomNavItem } from "@/components/ui/bottom-nav"
+
+export function AppNav({ path }: { path: string }) {
+  return (
+    <BottomNav value={path} aria-label="Main" className="md:hidden">
+      <BottomNavItem value="/" href="/" label="Home" icon={<HomeIcon />} />
+      <BottomNavItem value="/search" href="/search" label="Search" icon={<SearchIcon />} />
+      <BottomNavItem value="/alerts" href="/alerts" label="Alerts" icon={<BellIcon />} badge={3} />
+    </BottomNav>
+  )
+}
+```
+
+## Examples
+
+### Floating
+
+A rounded bar that names only the current place.
+
+```tsx
+import { BottomNav, BottomNavItem } from "@/components/ui/bottom-nav"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+export default function Example() {
+  return (
+    <BottomNav fixed={false} variant="floating" shape="full" labels="active" defaultValue="home" aria-label="Main" className="w-full max-w-80">
+      <BottomNavItem value="home" label="Home" icon={<Icon d="M3 8.5L10 3l7 5.5M4.500 7.500V16.500h11V7.500M8 16.500v-4.500h4v4.500" />} />
+      <BottomNavItem value="search" label="Search" icon={<Icon d="M9 3.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM13 13l4 4" />} />
+      <BottomNavItem value="stats" label="Stats" icon={<Icon d="M3.500 16.500h13M5.500 13.500v-4M10 13.500V4.500M14.500 13.500V7.500" />} />
+      <BottomNavItem value="you" label="You" icon={<Icon d="M10 10a3.250 3.250 0 1 0 0-6.500 3.250 3.250 0 0 0 0 6.500zM3.750 17c.4-3 2.700-4.500 6.250-4.500s5.850 1.500 6.250 4.500" />} />
+    </BottomNav>
+  )
+}
+```
+
+### With a main action
+
+One button in the middle for the thing people do most.
+
+```tsx
+import { useState } from "react"
+import { BottomNav, BottomNavAction, BottomNavItem } from "@/components/ui/bottom-nav"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+export default function Example() {
+  const [posts, setPosts] = useState(0)
+  return (
+    <div className="grid w-full max-w-80 gap-3">
+      <p className="text-center text-sm text-muted-foreground" aria-live="polite">{posts} new posts</p>
+      <BottomNav fixed={false} defaultValue="home" aria-label="Main" className="rounded-xl border">
+        <BottomNavItem value="home" label="Home" icon={<Icon d="M3 8.5L10 3l7 5.5M4.500 7.500V16.500h11V7.500M8 16.500v-4.500h4v4.500" />} />
+        <BottomNavItem value="search" label="Search" icon={<Icon d="M9 3.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM13 13l4 4" />} />
+        <BottomNavAction label="New post" onClick={() => setPosts(posts + 1)} icon={<Icon d="M10 4v12M4 10h12" />} />
+        <BottomNavItem value="alerts" label="Alerts" icon={<Icon d="M10 3a4.500 4.500 0 0 0-4.500 4.500c0 4-1.500 5-1.500 5.500h12c0-.500-1.500-1.500-1.500-5.500A4.500 4.500 0 0 0 10 3zM8.500 16a1.600 1.600 0 0 0 3 0" />} />
+        <BottomNavItem value="you" label="You" icon={<Icon d="M10 10a3.250 3.250 0 1 0 0-6.500 3.250 3.250 0 0 0 0 6.500zM3.750 17c.4-3 2.700-4.500 6.250-4.500s5.850 1.500 6.250 4.500" />} />
+      </BottomNav>
+    </div>
+  )
+}
+```
+
+### Hide while scrolling
+
+Leaves more room for reading, and returns when you scroll up.
+
+```tsx
+import { useRef } from "react"
+import { BottomNav, BottomNavItem } from "@/components/ui/bottom-nav"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d={d} />
+  </svg>
+)
+
+export default function Example() {
+  const list = useRef<HTMLDivElement>(null)
+  return (
+    <div className="relative h-80 w-full max-w-80 overflow-hidden rounded-2xl border border-border bg-background">
+      <div ref={list} tabIndex={0} role="region" aria-label="Songs" className="h-full overflow-y-auto pb-16 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+        {Array.from({ length: 24 }, (_, i) => <p key={i} className="border-b border-border px-5 py-3 text-sm">Song {i + 1}</p>)}
+      </div>
+      <BottomNav fixed={false} hideOnScroll scroller={list} defaultValue="music" aria-label="Main" className="absolute inset-x-0 bottom-0">
+        <BottomNavItem value="home" label="Home" icon={<Icon d="M3 8.5L10 3l7 5.5M4.500 7.500V16.500h11V7.500M8 16.500v-4.500h4v4.500" />} />
+        <BottomNavItem value="music" label="Music" icon={<Icon d="M3.500 16.500h13M5.500 13.500v-4M10 13.500V4.500M14.500 13.500V7.500" />} />
+        <BottomNavItem value="you" label="You" icon={<Icon d="M10 10a3.250 3.250 0 1 0 0-6.500 3.250 3.250 0 0 0 0 6.500zM3.750 17c.4-3 2.700-4.500 6.250-4.500s5.850 1.500 6.250 4.500" />} />
+      </BottomNav>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### BottomNav
+
+Also takes the props of a nav.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string |  | The current place, when you control it. |
+| defaultValue | string | "" | The place it starts on. |
+| onValueChange | (value: string) => void |  | Runs when another place is chosen. |
+| variant | "bar" \| "floating" | "bar" | A full bar, or a rounded one with room around it. |
+| labels | "always" \| "active" | "always" | Show every name, or only the current one. |
+| fixed | boolean | true | Keeps it at the bottom of the screen. |
+| hideOnScroll | boolean | false | Hides while scrolling down and returns when scrolling up. |
+| scroller | RefObject<HTMLElement> | the page | What scrolls, if it is not the page. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+### BottomNavItem
+
+A link when it has an href, and a button when it does not.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | Its own name in the code. |
+| label | string | required | One short word. |
+| icon | ReactNode | required | An icon about 22 pixels wide. |
+| badge | number \| true |  | A count, or true for a dot. |
+| badgeLabel | string | "3 new" | What screen readers say about the badge. |
+| disabled | boolean | false | Greys it out. |
+
+### BottomNavAction
+
+Also takes native button props.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| icon | ReactNode | required | The icon in the button. |
+| label | string | required | Name for screen readers. |
+
+## Keyboard
+
+- Tab: Moves through the places.
+- Enter or Space: Goes to the place.
+
+## Accessibility
+
+- The current place is marked for screen readers.
+- Counts are read out after the name.
+- Each place is at least 44 pixels high.
+
+## Motion
+
+- The highlight stretches to the new place, and its icon hops.
+
+## Notes for AI
+
+- Add padding to the bottom of the page, about 5rem, so the bar covers nothing.
+- Set value from the path of the page.

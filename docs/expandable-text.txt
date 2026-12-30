@@ -1,0 +1,85 @@
+# Expandable text
+
+Shortens long text, with a button to read the rest.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/expandable-text
+```
+
+## When to use
+
+- Reviews, descriptions and comments of any length.
+
+## When not to use
+
+- Text people must read, such as prices and conditions.
+- A whole article.
+
+## Usage
+
+```tsx
+import { ExpandableText } from "@/components/ui/expandable-text"
+
+export function About({ text }: { text: string }) {
+  return <ExpandableText lines={3}>{text}</ExpandableText>
+}
+```
+
+## Examples
+
+### Long and short
+
+Text that fits gets no button.
+
+```tsx
+import { Avatar } from "@/components/ui/avatar"
+import { ExpandableText } from "@/components/ui/expandable-text"
+import { RatingValue } from "@/components/ui/rating"
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      {[
+        { name: "Lena Fischer", stars: 5, text: "We rented the small house at the end of the road for a week. The path to the beach starts behind the garden and takes ten minutes. Mornings were quiet, apart from the birds. The kitchen has everything you need, and the shop in the village bakes bread until noon. Bring a warm sweater, because the evenings get cool, and ask the neighbor about the boat. We would go back tomorrow." },
+        { name: "Omar Said", stars: 4, text: "Lovely place, a little hard to find in the dark." },
+      ].map((review) => (
+        <div key={review.name} className="grid gap-2 rounded-xl border border-border bg-background p-4">
+          <div className="flex items-center gap-2.5 text-sm font-semibold"><Avatar size="sm" name={review.name} />{review.name}<RatingValue value={review.stars} className="ml-auto" /></div>
+          <ExpandableText lines={2}>{review.text}</ExpandableText>
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+## API reference
+
+### ExpandableText
+
+Also takes the props of a div.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| lines | number | 3 | Lines to show while it is closed. |
+| defaultOpen | boolean | false | Starts open. |
+| moreLabel, lessLabel | string | "Show more", "Show less" | The words on the button. |
+
+## Keyboard
+
+- Enter or Space: Opens or closes it.
+
+## Accessibility
+
+- Screen readers get the whole text at any time.
+- Tabbing to a link in the hidden part opens it.
+
+## Motion
+
+- The height springs, and the fade at the bottom goes with it.
+
+## Notes for AI
+
+- Don't cut the text yourself. Pass all of it.

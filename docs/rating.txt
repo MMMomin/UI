@@ -1,0 +1,129 @@
+# Rating
+
+Collects a score, or shows an average.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/rating
+```
+
+## When to use
+
+- Reviews and quick opinions.
+- Showing an average next to a product.
+
+## When not to use
+
+- Scores with more than about seven steps. Use Slider.
+- Yes or no. Use two buttons.
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { Rating } from "@/components/ui/rating"
+
+export function Review() {
+  const [stars, setStars] = useState(0)
+  return <Rating aria-label="Your rating" value={stars} onValueChange={setStars} />
+}
+```
+
+## Examples
+
+### Average
+
+RatingValue fills part of a star. Put the number next to it.
+
+```tsx
+import { RatingValue } from "@/components/ui/rating"
+
+export default function Example() {
+  return (
+    <div className="flex items-center gap-2.5 text-sm">
+      <RatingValue value={4.3} />
+      <span className="font-semibold tabular-nums">4.3</span>
+      <span className="text-muted-foreground">218 reviews</span>
+    </div>
+  )
+}
+```
+
+### In a form
+
+With a name, the number of stars is sent with the form.
+
+```tsx
+import { Field } from "@/components/ui/input"
+import { Rating } from "@/components/ui/rating"
+
+export default function Example() {
+  return (
+    <Field label="How was the delivery?" hint="Press the same star again to clear it." className="max-w-xs">
+      <Rating name="delivery" size="md" />
+    </Field>
+  )
+}
+```
+
+### Another picture
+
+Any svg that uses currentColor.
+
+```tsx
+import { Rating } from "@/components/ui/rating"
+
+const Heart = () => (
+  <svg viewBox="0 0 16 16" className="size-full" fill="currentColor" aria-hidden="true">
+    <path d="M8 14S1.5 10.2 1.5 5.9A3.4 3.4 0 0 1 8 4.5a3.4 3.4 0 0 1 6.5 1.4C14.5 10.2 8 14 8 14z" />
+  </svg>
+)
+
+export default function Example() {
+  return <Rating icon={<Heart />} defaultValue={2} aria-label="How much you like it" starLabel={(n) => `${n} of 5 hearts`} className="[&_.text-amber-500]:text-rose-600" />
+}
+```
+
+## API reference
+
+### Rating
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number |  | Controls it from outside. Zero means no rating. |
+| defaultValue | number | 0 | Where it starts. |
+| onValueChange | (value: number) => void |  | Runs when the score changes. |
+| max | number | 5 | How many stars. |
+| size | "sm" \| "md" \| "lg" | "md" | Size of a star. |
+| icon | ReactNode | star | Another picture. |
+| name | string |  | Sent with a form. |
+| starLabel | (n: number) => string | "3 stars" | What each one is called. |
+
+### RatingValue
+
+Only shows a score.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | number | required | Can have decimals, such as 4.3. |
+| label | string | "4.3 out of 5 stars" | What screen readers say. |
+
+## Keyboard
+
+- Arrow keys: Change the score.
+- Space: Picks the focused star, or clears it.
+
+## Accessibility
+
+- Real radio buttons underneath, so forms and screen readers work.
+- Pressing the same star again clears the rating.
+
+## Motion
+
+- New stars hop up one after the other.
+- Stars lift a little as the pointer moves over them.
+
+## Notes for AI
+
+- Use RatingValue for averages, never a disabled Rating.

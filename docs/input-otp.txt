@@ -1,6 +1,6 @@
 # Input OTP
 
-Boxes for a one-time code. Digits pop in, and the right code makes a wave.
+A one-time code field that handles pasting and errors.
 
 ## Installation
 
@@ -16,7 +16,7 @@ npx shadcn@latest add MMMomin/ui/input-otp
 
 ## When not to use
 
-- Passwords. Use Input with type password.
+- Passwords. Use PasswordInput.
 - Codes longer than about eight characters.
 - Phone numbers and postcodes.
 
@@ -31,6 +31,36 @@ export function CodeForm({ check }: { check: (code: string) => void }) {
 ```
 
 ## Examples
+
+### Send again
+
+The button counts down before it can be pressed.
+
+```tsx
+import { useEffect, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Field } from "@/components/ui/input"
+import { InputOTP } from "@/components/ui/input-otp"
+
+export default function Example() {
+  const [left, setLeft] = useState(20)
+  useEffect(() => {
+    if (!left) return
+    const timer = setTimeout(() => setLeft(left - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [left])
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Field label="Sent to +60 12 345 6789" className="w-auto">
+        <InputOTP length={4} />
+      </Field>
+      <Button size="sm" variant="link" disabled={left > 0} onClick={() => setLeft(20)} className="px-0 tabular-nums">
+        {left > 0 ? `Send again in ${left}s` : "Send again"}
+      </Button>
+    </div>
+  )
+}
+```
 
 ### Sizes
 

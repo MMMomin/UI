@@ -1,6 +1,6 @@
 # Tooltip
 
-A short hint that springs out of what it explains.
+Explains a control in a few words on hover or focus.
 
 ## Installation
 

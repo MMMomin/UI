@@ -1,0 +1,126 @@
+# Text effect
+
+Brings a headline in letter by letter.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/text-effect
+```
+
+## When to use
+
+- One headline on a page.
+- A line that says something is being worked on.
+
+## When not to use
+
+- Body text. It should be readable at once.
+- More than one at a time.
+
+## Usage
+
+```tsx
+import { TextEffect } from "@/components/ui/text-effect"
+
+export function Hero() {
+  return (
+    <h1 className="text-5xl font-semibold">
+      <TextEffect>Hello there</TextEffect>
+    </h1>
+  )
+}
+```
+
+## Examples
+
+### All five
+
+Pop, rise and drop run once. Wave and shimmer go on.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { TextEffect } from "@/components/ui/text-effect"
+
+export default function Example() {
+  const [plays, setPlays] = useState(0)
+  return (
+    <div className="grid justify-items-center gap-5">
+      <div className="grid grid-cols-[72px_1fr] items-center gap-x-6 gap-y-4 text-2xl font-semibold">
+        {(["pop", "rise", "drop", "wave", "shimmer"] as const).map((effect) => (
+          <div key={effect} className="contents"><span className="text-sm font-normal text-muted-foreground">{effect}</span><TextEffect effect={effect} playKey={plays}>Hello there</TextEffect></div>
+        ))}
+      </div>
+      <Button size="sm" variant="outline" onClick={() => setPlays(plays + 1)}>Play again</Button>
+    </div>
+  )
+}
+```
+
+### By word, and in Chinese
+
+Words suit longer lines. Chinese moves by character.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { TextEffect } from "@/components/ui/text-effect"
+
+export default function Example() {
+  const [plays, setPlays] = useState(0)
+  return (
+    <div className="grid max-w-sm justify-items-center gap-5 text-center">
+      <p className="text-xl font-semibold text-balance"><TextEffect effect="rise" by="word" playKey={plays}>Every word lands on its own spring, one just after the other.</TextEffect></p>
+      <p className="text-xl font-semibold"><TextEffect effect="drop" playKey={plays}>中文也能一个字一个字弹出来</TextEffect></p>
+      <Button size="sm" variant="outline" onClick={() => setPlays(plays + 1)}>Play again</Button>
+    </div>
+  )
+}
+```
+
+### While something runs
+
+Shimmer for a status line.
+
+```tsx
+import { TextEffect } from "@/components/ui/text-effect"
+
+export default function Example() {
+  return (
+    <p role="status" className="text-sm font-medium"><TextEffect effect="shimmer">Looking through 214 files…</TextEffect></p>
+  )
+}
+```
+
+## API reference
+
+### TextEffect
+
+Also takes the props of a span.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| children | string | required | The text. |
+| effect | "pop" \| "rise" \| "drop" \| "wave" \| "shimmer" | "pop" | How it arrives. |
+| by | "letter" \| "word" | "letter" | What moves on its own. |
+| gap | number | 28, or 70 by word | Milliseconds between two pieces. |
+| playKey | string \| number |  | Change it to play again. |
+
+## Keyboard
+
+- None: It isn't a control.
+
+## Accessibility
+
+- Screen readers get the text in one piece.
+- With reduced motion on, the text is simply there.
+
+## Motion
+
+- Uses the spring of your feel, a little slower.
+- Starts when it scrolls into view.
+
+## Notes for AI
+
+- Pass plain text only. Use it once on a page.

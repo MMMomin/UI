@@ -1,6 +1,6 @@
 # Table
 
-Rows and columns. Sort it, and the rows glide to their new places.
+Shows rows of data, with sorting and selection.
 
 ## Installation
 
@@ -48,6 +48,156 @@ export function Orders({ orders }: { orders: { id: string; total: string }[] }) 
 ```
 
 ## Examples
+
+### Search, sort, pages and actions
+
+A full data table made from Input, Checkbox, Dropdown menu and Pagination.
+
+```tsx
+import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Pagination } from "@/components/ui/pagination"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+type Person = { name: string; role: string; seen: number }
+const everyone: Person[] = [
+  ["Aisha Rahman", "Owner", 0], ["Ben Carter", "Editor", 2], ["Chen Wei", "Viewer", 14], ["Dara Okafor", "Editor", 4], ["Elif Demir", "Viewer", 30],
+  ["Farid Aziz", "Editor", 5], ["Grace Lim", "Viewer", 3], ["Hugo Silva", "Viewer", 21], ["Ines Costa", "Editor", 8], ["Jonas Berg", "Viewer", 60],
+].map(([name, role, seen]) => ({ name, role, seen }) as Person)
+const size = 4
+
+export default function Example() {
+  const [people, setPeople] = useState(everyone)
+  const [query, setQuery] = useState("")
+  const [page, setPage] = useState(1)
+  const [picked, setPicked] = useState<string[]>([])
+  const [sort, setSort] = useState<{ by: "name" | "seen"; order: "asc" | "desc" }>({ by: "name", order: "asc" })
+
+  const found = people
+    .filter((person) => `${person.name} ${person.role}`.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => (sort.by === "name" ? a.name.localeCompare(b.name) : a.seen - b.seen) * (sort.order === "asc" ? 1 : -1))
+  const pages = Math.max(1, Math.ceil(found.length / size))
+  const at = Math.min(page, pages)
+  const rows = found.slice((at - 1) * size, at * size)
+  const onPage = rows.filter((person) => picked.includes(person.name)).length
+
+  const sortBy = (by: "name" | "seen") => setSort({ by, order: sort.by === by && sort.order === "asc" ? "desc" : "asc" })
+  const remove = (names: string[]) => {
+    setPeople((all) => all.filter((person) => !names.includes(person.name)))
+    setPicked((all) => all.filter((name) => !names.includes(name)))
+  }
+
+  return (
+    <div className="grid w-full max-w-xl gap-3">
+      <div className="flex min-h-10 items-center justify-between gap-3">
+        <Input clearable size="sm" type="search" aria-label="Search people" placeholder="Search people" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="max-w-56" />
+        {picked.length > 0 && <Button size="sm" variant="outline" onClick={() => remove(picked)}>Remove {picked.length}</Button>}
+      </div>
+      <Table variant="framed" size="sm" aria-label="People">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-10">
+              <Checkbox size="sm" aria-label="Pick everyone on this page" checked={rows.length > 0 && onPage === rows.length} indeterminate={onPage > 0 && onPage < rows.length}
+                onCheckedChange={(on) => setPicked((all) => [...all.filter((name) => !rows.some((person) => person.name === name)), ...(on ? rows.map((person) => person.name) : [])])} />
+            </TableHead>
+            <TableHead sort={sort.by === "name" && sort.order} onSort={() => sortBy("name")}>Name</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead className="max-sm:hidden" sort={sort.by === "seen" && sort.order} onSort={() => sortBy("seen")}>Last seen</TableHead>
+            <TableHead className="w-10"><span className="sr-only">Actions</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((person) => (
+            <TableRow key={person.name} selected={picked.includes(person.name)}>
+              <TableCell><Checkbox size="sm" aria-label={`Pick ${person.name}`} checked={picked.includes(person.name)} onCheckedChange={(on) => setPicked((all) => (on ? [...all, person.name] : all.filter((name) => name !== person.name)))} /></TableCell>
+              <TableCell className="font-medium whitespace-nowrap">{person.name}</TableCell>
+              <TableCell><Badge size="sm" variant={person.role === "Owner" ? "primary" : "neutral"}>{person.role}</Badge></TableCell>
+              <TableCell className="text-muted-foreground max-sm:hidden">{person.seen ? `${person.seen} days ago` : "Today"}</TableCell>
+              <TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger><Button size="icon-sm" variant="ghost" aria-label={`Options for ${person.name}`}><svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25" /><circle cx="8" cy="8" r="1.25" /><circle cx="12.5" cy="8" r="1.25" /></svg></Button></DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem>Send a message</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem destructive onSelect={() => remove([person.name])}>Remove</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          ))}
+          {!rows.length && <TableRow key="none"><TableCell colSpan={5} className="py-8 text-center text-muted-foreground">Nobody matches.</TableCell></TableRow>}
+        </TableBody>
+      </Table>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <span aria-live="polite">{found.length} people</span>
+        <Pagination size="sm" count={pages} page={at} onPageChange={setPage} />
+      </div>
+    </div>
+  )
+}
+```
+
+### Rows that open
+
+Collapsible inside a row shows the details.
+
+```tsx
+import { Fragment, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+const orders = [
+  { id: "2041", total: "$86", items: ["Desk lamp", "Bulb, warm white"], to: "12 Lorong Kulit, George Town" },
+  { id: "2042", total: "$24", items: ["Notebook, dotted"], to: "8 Jalan Ampang, Kuala Lumpur" },
+  { id: "2043", total: "$140", items: ["Backpack", "Rain cover", "Bottle"], to: "3 Persiaran Gurney, George Town" },
+]
+
+export default function Example() {
+  const [open, setOpen] = useState<string[]>(["2041"])
+  return (
+    <div className="w-full max-w-lg">
+      <Table variant="framed" animated={false} aria-label="Orders">
+        <TableHeader><TableRow><TableHead className="w-10"><span className="sr-only">Details</span></TableHead><TableHead>Order</TableHead><TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
+        <TableBody>
+          {orders.map((order) => {
+            const shown = open.includes(order.id)
+            return (
+              <Fragment key={order.id}>
+                <TableRow key={order.id}>
+                  <TableCell>
+                    <Button size="icon-sm" variant="ghost" aria-expanded={shown} aria-label={`Details of order ${order.id}`} onClick={() => setOpen(shown ? open.filter((id) => id !== order.id) : [...open, order.id])}>
+                      <svg viewBox="0 0 16 16" className={`size-4 transition-transform duration-300 ease-[cubic-bezier(.3,1.7,.5,1)] ${shown ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+                    </Button>
+                  </TableCell>
+                  <TableCell className="font-medium">{order.id}</TableCell>
+                  <TableCell className="text-right tabular-nums">{order.total}</TableCell>
+                </TableRow>
+                <tr>
+                  <td colSpan={3} className="p-0">
+                    <Collapsible open={shown}>
+                      <CollapsibleContent>
+                        <div className="grid gap-1 border-b border-border bg-muted/40 py-3 pr-4 pl-16 text-sm">
+                          <p>{order.items.join(", ")}</p>
+                          <p className="text-muted-foreground">Ships to {order.to}</p>
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </td>
+                </tr>
+              </Fragment>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+```
 
 ### Selecting rows
 

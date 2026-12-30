@@ -1,6 +1,6 @@
 # Card
 
-A framed block for one thing. Clickable cards lift toward you.
+Groups related content and actions in a frame.
 
 ## Installation
 
@@ -39,6 +39,86 @@ export function PlanCard() {
 ```
 
 ## Examples
+
+### Plans
+
+Change the term and the prices follow.
+
+```tsx
+import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const plans = [
+  { name: "Starter", text: "For one person.", month: 0, points: ["3 projects", "Community help"] },
+  { name: "Team", text: "For growing groups.", month: 20, points: ["Unlimited projects", "Shared library", "Help within a day"], best: true },
+]
+
+export default function Example() {
+  const [term, setTerm] = useState("year")
+  return (
+    <div className="grid w-full max-w-xl justify-items-center gap-5">
+      <Tabs value={term} onValueChange={setTerm}>
+        <TabsList size="sm" aria-label="Billing">
+          <TabsTrigger value="month">Monthly</TabsTrigger>
+          <TabsTrigger value="year">Yearly, 20% off</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <div className="grid w-full gap-4 sm:grid-cols-2">
+        {plans.map((plan) => (
+          <Card key={plan.name} className={`flex flex-col ${plan.best ? "border-primary" : ""}`}>
+            <CardHeader>
+              <div className="flex items-center justify-between gap-2"><CardTitle>{plan.name}</CardTitle>{plan.best && <Badge size="sm" variant="primary">Popular</Badge>}</div>
+              <CardDescription>{plan.text}</CardDescription>
+            </CardHeader>
+            <CardContent className="grid flex-1 content-start gap-3">
+              <p><span className="text-3xl font-semibold tabular-nums">${term === "year" ? plan.month * 0.8 : plan.month}</span><span className="text-sm text-muted-foreground"> per month</span></p>
+              <ul className="grid gap-1.5 text-sm">
+                {plan.points.map((point) => (
+                  <li key={point} className="flex items-center gap-2">
+                    <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+            <CardFooter><Button variant={plan.best ? "primary" : "outline"} className="w-full">Choose {plan.name}</Button></CardFooter>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+### With a picture
+
+The picture goes first, before CardHeader.
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card"
+
+export default function Example() {
+  return (
+    <Card interactive className="w-full max-w-xs overflow-hidden">
+      <div className="relative h-36 bg-[linear-gradient(160deg,#fde68a,#fb923c_45%,#be185d)]">
+        <svg viewBox="0 0 320 144" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="232" cy="56" r="22" fill="#fff7ed" /><path d="M0 104c50-26 96-22 150 0s112 18 170-10v50H0z" fill="#7f1d4e" opacity=".55" /><path d="M0 124c70-22 130-8 190 4s90 4 130-8v24H0z" fill="#4a1036" />
+        </svg>
+        <Badge size="sm" className="absolute top-3 left-3 bg-white text-slate-900">Weekend</Badge>
+      </div>
+      <CardHeader>
+        <CardTitle><CardLink href="#card">Two days in the hills</CardLink></CardTitle>
+        <CardDescription>A slow walk, a hut with a stove, and one good sunset.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex justify-between text-sm"><span className="text-muted-foreground">14 km</span><span className="font-semibold">From $90</span></CardContent>
+    </Card>
+  )
+}
+```
 
 ### Clickable
 
@@ -123,7 +203,13 @@ Also takes the props of a div.
 | interactive | boolean | false | Lifts on hover and sinks when pressed. |
 | shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
 
-### CardHeader, CardTitle, CardDescription, CardContent, CardFooter
+### CardTitle
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| level | 2 to 6 | 3 | Heading level, to fit the page's outline. |
+
+### CardHeader, CardDescription, CardContent, CardFooter
 
 Plain parts with spacing. Use the ones you need.
 
@@ -148,7 +234,7 @@ Takes the props of a link.
 
 - A clickable card has one real link inside, so it is announced once and opens in a new tab like any link.
 - The focus ring is drawn around the whole card.
-- CardTitle is a heading. It is an h3 by default.
+- CardTitle is an h3. Set level when your page needs another one.
 
 ## Motion
 

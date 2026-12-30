@@ -1,6 +1,6 @@
 # Progress
 
-A bar or ring that springs to each new value.
+Shows how much of a task is done, as a bar or a ring.
 
 ## Installation
 
@@ -31,6 +31,68 @@ export function Upload({ percent }: { percent: number }) {
 ```
 
 ## Examples
+
+### Parts and colors
+
+segments cuts the bar, and tone changes its color.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Progress } from "@/components/ui/progress"
+
+const levels = [
+  { name: "Empty", tone: "danger" },
+  { name: "A start", tone: "danger" },
+  { name: "Halfway", tone: "warning" },
+  { name: "Nearly there", tone: "warning" },
+  { name: "Complete", tone: "success" },
+] as const
+
+export default function Example() {
+  const [done, setDone] = useState(2)
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <div className="flex justify-between text-sm"><span id="profile" className="font-semibold">Your profile</span><span className="text-muted-foreground">{levels[done].name}</span></div>
+      <Progress aria-labelledby="profile" size="sm" max={4} value={done} segments={4} tone={levels[done].tone} />
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" disabled={done === 4} onClick={() => setDone(done + 1)}>Add something</Button>
+        <Button size="sm" variant="ghost" onClick={() => setDone(0)}>Start over</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### Several amounts
+
+ProgressParts shows what fills the space.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { ProgressParts } from "@/components/ui/progress"
+
+export default function Example() {
+  const [trash, setTrash] = useState(18)
+  const parts = [
+    { label: "Photos", value: 34, className: "bg-primary" },
+    { label: "Apps", value: 22, className: "bg-emerald-600" },
+    { label: "Trash", value: trash, className: "bg-amber-500" },
+  ]
+  const used = parts.reduce((sum, part) => sum + part.value, 0)
+  return (
+    <div className="grid w-full max-w-sm gap-3 text-sm">
+      <div className="flex justify-between"><span className="font-semibold">Storage</span><span className="text-muted-foreground tabular-nums">{used} of 100 GB</span></div>
+      <ProgressParts parts={parts} size="lg" aria-label={`${used} of 100 GB used`} />
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+        {parts.map((part) => <li key={part.label} className="flex items-center gap-1.5"><span aria-hidden="true" className={`size-2.5 rounded-xs ${part.className}`} />{part.label} <span className="tabular-nums">{part.value} GB</span></li>)}
+      </ul>
+      <div><Button size="sm" variant="outline" onClick={() => setTrash(trash ? 0 : 18)}>{trash ? "Empty the trash" : "Put it back"}</Button></div>
+    </div>
+  )
+}
+```
 
 ### Sizes
 
@@ -125,6 +187,8 @@ export default function Example() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | value | number \| null |  | How far along. Leave it out when unknown. |
+| tone | "primary" \| "success" \| "warning" \| "danger" | "primary" | The color. |
+| segments | number |  | Cuts the bar into equal parts. |
 | max | number | 100 | The value that means done. |
 | size | "sm" \| "md" \| "lg" | "md" | Height of the bar. |
 | shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
@@ -134,10 +198,20 @@ export default function Example() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | value | number \| null |  | How far along. Leave it out when unknown. |
+| tone | "primary" \| "success" \| "warning" \| "danger" | "primary" | The color. |
 | max | number | 100 | The value that means done. |
 | size | number | 48 | Width and height in pixels. |
 | thickness | number | 5 | Width of the ring in pixels. |
 | children | ReactNode |  | Shown in the middle. |
+
+### ProgressParts
+
+Give it an aria-label that sums it up.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| parts | { label, value, className }[] | required | Each amount, with a color class. |
+| max | number | 100 | The value that fills the bar. |
 
 ## Keyboard
 

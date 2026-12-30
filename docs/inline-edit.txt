@@ -1,0 +1,117 @@
+# Inline edit
+
+Edits a piece of text right where it is shown.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/inline-edit
+```
+
+## When to use
+
+- Names and titles people change now and then.
+- Details in a profile or a table.
+
+## When not to use
+
+- Forms with many fields. Show the fields from the start.
+- Long text. Use Textarea with a save button.
+
+## Usage
+
+```tsx
+import { InlineEdit } from "@/components/ui/inline-edit"
+
+export function Title({ name, rename }: { name: string; rename: (name: string) => Promise<void> }) {
+  return (
+    <h1 className="text-3xl font-semibold">
+      <InlineEdit label="Project name" value={name} onSave={rename} />
+    </h1>
+  )
+}
+```
+
+## Examples
+
+### A list of details
+
+An empty value shows its placeholder.
+
+```tsx
+import { useState } from "react"
+import { InlineEdit } from "@/components/ui/inline-edit"
+
+export default function Example() {
+  const [person, setPerson] = useState({ Name: "Mina Tan", Role: "Designer", Phone: "" })
+  return (
+    <dl className="grid w-full max-w-xs grid-cols-[80px_1fr] items-center gap-y-2 text-sm">
+      {Object.entries(person).map(([key, value]) => (
+        <div key={key} className="contents">
+          <dt className="text-muted-foreground">{key}</dt>
+          <dd className="min-w-0"><InlineEdit label={key} value={value} allowEmpty={key === "Phone"} placeholder="Add a phone number" onSave={(next) => setPerson({ ...person, [key]: next })} /></dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+```
+
+### When saving fails
+
+The field opens again with what you typed, and says why.
+
+```tsx
+import { useState } from "react"
+import { InlineEdit } from "@/components/ui/inline-edit"
+
+export default function Example() {
+  const [handle, setHandle] = useState("mina")
+  const save = async (next: string) => {
+    await new Promise((done) => setTimeout(done, 600))
+    if (next === "admin") throw new Error("taken")
+    setHandle(next)
+  }
+  return (
+    <div className="grid justify-items-center gap-2 text-sm">
+      <span>example.com/<b className="pl-1.5"><InlineEdit label="Username" value={handle} onSave={save} failedLabel="That name is taken." /></b></span>
+      <p className="text-muted-foreground">Try "admin" to see it fail.</p>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### InlineEdit
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| value | string | required | The text now. |
+| onSave | (next: string) => void \| Promise | required | Runs when the text changed. Return a promise to show that it is saving. |
+| label | string | required | What it is, for screen readers. |
+| placeholder | string | "Add text" | Shown when there is no text. |
+| allowEmpty | boolean | false | Allows saving without any text. |
+| maxLength | number |  | The most characters. |
+| failedLabel | string | English | Shown when the promise fails. |
+| shape | "sharp" \| "rounded" \| "full" | from FeelProvider | Corners for this one only. |
+
+## Keyboard
+
+- Enter: Opens the field, and saves it.
+- Escape: Goes back without saving.
+- Tab: Saves and moves on.
+
+## Accessibility
+
+- At rest it is a button that says what it edits.
+- After Enter or Escape, focus returns to the text.
+
+## Motion
+
+- The box grows with the words, and the ring springs open.
+- It shakes when there is nothing to save, or when saving fails.
+
+## Notes for AI
+
+- Update value after onSave. The component keeps no copy.

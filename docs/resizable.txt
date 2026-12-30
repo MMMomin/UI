@@ -1,0 +1,98 @@
+# Resizable
+
+Splits the page into panels that can be resized.
+
+## Installation
+
+```bash
+npx shadcn@latest add MMMomin/ui/resizable
+```
+
+## When to use
+
+- Lists next to details, and editors next to previews.
+- Tools people keep open all day.
+
+## When not to use
+
+- Phones. Show one panel at a time.
+- Pages people only read.
+
+## Usage
+
+```tsx
+import { Resizable } from "@/components/ui/resizable"
+
+export function Mail({ list, message }: { list: React.ReactNode; message: React.ReactNode }) {
+  return (
+    <div className="h-screen">
+      <Resizable defaultSizes={[30, 70]} minSizes={[20, 40]}>
+        {list}
+        {message}
+      </Resizable>
+    </div>
+  )
+}
+```
+
+## Examples
+
+### Three panels
+
+onSizesChange runs when you let go, so you can store the sizes.
+
+```tsx
+import { useState } from "react"
+import { Resizable } from "@/components/ui/resizable"
+
+export default function Example() {
+  const [sizes, setSizes] = useState([25, 50, 25])
+  return (
+    <div className="grid w-full max-w-xl gap-2">
+      <div className="h-36 overflow-hidden rounded-xl border border-border text-sm font-semibold text-muted-foreground">
+        <Resizable defaultSizes={[25, 50, 25]} minSizes={15} onSizesChange={setSizes}>
+          <div className="grid h-full place-items-center">List</div>
+          <div className="grid h-full place-items-center">Page</div>
+          <div className="grid h-full place-items-center">Notes</div>
+        </Resizable>
+      </div>
+      <p className="text-center text-sm text-muted-foreground tabular-nums">{sizes.map((size) => `${Math.round(size)}%`).join(" / ")}</p>
+    </div>
+  )
+}
+```
+
+## API reference
+
+### Resizable
+
+Give the box around it a height.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| children | ReactNode | required | One element for each panel. |
+| orientation | "horizontal" \| "vertical" | "horizontal" | Side by side, or on top of each other. |
+| defaultSizes | number[] | equal | Percent for each panel. |
+| minSizes | number \| number[] | 10 | The least percent. |
+| onSizesChange | (sizes: number[]) => void |  | Runs when a handle is let go. |
+| handleLabel | (n: number) => string | "Resize panel 1" | Names for the handles. |
+
+## Keyboard
+
+- Arrow keys: Move the handle by two percent. With Shift, ten.
+- Home and End: Go as far as it can.
+- Enter: Goes back to the first sizes.
+
+## Accessibility
+
+- Handles are separators that say their position.
+- Every size can be reached with the keyboard.
+
+## Motion
+
+- The handle swells under the pointer.
+- Double-click it and the panels spring back to where they started.
+
+## Notes for AI
+
+- Put one Resizable inside another for a grid.

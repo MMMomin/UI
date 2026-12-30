@@ -1,6 +1,6 @@
 # Radio group
 
-Pick one of a few. The dot springs in and the old one shrinks away.
+Picks exactly one option from a short list.
 
 ## Installation
 
@@ -42,6 +42,40 @@ export function Delivery() {
 ```
 
 ## Examples
+
+### Colors
+
+Plain radio inputs with another look. Arrow keys still work.
+
+```tsx
+import { useState } from "react"
+
+const colors = [
+  { name: "Ocean", className: "bg-[#2443e0]" },
+  { name: "Moss", className: "bg-[#15803d]" },
+  { name: "Clay", className: "bg-[#c2410c]" },
+  { name: "Plum", className: "bg-[#a21caf]" },
+  { name: "Ink", className: "bg-[#1e293b]" },
+]
+
+/** Plain radio inputs, so arrow keys and forms work. Only the look changes. */
+export default function Example() {
+  const [color, setColor] = useState("Ocean")
+  return (
+    <fieldset className="grid justify-items-center gap-3">
+      <legend className="mx-auto mb-3 text-sm font-semibold">Color: {color}</legend>
+      <div className="flex gap-3">
+        {colors.map(({ name, className }) => (
+          <label key={name} title={name} className={`grid size-9 cursor-pointer place-items-center rounded-full ring-offset-2 ring-offset-background transition-[scale,box-shadow] duration-300 ease-[cubic-bezier(.3,1.9,.5,1)] hover:scale-110 has-checked:scale-110 has-checked:ring-2 has-checked:ring-foreground has-focus-visible:ring-4 has-focus-visible:ring-ring ${className}`}>
+            <input type="radio" name="color" value={name} aria-label={name} checked={color === name} onChange={() => setColor(name)} className="peer sr-only" />
+            <svg viewBox="0 0 16 16" className="size-4 scale-0 text-white transition-[scale] duration-300 ease-[cubic-bezier(.3,1.9,.5,1)] peer-checked:scale-100" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+```
 
 ### Horizontal
 

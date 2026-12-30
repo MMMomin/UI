@@ -1,6 +1,6 @@
 # Dialog
 
-Grows out of the button that opened it, or slides in as a sheet.
+Asks for a decision or a few details above the page.
 
 ## Installation
 
@@ -46,6 +46,40 @@ export function DeleteProject({ remove }: { remove: () => void }) {
 ```
 
 ## Examples
+
+### Type to confirm
+
+For the few things that can't be undone.
+
+```tsx
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Field, Input } from "@/components/ui/input"
+
+export default function Example() {
+  const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState("")
+  return (
+    <Dialog open={open} onOpenChange={(next) => { setOpen(next); setTyped("") }}>
+      <DialogTrigger><Button variant="destructive">Delete workspace</Button></DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Delete Acme?</DialogTitle>
+        <DialogDescription>This removes 14 projects for all 12 people. It can't be undone.</DialogDescription>
+        <form onSubmit={(e) => { e.preventDefault(); if (typed === "acme") setOpen(false) }}>
+          <Field label="Type acme to confirm" className="mt-4">
+            <Input autoFocus autoComplete="off" autoCapitalize="none" value={typed} onChange={(e) => setTyped(e.target.value)} status={typed === "acme" ? "success" : "idle"} />
+          </Field>
+          <DialogFooter>
+            <DialogClose><Button type="button" variant="ghost">Keep it</Button></DialogClose>
+            <Button type="submit" variant="destructive" disabled={typed !== "acme"}>Delete</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
 
 ### Placement
 

@@ -1,6 +1,6 @@
 # Breadcrumb
 
-Shows where a page sits. Long paths fold up and slide open.
+Shows where a page sits, and folds long paths.
 
 ## Installation
 
@@ -37,6 +37,45 @@ export function Path() {
 ```
 
 ## Examples
+
+### With a menu
+
+The last item can switch between places on the same level.
+
+```tsx
+import { useState } from "react"
+import { Breadcrumb, BreadcrumbItem } from "@/components/ui/breadcrumb"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+const projects = ["Website redesign", "Launch film", "Hiring plan"]
+
+export default function Example() {
+  const [project, setProject] = useState(projects[0])
+  return (
+    <Breadcrumb>
+      <BreadcrumbItem href="#breadcrumb" aria-label="Home">
+        <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 7.5L8 3l5.5 4.5M4 6.5V13h8V6.5" /></svg>
+      </BreadcrumbItem>
+      <BreadcrumbItem href="#breadcrumb">Projects</BreadcrumbItem>
+      <BreadcrumbItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {project}
+              <svg viewBox="0 0 16 16" className="size-3.5 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 6.5L8 3.5l3 3M5 9.5l3 3 3-3" /></svg>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuRadioGroup label="Switch project" value={project} onValueChange={setProject}>
+              {projects.map((name) => <DropdownMenuRadioItem key={name} value={name}>{name}</DropdownMenuRadioItem>)}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </BreadcrumbItem>
+    </Breadcrumb>
+  )
+}
+```
 
 ### Folded
 

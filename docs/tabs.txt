@@ -1,6 +1,6 @@
 # Tabs
 
-The highlight stretches toward the tab you picked, then catches up.
+Switches between views in the same place.
 
 ## Installation
 
@@ -40,6 +40,34 @@ export function ProjectTabs() {
 ```
 
 ## Examples
+
+### Icons
+
+Put one before the word.
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+export default function Example() {
+  return (
+    <Tabs defaultValue="card" className="w-full max-w-sm">
+      <TabsList aria-label="How to pay" className="w-full">
+        <TabsTrigger value="card"><Icon d="M1.75 4h12.5v8.5H1.75zM1.75 6.75h12.5M4 10h2.5" />Card</TabsTrigger>
+        <TabsTrigger value="bank"><Icon d="M2 6.5L8 3l6 3.5zM3.5 6.5V12M6.5 6.5V12M9.5 6.5V12M12.5 6.5V12M2 12.5h12" />Bank</TabsTrigger>
+        <TabsTrigger value="cash"><Icon d="M1.75 4.5h12.5v7H1.75zM8 9.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5z" />Cash</TabsTrigger>
+      </TabsList>
+      <TabsContent value="card"><p className="text-sm text-muted-foreground">Charged when the order ships.</p></TabsContent>
+      <TabsContent value="bank"><p className="text-sm text-muted-foreground">We hold the order until the money arrives.</p></TabsContent>
+      <TabsContent value="cash"><p className="text-sm text-muted-foreground">Pay the driver at the door.</p></TabsContent>
+    </Tabs>
+  )
+}
+```
 
 ### Variants
 
